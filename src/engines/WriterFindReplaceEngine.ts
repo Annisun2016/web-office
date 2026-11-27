@@ -832,6 +832,18 @@ export function openWriterFindBarAndFocus(pageEl: HTMLElement, mode: boolean | F
   activePanelHandle.focusInputForTab(tabKey);
 }
 
+function resetTransientFindCriteria(): void {
+  findOptions.queryText = "";
+  delete findOptions.findFormat.isBold;
+  delete findOptions.findFormat.isItalic;
+  delete findOptions.findFormat.isUnderline;
+  delete findOptions.findFormat.isHighlight;
+  delete findOptions.replaceFormat.isBold;
+  delete findOptions.replaceFormat.isItalic;
+  delete findOptions.replaceFormat.isUnderline;
+  delete findOptions.replaceFormat.isHighlight;
+}
+
 export function buildWriterFindReplacePanel(
   pageEl: HTMLElement,
   onContentChange: (nextHtml: string, charCount: number) => void,
@@ -842,6 +854,8 @@ export function buildWriterFindReplacePanel(
     isFindBarOpen = false;
     if (activePanelHandle) activePanelHandle.root.style.display = "none";
     if (!isReadingHighlightActive) {
+      resetTransientFindCriteria();
+      activePanelHandle?.syncFromOptions();
       clearWriterFindHighlights(pageEl.parentElement);
       publishFindMatches(false);
     }

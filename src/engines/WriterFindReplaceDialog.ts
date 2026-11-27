@@ -177,11 +177,12 @@ function buildSpecialMenuItems(host: HTMLElement, targetInput: HTMLInputElement,
 }
 
 function buildFormatMenuItems(fmt: FindFormatFilter, onUpdated: () => void): Array<{ label: string; onPick: () => void }> {
+  const mark = (active: boolean | undefined, key: string): string => `${active ? "✓ " : ""}${t(key)}`;
   return [
-    { label: t("writer.findReplace.fmtBold"), onPick: () => { fmt.isBold = !fmt.isBold; onUpdated(); } },
-    { label: t("writer.findReplace.fmtItalic"), onPick: () => { fmt.isItalic = !fmt.isItalic; onUpdated(); } },
-    { label: t("writer.findReplace.fmtUnderline"), onPick: () => { fmt.isUnderline = !fmt.isUnderline; onUpdated(); } },
-    { label: t("writer.findReplace.fmtHighlight"), onPick: () => { fmt.isHighlight = !fmt.isHighlight; onUpdated(); } },
+    { label: mark(fmt.isBold, "writer.findReplace.fmtBold"), onPick: () => { fmt.isBold = !fmt.isBold; if (!fmt.isBold) delete fmt.isBold; onUpdated(); } },
+    { label: mark(fmt.isItalic, "writer.findReplace.fmtItalic"), onPick: () => { fmt.isItalic = !fmt.isItalic; if (!fmt.isItalic) delete fmt.isItalic; onUpdated(); } },
+    { label: mark(fmt.isUnderline, "writer.findReplace.fmtUnderline"), onPick: () => { fmt.isUnderline = !fmt.isUnderline; if (!fmt.isUnderline) delete fmt.isUnderline; onUpdated(); } },
+    { label: mark(fmt.isHighlight, "writer.findReplace.fmtHighlight"), onPick: () => { fmt.isHighlight = !fmt.isHighlight; if (!fmt.isHighlight) delete fmt.isHighlight; onUpdated(); } },
     { label: t("writer.findReplace.fmtClear"), onPick: () => { delete fmt.isBold; delete fmt.isItalic; delete fmt.isUnderline; delete fmt.isHighlight; onUpdated(); } }
   ];
 }
@@ -324,11 +325,28 @@ function createFindReplaceInputs(hooks: FindReplaceDialogHooks): {
     if (ev.key === "Enter") { ev.preventDefault(); hooks.onFindStep(ev.shiftKey ? -1 : 1); }
     else if (ev.key === "Escape") hooks.onClose();
   });
-  const findFmtHint = Object.assign(document.createElement("div"), { style: "font-size:11px;color:#3662ec;" });
-  const repFmtHint = Object.assign(document.createElement("div"), { style: "font-size:11px;color:#3662ec;" });
+  const findFmtHint = Object.assign(document.createElement("div"), { style: "font-size:11px;color:#3662ec;display:flex;align-items:center;gap:6px;margin-top:3px;" });
+  const repFmtHint = Object.assign(document.createElement("div"), { style: "font-size:11px;color:#3662ec;display:flex;align-items:center;gap:6px;margin-top:3px;" });
+  const renderFmtHintRow = (host: HTMLElement, fmt: FindFormatFilter): void => {
+    host.replaceChildren();
+    const labelText = summarizeFormatLabel(fmt);
+    if (!labelText) return;
+    host.appendChild(Object.assign(document.createElement("span"), { textContent: labelText }));
+    const clearBtn = Object.assign(document.createElement("button"), {
+      type: "button",
+      textContent: `× ${t("writer.findReplace.fmtClear")}`,
+      style: "border:none;background:transparent;color:#ef4444;font-size:11px;cursor:pointer;padding:0 4px;"
+    });
+    clearBtn.addEventListener("click", () => {
+      delete fmt.isBold; delete fmt.isItalic; delete fmt.isUnderline; delete fmt.isHighlight;
+      syncFmtLabels();
+      hooks.onOptionsChanged();
+    });
+    host.appendChild(clearBtn);
+  };
   const syncFmtLabels = (): void => {
-    findFmtHint.textContent = summarizeFormatLabel(hooks.options.findFormat);
-    repFmtHint.textContent = summarizeFormatLabel(hooks.options.replaceFormat);
+    renderFmtHintRow(findFmtHint, hooks.options.findFormat);
+    renderFmtHintRow(repFmtHint, hooks.options.replaceFormat);
   };
   const queryRow = Object.assign(document.createElement("div"), { style: "display:flex;align-items:center;gap:8px;width:100%;" });
   queryRow.append(Object.assign(document.createElement("span"), { textContent: t("writer.findReplace.findWhatLabel"), style: "font-size:12px;min-width:62px;color:var(--text-primary, #1e293b);" }), findInput);
