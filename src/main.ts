@@ -3173,13 +3173,40 @@ function dispatchGlobalPdfShortcut(ev: KeyboardEvent, state: AppRuntimeState): b
 }
 
 async function executeCraftsmanshipPaletteCommand(state: AppRuntimeState, cmdId: string): Promise<boolean> {
-  const known = new Set(["zenfocusmode", "docinsights", "localsnapshotsave", "exportmarkdown", "exportstandalonehtml", "inserttimestamp", "sheetprofiler", "wppcyclepalette", "wppteleprompter", "cachediagnostics"]);
+  const known = new Set(["zenfocusmode", "docinsights", "localsnapshotsave", "exportmarkdown", "exportstandalonehtml", "inserttimestamp", "sheetprofiler", "wppcyclepalette", "wppteleprompter", "cachediagnostics", "templategallery", "snapshottimeline", "redactsensitive", "officialformat"]);
   if (!known.has(cmdId)) return false;
-  const kit = await import("./engines/ProductCraftsmanshipSuite");
+  const [kit, enh] = await Promise.all([
+    import("./engines/ProductCraftsmanshipSuite"),
+    import("./engines/ProductExperienceEnhancer")
+  ]);
   const tab = getActiveDocTabItem(state);
   const rec = getActiveTabRecord(state);
   const baseName = tab.title.replace(/\.[^.]+$/, "") || "document";
-  if (cmdId === "zenfocusmode") {
+  if (cmdId === "templategallery") {
+    enh.openDocumentTemplateGalleryModal((tpl) => {
+      const nextRec = createAndSwitchToNewTab(state, tpl.kind, `${tpl.title}.${tpl.kind === "et" ? "xlsx" : tpl.kind === "wpp" ? "pptx" : "docx"}`);
+      if (tpl.kind === "writer" && tpl.writerHtml) nextRec.writerHtml = tpl.writerHtml;
+      if (tpl.kind === "et" && tpl.etCells) nextRec.etState = { selectedCoord: "A1", selectionEndCoord: "A1", activeSheetIndex: 0, sheets: [{ sheetName: "Sheet1", cells: { ...tpl.etCells }, styles: {}, merges: {} }] };
+      if (tpl.kind === "wpp" && tpl.wppSlides) { nextRec.wppSlides = tpl.wppSlides.map((s, i) => ({ slideId: `tpl-${i + 1}`, headline: s.headline, subtitle: s.subtitle, bullets: [...s.bullets], speakerNotes: s.speakerNotes })); nextRec.activeSlideIndex = 0; }
+      renderApp(state);
+      showCommandExecutionToast(`已从模板创建：${tpl.title}`);
+    });
+  } else if (cmdId === "snapshottimeline") {
+    enh.openLocalSnapshotTimelineModal(state.activeDocTabId, rec.writerHtml ?? "", (restoredHtml, label) => {
+      rec.writerHtml = restoredHtml;
+      renderApp(state);
+      showCommandExecutionToast(`已回滚至本地快照：${label}`);
+    });
+  } else if (cmdId === "redactsensitive") {
+    const res = enh.redactSensitiveTextInHtml(rec.writerHtml ?? "");
+    rec.writerHtml = res.html;
+    renderApp(state);
+    showCommandExecutionToast(`隐私脱敏完成：共处理 ${res.totalRedacted} 处（手机 ${res.phoneCount} / 身份证 ${res.idCardCount} / 邮箱 ${res.emailCount}）`);
+  } else if (cmdId === "officialformat") {
+    rec.writerHtml = enh.normalizeChineseOfficialFormattingHtml(rec.writerHtml ?? "");
+    renderApp(state);
+    showCommandExecutionToast("已完成中文公文规范排版（清理空行 + 首行缩进 2 字符）");
+  } else if (cmdId === "zenfocusmode") {
     const on = kit.toggleZenFocusMode();
     showCommandExecutionToast(on ? "已进入专注沉浸写作模式（按 ⌘K 再次切换退出）" : "已退出专注沉浸模式");
   } else if (cmdId === "docinsights") {
@@ -3200,8 +3227,9 @@ async function executeCraftsmanshipPaletteCommand(state: AppRuntimeState, cmdId:
     showCommandExecutionToast(`已插入时间戳：${stamp}`);
   } else if (cmdId === "sheetprofiler") {
     const activeSheet = rec.etState?.sheets[rec.etState.activeSheetIndex];
-    const p = kit.profileSpreadsheetQuality(activeSheet?.cells ?? {});
-    showCommandExecutionToast(`表格诊断：非空 ${p.nonEmptyCells} 格 | 均值 ${p.mean} | 重复 ${p.duplicateCount} | 公式错误 ${p.formulaErrorCoords.length}`);
+    enh.openSheetQualityProfilerModal(activeSheet?.sheetName ?? "Sheet1", activeSheet?.cells ?? {}, (coord) => {
+      if (rec.etState) { rec.etState.selectedCoord = coord; rec.etState.selectionEndCoord = coord; renderApp(state); }
+    });
   } else if (cmdId === "wppcyclepalette") {
     const slides = rec.wppSlides ?? [];
     const pal = kit.WPP_BUSINESS_PALETTES[Math.floor(Date.now() / 1000) % kit.WPP_BUSINESS_PALETTES.length]!;

@@ -13,6 +13,10 @@ export interface OfficeQuickCommandItem {
 
 export const BUILTIN_QUICK_COMMANDS: readonly OfficeQuickCommandItem[] = [
   { id: "FileSaveAs", label: "另存为 / 导出 (.docx/.doc/.xlsx/.xls/.pptx/.ppt/.pdf)", keywords: "save export download 导出 另存为 doc ppt pdf", scope: "all" },
+  { id: "templategallery", label: "精选办公模板中心（会议纪要/公文/预算表/汇报）", keywords: "template gallery new 模板 新建 会议纪要 公文", scope: "all" },
+  { id: "snapshottimeline", label: "打开本地版本快照时光机（查看/一键回滚）", keywords: "snapshot history timeline restore 快照 时光机 回滚", scope: "writer" },
+  { id: "redactsensitive", label: "隐私敏感信息一键脱敏（手机/身份证/邮箱）", keywords: "redact mask privacy sensitive 脱敏 隐私 打码", scope: "writer" },
+  { id: "officialformat", label: "中文公文与会议纪要一键规范排版", keywords: "format official clean indent 公文 排版 规整 缩进", scope: "writer" },
   { id: "showshortcutcheatsheet", label: "打开快捷键速查面板 (F1)", keywords: "shortcut hotkey help f1 快捷键 帮助", scope: "all" },
   { id: "theme_light", label: "外观主题：切换为浅色标准模式", keywords: "theme light appearance 浅色 亮色 主题", scope: "all" },
   { id: "theme_eyecare", label: "外观主题：切换为护眼豆沙绿模式", keywords: "theme eyecare green 护眼 主题", scope: "all" },
@@ -43,6 +47,27 @@ export const BUILTIN_QUICK_COMMANDS: readonly OfficeQuickCommandItem[] = [
   { id: "pdfreflow", label: "PDF 段落图文重排编辑", keywords: "reflow edit paragraph 段落 重排", scope: "pdf" }
 ];
 
+const MRU_STORAGE_KEY = "wo_cmd_palette_mru_v1";
+
+function loadRecentCommandIds(): string[] {
+  try {
+    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(MRU_STORAGE_KEY) : null;
+    return raw ? (JSON.parse(raw) as string[]).slice(0, 3) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordRecentPaletteCommand(cmdId: string): void {
+  try {
+    if (typeof localStorage === "undefined") return;
+    const prev = loadRecentCommandIds().filter((id) => id !== cmdId);
+    localStorage.setItem(MRU_STORAGE_KEY, JSON.stringify([cmdId, ...prev].slice(0, 3)));
+  } catch (err) {
+    console.warn("记录最近命令失败:", err);
+  }
+}
+
 export function filterQuickCommands(
   query: string,
   activeKind: WoComponentKind,
@@ -50,7 +75,18 @@ export function filterQuickCommands(
 ): OfficeQuickCommandItem[] {
   const q = query.trim().toLowerCase();
   const scoped = catalog.filter((item) => item.scope === "all" || item.scope === activeKind);
-  if (!q) return scoped;
+  if (!q) {
+    const mru = loadRecentCommandIds();
+    if (mru.length === 0) return scoped;
+    return [...scoped].sort((a, b) => {
+      const ia = mru.indexOf(a.id);
+      const ib = mru.indexOf(b.id);
+      if (ia === -1 && ib === -1) return 0;
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
+  }
   return scoped.filter((item) =>
     item.label.toLowerCase().includes(q) ||
     item.keywords.toLowerCase().includes(q) ||
@@ -91,7 +127,7 @@ export function openOfficeCommandPaletteModal(
       btn.setAttribute("data-cmd-id", item.id);
       btn.style.cssText = `display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:9px 12px;border:none;border-radius:7px;cursor:pointer;font-size:13px;background:${idx === activeIndex ? "#eff6ff" : "transparent"};color:${idx === activeIndex ? "#1d4ed8" : "#1e293b"};`;
       btn.innerHTML = `<span>${item.label}</span><span style="font-size:11px;color:#94a3b8;">${item.id}</span>`;
-      btn.addEventListener("click", () => { overlay.remove(); onSelectCommand(item); });
+      btn.addEventListener("click", () => { recordRecentPaletteCommand(item.id); overlay.remove(); onSelectCommand(item); });
       listEl.appendChild(btn);
     });
   };
@@ -105,7 +141,7 @@ export function openOfficeCommandPaletteModal(
     if (ev.key === "Escape") { overlay.remove(); return; }
     if (ev.key === "ArrowDown" && currentItems.length > 0) { ev.preventDefault(); activeIndex = (activeIndex + 1) % currentItems.length; renderList(); }
     else if (ev.key === "ArrowUp" && currentItems.length > 0) { ev.preventDefault(); activeIndex = (activeIndex - 1 + currentItems.length) % currentItems.length; renderList(); }
-    else if (ev.key === "Enter" && currentItems[activeIndex]) { ev.preventDefault(); const hit = currentItems[activeIndex]!; overlay.remove(); onSelectCommand(hit); }
+    else if (ev.key === "Enter" && currentItems[activeIndex]) { ev.preventDefault(); const hit = currentItems[activeIndex]!; recordRecentPaletteCommand(hit.id); overlay.remove(); onSelectCommand(hit); }
   });
   overlay.addEventListener("click", (ev) => { if (ev.target === overlay) overlay.remove(); });
   renderList();
