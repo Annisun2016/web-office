@@ -769,7 +769,7 @@ export default defineConfig({
       },
       "/ws": {
         target: process.env.DOCSPACE_BACKEND_URL || "http://127.0.0.1:8090",
-        changeOrigin: true,
+        changeOrigin: false,
         ws: true
       }
     }
@@ -782,7 +782,7 @@ export default defineConfig({
       },
       "/ws": {
         target: process.env.DOCSPACE_BACKEND_URL || "http://127.0.0.1:8090",
-        changeOrigin: true,
+        changeOrigin: false,
         ws: true
       }
     }
@@ -826,6 +826,9 @@ export default defineConfig({
         bundleReferencedReverseSvgIcons(WORKSPACE_ROOT, outWebDir);
       }
     }
-  ]
+  ],
+  optimizeDeps: {
+    entries: ["index.html"]
+  }
 });
 
