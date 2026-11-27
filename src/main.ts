@@ -3172,6 +3172,52 @@ function dispatchGlobalPdfShortcut(ev: KeyboardEvent, state: AppRuntimeState): b
   return true;
 }
 
+async function executeCraftsmanshipPaletteCommand(state: AppRuntimeState, cmdId: string): Promise<boolean> {
+  const known = new Set(["zenfocusmode", "docinsights", "localsnapshotsave", "exportmarkdown", "exportstandalonehtml", "inserttimestamp", "sheetprofiler", "wppcyclepalette", "wppteleprompter", "cachediagnostics"]);
+  if (!known.has(cmdId)) return false;
+  const kit = await import("./engines/ProductCraftsmanshipSuite");
+  const tab = getActiveDocTabItem(state);
+  const rec = getActiveTabRecord(state);
+  const baseName = tab.title.replace(/\.[^.]+$/, "") || "document";
+  if (cmdId === "zenfocusmode") {
+    const on = kit.toggleZenFocusMode();
+    showCommandExecutionToast(on ? "已进入专注沉浸写作模式（按 ⌘K 再次切换退出）" : "已退出专注沉浸模式");
+  } else if (cmdId === "docinsights") {
+    kit.openDocumentInsightsModal(tab.title, kit.analyzeDocumentInsights(rec.writerHtml ?? ""));
+  } else if (cmdId === "localsnapshotsave") {
+    const snap = kit.saveLocalDocSnapshot(state.activeDocTabId, rec.writerHtml ?? "");
+    showCommandExecutionToast(`已保存本地快照「${snap.label}」（${snap.charCount} 字）`);
+  } else if (cmdId === "exportmarkdown") {
+    const md = kit.convertWriterHtmlToMarkdown(rec.writerHtml ?? "");
+    downloadBinaryAsFile(new TextEncoder().encode(md), "text/markdown;charset=utf-8", `${baseName}.md`);
+  } else if (cmdId === "exportstandalonehtml") {
+    const htmlDoc = kit.buildStandalonePrintHtmlDocument(tab.title, rec.writerHtml ?? "");
+    downloadBinaryAsFile(new TextEncoder().encode(htmlDoc), "text/html;charset=utf-8", `${baseName}.html`);
+  } else if (cmdId === "inserttimestamp") {
+    const stamp = kit.formatCurrentTimestamp("cn");
+    rec.writerHtml = `${rec.writerHtml ?? ""}<p>${stamp}</p>`;
+    renderApp(state);
+    showCommandExecutionToast(`已插入时间戳：${stamp}`);
+  } else if (cmdId === "sheetprofiler") {
+    const activeSheet = rec.etState?.sheets[rec.etState.activeSheetIndex];
+    const p = kit.profileSpreadsheetQuality(activeSheet?.cells ?? {});
+    showCommandExecutionToast(`表格诊断：非空 ${p.nonEmptyCells} 格 | 均值 ${p.mean} | 重复 ${p.duplicateCount} | 公式错误 ${p.formulaErrorCoords.length}`);
+  } else if (cmdId === "wppcyclepalette") {
+    const slides = rec.wppSlides ?? [];
+    const pal = kit.WPP_BUSINESS_PALETTES[Math.floor(Date.now() / 1000) % kit.WPP_BUSINESS_PALETTES.length]!;
+    for (const sl of slides) { sl.themeBgColor = pal.bgColor; sl.titleTextColor = pal.titleColor; sl.textColor = pal.textColor; }
+    renderApp(state);
+    showCommandExecutionToast(`已应用商务配色：${pal.name}`);
+  } else if (cmdId === "wppteleprompter") {
+    const md = kit.exportSlidesToTeleprompterMarkdown(rec.wppSlides ?? []);
+    downloadBinaryAsFile(new TextEncoder().encode(md), "text/markdown;charset=utf-8", `${baseName}-teleprompter.md`);
+  } else if (cmdId === "cachediagnostics") {
+    const diag = kit.getLocalCacheDiagnostics();
+    showCommandExecutionToast(`缓存诊断：快照 ${diag.snapshotCount} 份 | 约 ${(diag.estimatedStorageBytes / 1024).toFixed(1)} KB | ${diag.isOnline ? "在线" : "离线"}`);
+  }
+  return true;
+}
+
 function bindGlobalOfficeKeyboardShortcuts(getState: () => AppRuntimeState): void {
   if (isGlobalShortcutsBound) return;
   isGlobalShortcutsBound = true;
@@ -3210,26 +3256,29 @@ function bindGlobalOfficeKeyboardShortcuts(getState: () => AppRuntimeState): voi
             showCommandExecutionToast(`外观主题已切换为：${picked.label}`);
             return;
           }
-          handleRibbonCommandExecution(
-            state,
-            {
-              id: picked.id,
-              xmlTag: "button",
-              nativeCmd: picked.id,
-              idMso: picked.id,
-              controlType: "button",
-              label: picked.label,
-              rawText: picked.label,
-              iconName: "",
-              iconUrl: "",
-              rbHotKey: "",
-              shortcutHint: "",
-              fontSizeList: [],
-              targetModule: activeKind,
-              subItems: []
-            },
-            picked.payload
-          );
+          void executeCraftsmanshipPaletteCommand(state, picked.id).then((handled) => {
+            if (handled) return;
+            handleRibbonCommandExecution(
+              state,
+              {
+                id: picked.id,
+                xmlTag: "button",
+                nativeCmd: picked.id,
+                idMso: picked.id,
+                controlType: "button",
+                label: picked.label,
+                rawText: picked.label,
+                iconName: "",
+                iconUrl: "",
+                rbHotKey: "",
+                shortcutHint: "",
+                fontSizeList: [],
+                targetModule: activeKind,
+                subItems: []
+              },
+              picked.payload
+            );
+          });
         });
       });
       return;
