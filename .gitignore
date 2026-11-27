@@ -1,0 +1,36 @@
+# 依赖与构建产物 (dist/shell_bundle.json 由 npm run compile:bundle 从 reverse/ 生成)
+node_modules/
+dist/
+
+# 本机资源目录 (图标、字体、词典等原始资源)：只保留在本机，不入库
+reverse/
+
+# 本地工具脚本 (生成外壳数据包等) 不入库
+tools/
+
+# 内部规划与历史审计文档不入库
+docs/
+
+# 本机授权字体 (从 Windows 拷贝的 SimSun / Calibri 等)，禁止入库
+Fonts/
+
+# 本地备份、临时文件、测试输出与系统文件
+.backup/
+.scratch/
+e2e/.results/
+playwright-report/
+test-results/
+__pycache__/
+*.log
+.DS_Store
+
+# 本机密钥：不进仓库
+key.txt
+*.key
+.env
+.env.local
+
+# Go 服务端本地编译产物与运行期存储数据
+server/bin/
+server/data/
+*.test

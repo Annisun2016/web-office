@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: ${DOCSPACE_PG_IMAGE:-postgres:17-alpine}
+    container_name: weboffice-docspace-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: docspace
+      POSTGRES_PASSWORD: docspace_dev_secret
+      POSTGRES_DB: docspace
+      TZ: Asia/Shanghai
+    ports:
+      - "5432:5432"
+    volumes:
+      - docspace_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docspace -d docspace"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  docspace_pgdata:

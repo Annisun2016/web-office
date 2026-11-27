@@ -1,0 +1,2424 @@
+{
+  "sourceFiles": [
+    "writer-entries.ui",
+    "sheet-entries.ui",
+    "wppentries.ui",
+    "pdfentries.ui"
+  ],
+  "totalRawUiEntries": 11541,
+  "menus": {
+    "wo_text": {
+      "component": "writer",
+      "uiSource": "writer-entries.ui",
+      "rootIdPath": "Text",
+      "items": [
+        {
+          "cmdId": "Cut",
+          "idPath": "Text.Cut",
+          "uiName": "TextPopupCut",
+          "label": "剪切",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/cut_kd.svg",
+          "shortcut": "⌘X",
+          "children": [],
+          "nativeCmd": "Cut",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Copy",
+          "idPath": "Text.Copy",
+          "uiName": "TextPopupCopy",
+          "label": "复制",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+          "shortcut": "⌘C",
+          "children": [],
+          "nativeCmd": "Copy",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PastefiveMenu",
+          "idPath": "Text.PastefiveMenu",
+          "uiName": "TextPopupPasteMenu",
+          "label": "粘贴选项",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "ExpandOriginFormatPastePopupMenu",
+              "idPath": "Text.PastefiveMenu.ExpandOriginFormatPastePopupMenu",
+              "uiName": "TextPopupPasteKeepSourceFormat",
+              "label": "保留源格式",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_format_kd.svg",
+              "children": [],
+              "nativeCmd": "ExpandOriginFormatPastePopupMenu",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "ExpandPasteTextInPop",
+              "idPath": "Text.PastefiveMenu.ExpandPasteTextInPop",
+              "uiName": "TextPopupPasteTextOnly",
+              "label": "只粘贴文本",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_text_paste_kd.svg",
+              "children": [],
+              "nativeCmd": "ExpandPasteText",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "Paste",
+              "idPath": "Text.PastefiveMenu.Paste",
+              "uiName": "TextPopupPaste",
+              "label": "粘贴",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/Paste.svg",
+              "children": [],
+              "nativeCmd": "Paste",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PastePreviousContent_RightMenu",
+              "idPath": "Text.PastefiveMenu.PastePreviousContent_RightMenu",
+              "uiName": "TextPopupPastePreviousContent",
+              "label": "粘贴历史内容",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/ai_form_paste_kd.svg",
+              "children": [],
+              "nativeCmd": "PastePreviousContent_RightMenu",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "PastefiveMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PasteSpecial",
+          "idPath": "Text.PasteSpecial",
+          "uiName": "TextPopupPasteSpecial",
+          "label": "选择性粘贴...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_special_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "PasteSpecial",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "BulletsNumber",
+          "idPath": "Text.BulletsNumber",
+          "uiName": "TextPopupBulletsNumber",
+          "label": "项目符号和编号",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/list_unordered_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "BulletsNumber",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "FitTextPopup",
+          "idPath": "Text.FitTextPopup",
+          "uiName": "TextPopupFitText",
+          "label": "适应文字",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/fit_text_layout_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "FitTextPopup",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Font",
+          "idPath": "Text.Font",
+          "uiName": "TextPopupFont",
+          "label": "字体...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/symbol_a_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Font",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertCommentPopupMenu",
+          "idPath": "Text.InsertCommentPopupMenu",
+          "uiName": "TextPopupInsertComment",
+          "label": "新建批注",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertComment.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "NewComment",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertHyperlinkInPopup",
+          "idPath": "Text.InsertHyperlinkInPopup",
+          "uiName": "TextPopupInsertHyperlink",
+          "label": "超链接...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertHyperlink.svg",
+          "shortcut": "⌘K",
+          "children": [],
+          "nativeCmd": "InsertHyperlinkPopupMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Paragraph",
+          "idPath": "Text.Paragraph",
+          "uiName": "TextPopupParagraph",
+          "label": "段落...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/paragraph_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Paragraph",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "SetContentsLevel",
+          "idPath": "Text.SetContentsLevel",
+          "uiName": "TextPopupSetContentsLevel",
+          "label": "大纲级别",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "SetContentsLevel",
+          "isCheckable": false
+        }
+      ]
+    },
+    "wo_table_cells": {
+      "component": "writer",
+      "uiSource": "writer-entries.ui",
+      "rootIdPath": "Table Cells",
+      "items": [
+        {
+          "cmdId": "Cut",
+          "idPath": "Table Cells.Cut",
+          "uiName": "TableCellsPopupCut",
+          "label": "剪切",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/cut_kd.svg",
+          "shortcut": "⌘X",
+          "children": [],
+          "nativeCmd": "Cut",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Copy",
+          "idPath": "Table Cells.Copy",
+          "uiName": "TableCellsPopupCopy",
+          "label": "复制",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+          "shortcut": "⌘C",
+          "children": [],
+          "nativeCmd": "Copy",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PastefourMenu",
+          "idPath": "Table Cells.PastefourMenu",
+          "uiName": "TableCellsPopupPasteMenu",
+          "label": "粘贴选项",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "Paste",
+              "idPath": "Table Cells.PastefourMenu.Paste",
+              "uiName": "TableCellsPopupPaste",
+              "label": "粘贴",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/Paste.svg",
+              "children": [],
+              "nativeCmd": "Paste",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PastePreviousContent_RightMenu",
+              "idPath": "Table Cells.PastefourMenu.PastePreviousContent_RightMenu",
+              "uiName": "TableCellsPopupPastePreviousContent",
+              "label": "粘贴历史内容",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/ai_form_paste_kd.svg",
+              "children": [],
+              "nativeCmd": "PastePreviousContent_RightMenu",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "PastefourMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PasteSpecial",
+          "idPath": "Table Cells.PasteSpecial",
+          "uiName": "TableCellsPopupPasteSpecial",
+          "label": "选择性粘贴...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_special_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "PasteSpecial",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "AutoFitMenuInTableCellMenu",
+          "idPath": "Table Cells.AutoFitMenuInTableCellMenu",
+          "uiName": "TableCellsPopupAutoFitMenu",
+          "label": "自动调整",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "AutoFitContent",
+              "idPath": "Table Cells.AutoFitMenuInTableCellMenu.AutoFitContent",
+              "uiName": "TableCellsPopupAutoFitContent",
+              "label": "根据内容调整表格",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/AutoFitContent.svg",
+              "children": [],
+              "nativeCmd": "AutoFitContent",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "AutoFitWindow",
+              "idPath": "Table Cells.AutoFitMenuInTableCellMenu.AutoFitWindow",
+              "uiName": "TableCellsPopupAutoFitWindow",
+              "label": "根据窗口调整表格",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/AutoFitWindow.svg",
+              "children": [],
+              "nativeCmd": "AutoFitWindow",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "DistributeColumns",
+              "idPath": "Table Cells.AutoFitMenuInTableCellMenu.DistributeColumns",
+              "uiName": "TableCellsPopupDistributeColumns",
+              "label": "平均分布各列",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/ranks_distribute_columns_kd.svg",
+              "children": [],
+              "nativeCmd": "DistributeColumns",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "DistributeRows",
+              "idPath": "Table Cells.AutoFitMenuInTableCellMenu.DistributeRows",
+              "uiName": "TableCellsPopupDistributeRows",
+              "label": "平均分布各行",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/ranks_distribute_rows_kd.svg",
+              "children": [],
+              "nativeCmd": "DistributeRows",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "AutoFitMenuInTableCellMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "BorderShading",
+          "idPath": "Table Cells.BorderShading",
+          "uiName": "TableCellsPopupBorderShading",
+          "label": "边框和底纹...",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "BorderShading",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "DeleteCellsInPopup",
+          "idPath": "Table Cells.DeleteCellsInPopup",
+          "uiName": "TableCellsPopupDeleteCells",
+          "label": "删除单元格/行列",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/DeleteCells.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DeleteCellsInPopup",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertCellsInTableCellMenu",
+          "idPath": "Table Cells.InsertCellsInTableCellMenu",
+          "uiName": "TableCellsPopupInsertCellsMenu",
+          "label": "插入行列",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertCells.svg",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "InsertColumnLeft",
+              "idPath": "Table Cells.InsertCellsInTableCellMenu.InsertColumnLeft",
+              "uiName": "TableCellsPopupInsertColumnLeft",
+              "label": "在左侧插入列",
+              "iconUrl": "",
+              "children": [],
+              "nativeCmd": "InsertColumnLeft",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "InsertColumnRight",
+              "idPath": "Table Cells.InsertCellsInTableCellMenu.InsertColumnRight",
+              "uiName": "TableCellsPopupInsertColumnRight",
+              "label": "在右侧插入列",
+              "iconUrl": "",
+              "children": [],
+              "nativeCmd": "InsertColumnRight",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "InsertRowAbove",
+              "idPath": "Table Cells.InsertCellsInTableCellMenu.InsertRowAbove",
+              "uiName": "TableCellsPopupInsertRowAbove",
+              "label": "在上方插入行",
+              "iconUrl": "",
+              "children": [],
+              "nativeCmd": "InsertRowAbove",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "InsertRowBelow",
+              "idPath": "Table Cells.InsertCellsInTableCellMenu.InsertRowBelow",
+              "uiName": "TableCellsPopupInsertRowBelow",
+              "label": "在下方插入行",
+              "iconUrl": "",
+              "children": [],
+              "nativeCmd": "InsertRowBelow",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "InsertCellsInTableCellMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "MergeCells",
+          "idPath": "Table Cells.MergeCells",
+          "uiName": "TableCellsPopupMergeCells",
+          "label": "合并单元格",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/merge_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "MergeCells",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "SplitCells",
+          "idPath": "Table Cells.SplitCells",
+          "uiName": "TableCellsPopupSplitCells",
+          "label": "拆分单元格...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/split_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "SplitCells",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "SplitTableInTableCellMenu",
+          "idPath": "Table Cells.SplitTableInTableCellMenu",
+          "uiName": "TableCellsPopupSplitTable",
+          "label": "拆分表格",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/SplitTable.svg",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "SplitTableByColumn",
+              "idPath": "Table Cells.SplitTableInTableCellMenu.SplitTableByColumn",
+              "uiName": "TableCellsPopupSplitTableByColumn",
+              "label": "按列拆分表格",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/SplitTableByColumn.svg",
+              "children": [],
+              "nativeCmd": "SplitTableByColumn",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "SplitTableInTableCellMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "TableCellAlignment",
+          "idPath": "Table Cells.TableCellAlignment",
+          "uiName": "TableCellsPopupTableCellAlignment",
+          "label": "单元格对齐方式",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/align_left_top_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "TableCellAlignmentPalette",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "TableProperties",
+          "idPath": "Table Cells.TableProperties",
+          "uiName": "TableCellsPopupTableProperties",
+          "label": "表格属性...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/TableProperties.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "TableProperties",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "TextDirection",
+          "idPath": "Table Cells.TextDirection",
+          "uiName": "TableCellsPopupTextDirection",
+          "label": "文字方向",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/text_left_to_right_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "TextDirection",
+          "isCheckable": false
+        }
+      ]
+    },
+    "wo_picture": {
+      "component": "writer",
+      "uiSource": "writer-entries.ui",
+      "rootIdPath": "Inline Picture",
+      "items": [
+        {
+          "cmdId": "Cut",
+          "idPath": "Inline Picture.Cut",
+          "uiName": "InlinePicturePopupCut",
+          "label": "剪切",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/cut_kd.svg",
+          "shortcut": "⌘X",
+          "children": [],
+          "nativeCmd": "Cut",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Copy",
+          "idPath": "Inline Picture.Copy",
+          "uiName": "InlinePicturePopupCopy",
+          "label": "复制",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+          "shortcut": "⌘C",
+          "children": [],
+          "nativeCmd": "Copy",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PastetwoMenu",
+          "idPath": "Inline Picture.PastetwoMenu",
+          "uiName": "InlinePicturePopupPasteMenu",
+          "label": "粘贴选项",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "Paste",
+              "idPath": "Inline Picture.PastetwoMenu.Paste",
+              "uiName": "InlinePicturePopupPaste",
+              "label": "粘贴",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/Paste.svg",
+              "children": [],
+              "nativeCmd": "Paste",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PastePreviousContent_RightMenu",
+              "idPath": "Inline Picture.PastetwoMenu.PastePreviousContent_RightMenu",
+              "uiName": "InlinePicturePopupPastePreviousContent",
+              "label": "粘贴历史内容",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/ai_form_paste_kd.svg",
+              "children": [],
+              "nativeCmd": "PastePreviousContent_RightMenu",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "PastetwoMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "BorderShading",
+          "idPath": "Inline Picture.BorderShading",
+          "uiName": "InlinePicturePopupBorderShading",
+          "label": "边框和底纹...",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "BorderShading",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "DeleteCommentPopupMenu",
+          "idPath": "Inline Picture.DeleteCommentPopupMenu",
+          "uiName": "InlinePicturePopupDeleteComment",
+          "label": "删除批注",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/bubble_delete_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DeleteComment",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "EditHyperlink",
+          "idPath": "Inline Picture.EditHyperlink",
+          "uiName": "InlinePicturePopupEditHyperlink",
+          "label": "编辑超链接",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/EditHyperlink.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "EditHyperlink",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "FormatObject",
+          "idPath": "Inline Picture.FormatObject",
+          "uiName": "InlinePicturePopupFormatObject",
+          "label": "设置对象格式...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/chart_objects_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "FormatObject",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertHyperlinkInPopup",
+          "idPath": "Inline Picture.InsertHyperlinkInPopup",
+          "uiName": "InlinePicturePopupInsertHyperlink",
+          "label": "超链接...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertHyperlink.svg",
+          "shortcut": "⌘K",
+          "children": [],
+          "nativeCmd": "InsertHyperlinkPopupMenu",
+          "isCheckable": false
+        }
+      ]
+    },
+    "wo_floatbar": {
+      "component": "writer",
+      "uiSource": "writer-entries.ui",
+      "rootIdPath": "FontSel Floatbar",
+      "items": [
+        {
+          "cmdId": "BoldPopup",
+          "idPath": "FontSel Floatbar.*.BoldPopup",
+          "uiName": "FontSelFloatBold",
+          "label": "加粗",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/bold_doc_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Bold",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "CopyPopup",
+          "idPath": "FontSel Floatbar.*.CopyPopup",
+          "uiName": "FontSelFloatCopy",
+          "label": "复制",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Copy",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "CutPopup",
+          "idPath": "FontSel Floatbar.*.CutPopup",
+          "uiName": "FontSelFloatCut",
+          "label": "剪切",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/cut_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Cut",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "FontColorPopup",
+          "idPath": "FontSel Floatbar.*.FontColorPopup",
+          "uiName": "FontSelFloatFontColor",
+          "label": "字体颜色",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/color_font_doc_kd.svg",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "MoreFontColorsPopup",
+              "idPath": "FontSel Floatbar.*.FontColorPopup.MoreFontColorsPopup",
+              "uiName": "FontSelFloatMoreFontColors",
+              "label": "其他颜色",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/color_palette_kd.svg",
+              "children": [],
+              "nativeCmd": "FontColor",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "SnapFontColorPopup",
+              "idPath": "FontSel Floatbar.*.FontColorPopup.SnapFontColorPopup",
+              "uiName": "FontSelFloatSnapFontColor",
+              "label": "取色器",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/cursor_snapper_fill_kd.svg",
+              "children": [],
+              "nativeCmd": "FontColor",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "FontColor",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "FontSizePopup",
+          "idPath": "FontSel Floatbar.*.FontSizePopup",
+          "uiName": "FontSelFloatFontSize",
+          "label": "字号",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/vertical_font_size_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "FontSize",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "FormatPainterPopup",
+          "idPath": "FontSel Floatbar.*.FormatPainterPopup",
+          "uiName": "FontSelFloatFormatPainter",
+          "label": "格式刷",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/brush_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "FormatPainter",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "GrowFontRainbowPopup",
+          "idPath": "FontSel Floatbar.*.GrowFontRainbowPopup",
+          "uiName": "FontSelFloatGrowFont",
+          "label": "增大字号",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/font_size_increase_doc_kd.svg",
+          "shortcut": "⌘]",
+          "children": [],
+          "nativeCmd": "GrowFont",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "HighlightColorPopup",
+          "idPath": "FontSel Floatbar.*.HighlightColorPopup",
+          "uiName": "FontSelFloatHighlightColor",
+          "label": "高亮",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/color_marker_doc_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "HighlightColor",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ItalicPopup",
+          "idPath": "FontSel Floatbar.*.ItalicPopup",
+          "uiName": "FontSelFloatItalic",
+          "label": "倾斜",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/italic_doc_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Italic",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ShrinkFontRainbowPopup",
+          "idPath": "FontSel Floatbar.*.ShrinkFontRainbowPopup",
+          "uiName": "FontSelFloatShrinkFont",
+          "label": "减小字号",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/font_size_reduce_doc_kd.svg",
+          "shortcut": "⌘[",
+          "children": [],
+          "nativeCmd": "ShrinkFont",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "m_LineSpacingPopup",
+          "idPath": "FontSel Floatbar.*.m_LineSpacingPopup",
+          "uiName": "FontSelFloatLineSpacing",
+          "label": "行距",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/line_spacing_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "m_LineSpacingPopup",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "sp_PastePopup",
+          "idPath": "FontSel Floatbar.*.sp_PastePopup",
+          "uiName": "FontSelFloatPasteMenu",
+          "label": "粘贴",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/paste_kd.svg",
+          "shortcut": "⌘V",
+          "children": [
+            {
+              "cmdId": "ExpandOriginFormatPastePopup",
+              "idPath": "FontSel Floatbar.*.sp_PastePopup.ExpandOriginFormatPastePopup",
+              "uiName": "FontSelFloatPasteKeepSourceFormat",
+              "label": "保留源格式",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_format_kd.svg",
+              "children": [],
+              "nativeCmd": "ExpandOriginFormatPaste",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "ExpandPasteMatchingFormatPopup",
+              "idPath": "FontSel Floatbar.*.sp_PastePopup.ExpandPasteMatchingFormatPopup",
+              "uiName": "FontSelFloatPasteMatchCurrentFormat",
+              "label": "匹配当前格式",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_match_format_kd.svg",
+              "children": [],
+              "nativeCmd": "ExpandPasteMatchingFormat",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "ExpandPasteTextPopup",
+              "idPath": "FontSel Floatbar.*.sp_PastePopup.ExpandPasteTextPopup",
+              "uiName": "FontSelFloatPasteTextOnly",
+              "label": "只粘贴文本",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_text_paste_kd.svg",
+              "children": [],
+              "nativeCmd": "ExpandPasteText",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PastePreviousContent_RightMenu",
+              "idPath": "FontSel Floatbar.*.sp_PastePopup.PastePreviousContent_RightMenu",
+              "uiName": "FontSelFloatPastePreviousContent",
+              "label": "粘贴历史内容",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/ai_form_paste_kd.svg",
+              "children": [],
+              "nativeCmd": "PastePreviousContent_RightMenu",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PasteSpecialPopup",
+              "idPath": "FontSel Floatbar.*.sp_PastePopup.PasteSpecialPopup",
+              "uiName": "FontSelFloatPasteSpecial",
+              "label": "选择性粘贴...",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_special_kd.svg",
+              "children": [],
+              "nativeCmd": "PasteSpecial",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "m_DefaultPastePopup",
+              "idPath": "FontSel Floatbar.*.sp_PastePopup.m_DefaultPastePopup",
+              "uiName": "FontSelFloatDefaultPaste",
+              "label": "设置默认粘贴",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_setup_kd.svg",
+              "children": [],
+              "nativeCmd": "Options",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "Paste",
+          "isCheckable": false
+        }
+      ]
+    },
+    "et_cell": {
+      "component": "et",
+      "uiSource": "sheet-entries.ui",
+      "rootIdPath": "Cell",
+      "items": [
+        {
+          "cmdId": "Cut",
+          "idPath": "Cell.Cut",
+          "uiName": "CellPopupCut",
+          "label": "剪切",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/cut_kd.svg",
+          "shortcut": "⌘X",
+          "children": [],
+          "nativeCmd": "Cut",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Copy",
+          "idPath": "Cell.Copy",
+          "uiName": "CellPopupCopy",
+          "label": "复制",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+          "shortcut": "⌘C",
+          "children": [],
+          "nativeCmd": "Copy",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PasteSpecialRangeList",
+          "idPath": "Cell.PasteSpecialRangeList",
+          "uiName": "CellPopupPasteSpecialRangeList",
+          "label": "粘贴选项",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "PasteSpecial",
+              "idPath": "Cell.PasteSpecialRangeList.PasteSpecial",
+              "uiName": "CellPopupPasteSpecial",
+              "label": "选择性粘贴...",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_special_kd.svg",
+              "children": [],
+              "nativeCmd": "PasteSpecial",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PasteValuesPopup",
+              "idPath": "Cell.PasteSpecialRangeList.PasteValuesPopup",
+              "uiName": "CellPopupPasteRangeValues",
+              "label": "值",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_values_kd.svg",
+              "children": [],
+              "nativeCmd": "PasteValuesPopup",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "PasteSpecialRange",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertCellList",
+          "idPath": "Cell.InsertCellList",
+          "uiName": "CellPopupInsertCellList",
+          "label": "插入单元格/行列",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "InsertCellColumnsLeft",
+              "idPath": "Cell.InsertCellList.InsertCellColumnsLeft",
+              "uiName": "CellPopupInsertCellColumnsLeft",
+              "label": "插入整列",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertCellColumnsLeft.svg",
+              "children": [],
+              "nativeCmd": "InsertCellColumnsLeft",
+              "isCheckable": false,
+              "shortcut": "⌥←"
+            },
+            {
+              "cmdId": "InsertCellDown",
+              "idPath": "Cell.InsertCellList.InsertCellDown",
+              "uiName": "CellPopupInsertCellDown",
+              "label": "活动单元格下移",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertCellDown.svg",
+              "children": [],
+              "nativeCmd": "InsertCellDown",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "InsertCellRight",
+              "idPath": "Cell.InsertCellList.InsertCellRight",
+              "uiName": "CellPopupInsertCellRight",
+              "label": "活动单元格右移",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertCellRight.svg",
+              "children": [],
+              "nativeCmd": "InsertCellRight",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "InsertCellList",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "DeleteCmdList",
+          "idPath": "Cell.DeleteCmdList",
+          "uiName": "CellPopupDeleteCmdList",
+          "label": "删除单元格/行列",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "DeleteCmdColumn",
+              "idPath": "Cell.DeleteCmdList.DeleteCmdColumn",
+              "uiName": "CellPopupDeleteCmdColumn",
+              "label": "删除整列",
+              "iconUrl": "",
+              "children": [],
+              "nativeCmd": "DeleteCmdColumn",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "DeleteCmdRow",
+              "idPath": "Cell.DeleteCmdList.DeleteCmdRow",
+              "uiName": "CellPopupDeleteCmdRow",
+              "label": "删除整行",
+              "iconUrl": "",
+              "children": [],
+              "nativeCmd": "DeleteCmdRow",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "DeleteCmdList",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Delete",
+          "idPath": "Cell.Delete",
+          "uiName": "CellPopupDelete",
+          "label": "删除...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/Delete.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Delete",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ClearContents2List",
+          "idPath": "Cell.ClearContents2List",
+          "uiName": "CellPopupClearContents2List",
+          "label": "清除内容",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "RbClearAll",
+              "idPath": "Cell.ClearContents2List.RbClearAll",
+              "uiName": "CellPopupClearAll",
+              "label": "全部清除",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/batch_clear_kd.svg",
+              "children": [],
+              "nativeCmd": "ClearAll",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbClearComments",
+              "idPath": "Cell.ClearContents2List.RbClearComments",
+              "uiName": "CellPopupClearComments",
+              "label": "清除批注",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/bubble_delete_kd.svg",
+              "children": [],
+              "nativeCmd": "ClearComments",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbClearContents",
+              "idPath": "Cell.ClearContents2List.RbClearContents",
+              "uiName": "CellPopupClearContents",
+              "label": "清除内容 (Delete)",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/clear_contents_kd.svg",
+              "children": [],
+              "nativeCmd": "ClearContents",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbClearFormats",
+              "idPath": "Cell.ClearContents2List.RbClearFormats",
+              "uiName": "CellPopupClearFormats",
+              "label": "清除格式",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/clear_format_kd.svg",
+              "children": [],
+              "nativeCmd": "ClearFormats",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbClearSeries",
+              "idPath": "Cell.ClearContents2List.RbClearSeries",
+              "uiName": "CellPopupClearSeries",
+              "label": "清除序列",
+              "iconUrl": "",
+              "children": [],
+              "nativeCmd": "ClearSeries",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "ClearContents",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "FormatCellsInPopup",
+          "idPath": "Cell.FormatCellsInPopup",
+          "uiName": "CellPopupFormatCells",
+          "label": "设置单元格格式...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/setup_kd.svg",
+          "shortcut": "⌘1",
+          "children": [],
+          "nativeCmd": "FormatCells",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "AutoFilterPopup",
+          "idPath": "Cell.AutoFilterPopup",
+          "uiName": "CellPopupAutoFilter",
+          "label": "筛选",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/filter_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "AutoFilter",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "DeleteComment",
+          "idPath": "Cell.DeleteComment",
+          "uiName": "CellPopupDeleteComment",
+          "label": "删除批注",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/bubble_delete_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DeleteComment",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "EditHyperlink",
+          "idPath": "Cell.EditHyperlink",
+          "uiName": "CellPopupEditHyperlink",
+          "label": "编辑超链接",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/EditHyperlink.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "EditHyperlink",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertComment",
+          "idPath": "Cell.InsertComment",
+          "uiName": "CellPopupInsertComment",
+          "label": "插入批注",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertComment.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Comment",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertHyperlinkInPopup",
+          "idPath": "Cell.InsertHyperlinkInPopup",
+          "uiName": "CellPopupInsertHyperlink",
+          "label": "超链接...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertHyperlink.svg",
+          "shortcut": "⌘K",
+          "children": [],
+          "nativeCmd": "InsertHyperlinkPopupMenu",
+          "isCheckable": false
+        }
+      ]
+    },
+    "et_row": {
+      "component": "et",
+      "uiSource": "sheet-entries.ui",
+      "rootIdPath": "Row",
+      "items": [
+        {
+          "cmdId": "Cut",
+          "idPath": "Row.Cut",
+          "uiName": "RowPopupCut",
+          "label": "剪切",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/cut_kd.svg",
+          "shortcut": "⌘X",
+          "children": [],
+          "nativeCmd": "Cut",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Copy",
+          "idPath": "Row.Copy",
+          "uiName": "RowPopupCopy",
+          "label": "复制",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+          "shortcut": "⌘C",
+          "children": [],
+          "nativeCmd": "Copy",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PasteSpecialRangeList",
+          "idPath": "Row.PasteSpecialRangeList",
+          "uiName": "RowPopupPasteSpecialRangeList",
+          "label": "粘贴选项",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "PasteSpecial",
+              "idPath": "Row.PasteSpecialRangeList.PasteSpecial",
+              "uiName": "RowPopupPasteSpecial",
+              "label": "选择性粘贴...",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_special_kd.svg",
+              "children": [],
+              "nativeCmd": "PasteSpecial",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PasteValuesPopup",
+              "idPath": "Row.PasteSpecialRangeList.PasteValuesPopup",
+              "uiName": "RowPopupPasteRangeValues",
+              "label": "值",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_values_kd.svg",
+              "children": [],
+              "nativeCmd": "PasteValuesPopup",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "PasteSpecialRange",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertRowsUp",
+          "idPath": "Row.InsertRowsUp",
+          "uiName": "RowPopupInsertRowsUp",
+          "label": "在上方插入整行",
+          "iconUrl": "",
+          "shortcut": "⌥↑",
+          "children": [],
+          "nativeCmd": "InsertCellRowsUp",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertRowsDown",
+          "idPath": "Row.InsertRowsDown",
+          "uiName": "RowPopupInsertRowsDown",
+          "label": "在下方插入整行",
+          "iconUrl": "",
+          "shortcut": "⌥↓",
+          "children": [],
+          "nativeCmd": "InsertCellRowsDown",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Delete",
+          "idPath": "Row.Delete",
+          "uiName": "RowPopupDelete",
+          "label": "删除...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/Delete.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Delete",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ClearContents2List",
+          "idPath": "Row.ClearContents2List",
+          "uiName": "RowPopupClearContents2List",
+          "label": "清除内容",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "RbClearAll",
+              "idPath": "Row.ClearContents2List.RbClearAll",
+              "uiName": "RowPopupClearAll",
+              "label": "全部清除",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/batch_clear_kd.svg",
+              "children": [],
+              "nativeCmd": "ClearAll",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbClearComments",
+              "idPath": "Row.ClearContents2List.RbClearComments",
+              "uiName": "RowPopupClearComments",
+              "label": "清除批注",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/bubble_delete_kd.svg",
+              "children": [],
+              "nativeCmd": "ClearComments",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbClearContents",
+              "idPath": "Row.ClearContents2List.RbClearContents",
+              "uiName": "RowPopupClearContents",
+              "label": "清除内容 (Delete)",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/clear_contents_kd.svg",
+              "children": [],
+              "nativeCmd": "ClearContents",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbClearFormats",
+              "idPath": "Row.ClearContents2List.RbClearFormats",
+              "uiName": "RowPopupClearFormats",
+              "label": "清除格式",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/clear_format_kd.svg",
+              "children": [],
+              "nativeCmd": "ClearFormats",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbClearSeries",
+              "idPath": "Row.ClearContents2List.RbClearSeries",
+              "uiName": "RowPopupClearSeries",
+              "label": "清除序列",
+              "iconUrl": "",
+              "children": [],
+              "nativeCmd": "ClearSeries",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "ClearContents",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "FormatCellsInPopup",
+          "idPath": "Row.FormatCellsInPopup",
+          "uiName": "RowPopupFormatCells",
+          "label": "设置单元格格式...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/setup_kd.svg",
+          "shortcut": "⌘1",
+          "children": [],
+          "nativeCmd": "FormatCells",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "RowsHeightPopupMenu",
+          "idPath": "Row.RowsHeightPopupMenu",
+          "uiName": "RowPopupRowsHeightMenu",
+          "label": "行高",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/ranks_rows_height_kd.svg",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "AutoFitInPop",
+              "idPath": "Row.RowsHeightPopupMenu.AutoFitInPop",
+              "uiName": "RowPopupAutoFit",
+              "label": "最适合的行高",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/ranks_rows_fit_height_kd.svg",
+              "children": [],
+              "nativeCmd": "AutoFit",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RowsHeightPopup",
+              "idPath": "Row.RowsHeightPopupMenu.RowsHeightPopup",
+              "uiName": "RowPopupRowsHeight",
+              "label": "行高",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/ranks_rows_height_kd.svg",
+              "children": [],
+              "nativeCmd": "RowsHeight",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "RowsHeightPopupMenu",
+          "isCheckable": false
+        }
+      ]
+    },
+    "et_column": {
+      "component": "et",
+      "uiSource": "sheet-entries.ui",
+      "rootIdPath": "Column",
+      "items": [
+        {
+          "cmdId": "Cut",
+          "idPath": "Column.Cut",
+          "uiName": "ColumnPopupCut",
+          "label": "剪切",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/cut_kd.svg",
+          "shortcut": "⌘X",
+          "children": [],
+          "nativeCmd": "Cut",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Copy",
+          "idPath": "Column.Copy",
+          "uiName": "ColumnPopupCopy",
+          "label": "复制",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+          "shortcut": "⌘C",
+          "children": [],
+          "nativeCmd": "Copy",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PasteSpecialRangeList",
+          "idPath": "Column.PasteSpecialRangeList",
+          "uiName": "ColumnPopupPasteSpecialRangeList",
+          "label": "粘贴选项",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "PasteSpecial",
+              "idPath": "Column.PasteSpecialRangeList.PasteSpecial",
+              "uiName": "ColumnPopupPasteSpecial",
+              "label": "选择性粘贴...",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_special_kd.svg",
+              "children": [],
+              "nativeCmd": "PasteSpecial",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PasteValuesPopup",
+              "idPath": "Column.PasteSpecialRangeList.PasteValuesPopup",
+              "uiName": "ColumnPopupPasteRangeValues",
+              "label": "值",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_values_kd.svg",
+              "children": [],
+              "nativeCmd": "PasteValuesPopup",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "PasteSpecialRange",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertColumnsLeft",
+          "idPath": "Column.InsertColumnsLeft",
+          "uiName": "ColumnPopupInsertColumnsLeft",
+          "label": "在左侧插入整列",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertColumnsLeft.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "InsertColumnsLeft",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertColumnsRight",
+          "idPath": "Column.InsertColumnsRight",
+          "uiName": "ColumnPopupInsertColumnsRight",
+          "label": "在右侧插入整列",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertColumnsRight.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "InsertColumnsRight",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Delete",
+          "idPath": "Column.Delete",
+          "uiName": "ColumnPopupDelete",
+          "label": "删除...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/Delete.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Delete",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ClearContents2List",
+          "idPath": "Column.ClearContents2List",
+          "uiName": "ColumnPopupClearContents2List",
+          "label": "清除内容",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "RbClearAll",
+              "idPath": "Column.ClearContents2List.RbClearAll",
+              "uiName": "ColumnPopupClearAll",
+              "label": "全部清除",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/batch_clear_kd.svg",
+              "children": [],
+              "nativeCmd": "ClearAll",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbClearComments",
+              "idPath": "Column.ClearContents2List.RbClearComments",
+              "uiName": "ColumnPopupClearComments",
+              "label": "清除批注",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/bubble_delete_kd.svg",
+              "children": [],
+              "nativeCmd": "ClearComments",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbClearContents",
+              "idPath": "Column.ClearContents2List.RbClearContents",
+              "uiName": "ColumnPopupClearContents",
+              "label": "清除内容 (Delete)",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/clear_contents_kd.svg",
+              "children": [],
+              "nativeCmd": "ClearContents",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbClearFormats",
+              "idPath": "Column.ClearContents2List.RbClearFormats",
+              "uiName": "ColumnPopupClearFormats",
+              "label": "清除格式",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/clear_format_kd.svg",
+              "children": [],
+              "nativeCmd": "ClearFormats",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbClearSeries",
+              "idPath": "Column.ClearContents2List.RbClearSeries",
+              "uiName": "ColumnPopupClearSeries",
+              "label": "清除序列",
+              "iconUrl": "",
+              "children": [],
+              "nativeCmd": "ClearSeries",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "ClearContents",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "FormatCellsInPopup",
+          "idPath": "Column.FormatCellsInPopup",
+          "uiName": "ColumnPopupFormatCells",
+          "label": "设置单元格格式...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/setup_kd.svg",
+          "shortcut": "⌘1",
+          "children": [],
+          "nativeCmd": "FormatCells",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ColumnWidthMenu",
+          "idPath": "Column.ColumnWidthMenu",
+          "uiName": "ColumnPopupColumnWidthMenu",
+          "label": "列宽...",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "CellAutoFitSelectionInPop",
+              "idPath": "Column.ColumnWidthMenu.CellAutoFitSelectionInPop",
+              "uiName": "ColumnPopupCellAutoFitSelection",
+              "label": "最适合的列宽",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/ranks_column_fit_width_kd.svg",
+              "children": [],
+              "nativeCmd": "AutoFitSelection",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "ColumnWidth",
+              "idPath": "Column.ColumnWidthMenu.ColumnWidth",
+              "uiName": "ColumnPopupColumnWidth",
+              "label": "列宽...",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/ranks_column_width_kd.svg",
+              "children": [],
+              "nativeCmd": "ColumnWidth",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "ColumnWidthMenu",
+          "isCheckable": false
+        }
+      ]
+    },
+    "et_sheet_tab": {
+      "component": "et",
+      "uiSource": "sheet-entries.ui",
+      "rootIdPath": "Ply",
+      "items": [
+        {
+          "cmdId": "DeleteSheetTab",
+          "idPath": "Ply.DeleteSheetTab",
+          "uiName": "PlyPopupDeleteSheetTab",
+          "label": "删除工作表",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DeleteSheet",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "DuplicateSheet",
+          "idPath": "Ply.DuplicateSheet",
+          "uiName": "PlyPopupDuplicateSheet",
+          "label": "创建副本",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/worksheet_copy_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DuplicateSheet",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "HideSheet",
+          "idPath": "Ply.HideSheet",
+          "uiName": "PlyPopupHideSheet",
+          "label": "隐藏工作表",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/HideSheet.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "HideSheet",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertSheet_ShortCut_SheetTab",
+          "idPath": "Ply.InsertSheet_ShortCut_SheetTab",
+          "uiName": "PlyPopupInsertSheet",
+          "label": "插入工作表",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "InsertSheet",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "MoveCopySheet",
+          "idPath": "Ply.MoveCopySheet",
+          "uiName": "PlyPopupMoveCopySheet",
+          "label": "移动或复制工作表",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/worksheet_move_copy_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "MoveCopySheet",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ProtectSheet",
+          "idPath": "Ply.ProtectSheet",
+          "uiName": "PlyPopupProtectSheet",
+          "label": "保护工作表",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/worksheet_protect_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "ProtectSheet",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "RenameSheet",
+          "idPath": "Ply.RenameSheet",
+          "uiName": "PlyPopupRenameSheet",
+          "label": "重命名工作表",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/rename_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "RenameSheet",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "TabColor",
+          "idPath": "Ply.TabColor",
+          "uiName": "PlyPopupTabColor",
+          "label": "工作表标签颜色",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/worksheet_color_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "TabColor",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "UnhideSheet",
+          "idPath": "UnhideSheet",
+          "uiName": "UnhideSheet",
+          "label": "取消隐藏工作表...",
+          "iconUrl": "",
+          "shortcut": "",
+          "nativeCmd": "UnhideSheet",
+          "children": []
+        }
+      ]
+    },
+    "wpp_slide_thumb": {
+      "component": "wpp",
+      "uiSource": "wppentries.ui",
+      "rootIdPath": "Slide Miniature Popup Menu",
+      "items": [
+        {
+          "cmdId": "Cut",
+          "idPath": "Slide Miniature Popup Menu.Cut",
+          "uiName": "SlideMiniaturePopupCut",
+          "label": "剪切",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/cut_kd.svg",
+          "shortcut": "⌘X",
+          "children": [],
+          "nativeCmd": "Cut",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Copy",
+          "idPath": "Slide Miniature Popup Menu.Copy",
+          "uiName": "SlideMiniaturePopupCopy",
+          "label": "复制",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+          "shortcut": "⌘C",
+          "children": [],
+          "nativeCmd": "Copy",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PastesixMenu",
+          "idPath": "Slide Miniature Popup Menu.PastesixMenu",
+          "uiName": "SlideMiniaturePopupPastesixMenu",
+          "label": "粘贴选项",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "Paste",
+              "idPath": "Slide Miniature Popup Menu.PastesixMenu.Paste",
+              "uiName": "SlideMiniaturePopupPaste",
+              "label": "粘贴",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/Paste.svg",
+              "children": [],
+              "nativeCmd": "Paste",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PastePreviousContent_RightMenu",
+              "idPath": "Slide Miniature Popup Menu.PastesixMenu.PastePreviousContent_RightMenu",
+              "uiName": "SlideMiniaturePopupPastePreviousContent",
+              "label": "粘贴历史内容",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/ai_form_paste_kd.svg",
+              "children": [],
+              "nativeCmd": "PastePreviousContent_RightMenu",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PasteTextInPop",
+              "idPath": "Slide Miniature Popup Menu.PastesixMenu.PasteTextInPop",
+              "uiName": "SlideMiniaturePopupPasteText",
+              "label": "只粘贴文本",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_text_paste_kd.svg",
+              "children": [],
+              "nativeCmd": "ExpandPasteText",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbPasteSourceFormat",
+              "idPath": "Slide Miniature Popup Menu.PastesixMenu.RbPasteSourceFormat",
+              "uiName": "SlideMiniaturePopupPasteSourceFormat",
+              "label": "保留源格式",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_format_kd.svg",
+              "children": [],
+              "nativeCmd": "RbPasteSourceFormat",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "PastesixMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PasteSpecial",
+          "idPath": "Slide Miniature Popup Menu.PasteSpecial",
+          "uiName": "SlideMiniaturePopupPasteSpecial",
+          "label": "选择性粘贴...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_special_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "PasteSpecial",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "AddSection",
+          "idPath": "Slide Miniature Popup Menu.AddSection",
+          "uiName": "SlideMiniaturePopupAddSection",
+          "label": "新增节",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/section_navigation_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "AddSection",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ChangeBackgroundPicture",
+          "idPath": "Slide Miniature Popup Menu.ChangeBackgroundPicture",
+          "uiName": "SlideMiniaturePopupChangeBackgroundPicture",
+          "label": "更改背景图片",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/ChangeBackgroundPicture.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "ChangeBackgroundPicture",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "DeleteBackgroundPicture",
+          "idPath": "Slide Miniature Popup Menu.DeleteBackgroundPicture",
+          "uiName": "SlideMiniaturePopupDeleteBackgroundPicture",
+          "label": "删除背景图片",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/DeleteBackgroundPicture.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DeleteBackgroundPicture",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "DeleteSlide",
+          "idPath": "Slide Miniature Popup Menu.DeleteSlide",
+          "uiName": "SlideMiniaturePopupDeleteSlide",
+          "label": "删除幻灯片",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/DeleteSlide.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DeleteSlide",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "DesignTemplates",
+          "idPath": "Slide Miniature Popup Menu.DesignTemplates",
+          "uiName": "SlideMiniaturePopupDesignTemplates",
+          "label": "应用设计主题",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/DesignTemplates.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DesignTemplates",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertCommentPopupMenu",
+          "idPath": "Slide Miniature Popup Menu.InsertCommentPopupMenu",
+          "uiName": "SlideMiniaturePopupInsertCommentPopupMenu",
+          "label": "新建批注",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertComment.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "NewComment",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "NewFromDuplicate",
+          "idPath": "Slide Miniature Popup Menu.NewFromDuplicate",
+          "uiName": "SlideMiniaturePopupNewFromDuplicate",
+          "label": "复制幻灯片 (创建副本)",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DuplicateSlide",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "NewSlide",
+          "idPath": "Slide Miniature Popup Menu.NewSlide",
+          "uiName": "SlideMiniaturePopupNewSlide",
+          "label": "新建幻灯片",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/slide_layout_add_kd.svg",
+          "shortcut": "⇧⌘N",
+          "children": [],
+          "nativeCmd": "NewSlide",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ResetSlidePopup",
+          "idPath": "Slide Miniature Popup Menu.ResetSlidePopup",
+          "uiName": "SlideMiniaturePopupResetSlide",
+          "label": "重置幻灯片",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/resetting_two_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "ResetSlide",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "SkipSlide",
+          "idPath": "Slide Miniature Popup Menu.SkipSlide",
+          "uiName": "SlideMiniaturePopupSkipSlide",
+          "label": "隐藏幻灯片",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/hide_slide_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "HideSlide",
+          "isCheckable": false
+        }
+      ]
+    },
+    "wpp_slide_bg": {
+      "component": "wpp",
+      "uiSource": "wppentries.ui",
+      "rootIdPath": "Slide Background Popup Menu",
+      "items": [
+        {
+          "cmdId": "Cut",
+          "idPath": "Slide Background Popup Menu.Cut",
+          "uiName": "SlideBackgroundPopupCut",
+          "label": "剪切",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/cut_kd.svg",
+          "shortcut": "⌘X",
+          "children": [],
+          "nativeCmd": "Cut",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Copy",
+          "idPath": "Slide Background Popup Menu.Copy",
+          "uiName": "SlideBackgroundPopupCopy",
+          "label": "复制",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+          "shortcut": "⌘C",
+          "children": [],
+          "nativeCmd": "Copy",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PastefiveMenu",
+          "idPath": "Slide Background Popup Menu.PastefiveMenu",
+          "uiName": "SlideBackgroundPopupPastefiveMenu",
+          "label": "粘贴选项",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "Paste",
+              "idPath": "Slide Background Popup Menu.PastefiveMenu.Paste",
+              "uiName": "SlideBackgroundPopupPaste",
+              "label": "粘贴",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/Paste.svg",
+              "children": [],
+              "nativeCmd": "Paste",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PastePreviousContent_RightMenu",
+              "idPath": "Slide Background Popup Menu.PastefiveMenu.PastePreviousContent_RightMenu",
+              "uiName": "SlideBackgroundPopupPastePreviousContent",
+              "label": "粘贴历史内容",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/ai_form_paste_kd.svg",
+              "children": [],
+              "nativeCmd": "PastePreviousContent_RightMenu",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PasteTextInPop",
+              "idPath": "Slide Background Popup Menu.PastefiveMenu.PasteTextInPop",
+              "uiName": "SlideBackgroundPopupPasteText",
+              "label": "只粘贴文本",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_text_paste_kd.svg",
+              "children": [],
+              "nativeCmd": "ExpandPasteText",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbPasteSourceFormat",
+              "idPath": "Slide Background Popup Menu.PastefiveMenu.RbPasteSourceFormat",
+              "uiName": "SlideBackgroundPopupPasteSourceFormat",
+              "label": "保留源格式",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_format_kd.svg",
+              "children": [],
+              "nativeCmd": "RbPasteSourceFormat",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "PastefiveMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ContextMenu_BackDrop",
+          "idPath": "Slide Background Popup Menu.ContextMenu_BackDrop",
+          "uiName": "SlideBackgroundPopupContextMenuBackDrop",
+          "label": "设置背景格式...",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Background",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "DeleteBackgroundPicture",
+          "idPath": "Slide Background Popup Menu.DeleteBackgroundPicture",
+          "uiName": "SlideBackgroundPopupDeleteBackgroundPicture",
+          "label": "删除背景图片",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/DeleteBackgroundPicture.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DeleteBackgroundPicture",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "DesignTemplates",
+          "idPath": "Slide Background Popup Menu.DesignTemplates",
+          "uiName": "SlideBackgroundPopupDesignTemplates",
+          "label": "应用设计主题",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/DesignTemplates.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DesignTemplates",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Guides",
+          "idPath": "Slide Background Popup Menu.Guides",
+          "uiName": "SlideBackgroundPopupGuides",
+          "label": "参考线",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "GridGuides",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertCommentPopupMenu",
+          "idPath": "Slide Background Popup Menu.InsertCommentPopupMenu",
+          "uiName": "SlideBackgroundPopupInsertComment",
+          "label": "新建批注",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertComment.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "NewComment",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ResetSlidePopup",
+          "idPath": "Slide Background Popup Menu.ResetSlidePopup",
+          "uiName": "SlideBackgroundPopupResetSlide",
+          "label": "重置幻灯片",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/resetting_two_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "ResetSlide",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Ruler",
+          "idPath": "Slide Background Popup Menu.Ruler",
+          "uiName": "SlideBackgroundPopupRuler",
+          "label": "标尺",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/Ruler.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Ruler",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "SlideTransition",
+          "idPath": "Slide Background Popup Menu.SlideTransition",
+          "uiName": "SlideBackgroundPopupSlideTransition",
+          "label": "切换效果",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/SlideTransition.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "SlideTransition",
+          "isCheckable": false
+        }
+      ]
+    },
+    "wpp_shape": {
+      "component": "wpp",
+      "uiSource": "wppentries.ui",
+      "rootIdPath": "Dml Shapes",
+      "items": [
+        {
+          "cmdId": "Cut",
+          "idPath": "Dml Shapes.Cut",
+          "uiName": "DmlShapesPopupCut",
+          "label": "剪切",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/cut_kd.svg",
+          "shortcut": "⌘X",
+          "children": [],
+          "nativeCmd": "Cut",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Copy",
+          "idPath": "Dml Shapes.Copy",
+          "uiName": "DmlShapesPopupCopy",
+          "label": "复制",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+          "shortcut": "⌘C",
+          "children": [],
+          "nativeCmd": "Copy",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PastefiveMenu",
+          "idPath": "Dml Shapes.PastefiveMenu",
+          "uiName": "DmlShapesPopupPastefiveMenu",
+          "label": "粘贴选项",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "Paste",
+              "idPath": "Dml Shapes.PastefiveMenu.Paste",
+              "uiName": "DmlShapesPopupPaste",
+              "label": "粘贴",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/Paste.svg",
+              "children": [],
+              "nativeCmd": "Paste",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PastePreviousContent_RightMenu",
+              "idPath": "Dml Shapes.PastefiveMenu.PastePreviousContent_RightMenu",
+              "uiName": "DmlShapesPopupPastePreviousContent",
+              "label": "粘贴历史内容",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/ai_form_paste_kd.svg",
+              "children": [],
+              "nativeCmd": "PastePreviousContent_RightMenu",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PasteTextInPop",
+              "idPath": "Dml Shapes.PastefiveMenu.PasteTextInPop",
+              "uiName": "DmlShapesPopupPasteText",
+              "label": "只粘贴文本",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_text_paste_kd.svg",
+              "children": [],
+              "nativeCmd": "ExpandPasteText",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "RbPasteSourceFormat",
+              "idPath": "Dml Shapes.PastefiveMenu.RbPasteSourceFormat",
+              "uiName": "DmlShapesPopupPasteSourceFormat",
+              "label": "保留源格式",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/form_paste_format_kd.svg",
+              "children": [],
+              "nativeCmd": "RbPasteSourceFormat",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "PastefiveMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ActionSettingS",
+          "idPath": "Dml Shapes.ActionSettingS",
+          "uiName": "DmlShapesPopupActionSettingS",
+          "label": "动作设置...",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "ActionSetting",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "AddText",
+          "idPath": "Dml Shapes.AddText",
+          "uiName": "DmlShapesPopupAddText",
+          "label": "编辑文字",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/AddText.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "AddText",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "BulletsNumber",
+          "idPath": "Dml Shapes.BulletsNumber",
+          "uiName": "DmlShapesPopupBulletsNumber",
+          "label": "项目符号和编号",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/list_unordered_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "BulletsNumber",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "ChangeShape",
+          "idPath": "Dml Shapes.ChangeShape",
+          "uiName": "DmlShapesPopupChangeShape",
+          "label": "更改形状",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DynamicShape",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "CustomAnimation",
+          "idPath": "Dml Shapes.CustomAnimation",
+          "uiName": "DmlShapesPopupCustomAnimation",
+          "label": "自定义动画",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/CustomAnimation.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "CustomAnimation",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "EditPoints",
+          "idPath": "Dml Shapes.EditPoints",
+          "uiName": "DmlShapesPopupEditPoints",
+          "label": "编辑顶点",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/edit_points_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "EditPoints",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Font",
+          "idPath": "Dml Shapes.Font",
+          "uiName": "DmlShapesPopupFont",
+          "label": "字体...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/symbol_a_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Font",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "FormatObject",
+          "idPath": "Dml Shapes.FormatObject",
+          "uiName": "DmlShapesPopupFormatObject",
+          "label": "设置对象格式...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/chart_objects_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "FormatObject",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "InsertCommentPopupMenu",
+          "idPath": "Dml Shapes.InsertCommentPopupMenu",
+          "uiName": "DmlShapesPopupInsertCommentPopupMenu",
+          "label": "新建批注",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/InsertComment.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "NewComment",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Paragraph",
+          "idPath": "Dml Shapes.Paragraph",
+          "uiName": "DmlShapesPopupParagraph",
+          "label": "段落...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/paragraph_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Paragraph",
+          "isCheckable": false
+        }
+      ]
+    },
+    "pdf_text_selection": {
+      "component": "pdf",
+      "uiSource": "pdfentries.ui",
+      "rootIdPath": "FreeTextSelectionMenu",
+      "items": [
+        {
+          "cmdId": "Cut",
+          "idPath": "FreeTextSelectionMenu.Cut",
+          "uiName": "FreeTextSelectionPopupCut",
+          "label": "剪切",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/cut_kd.svg",
+          "shortcut": "⌘X",
+          "children": [],
+          "nativeCmd": "Cut",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "CopyText",
+          "idPath": "FreeTextSelectionMenu.CopyText",
+          "uiName": "FreeTextSelectionPopupCopyText",
+          "label": "复制文本",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+          "shortcut": "⌘C",
+          "children": [],
+          "nativeCmd": "CopyText",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "Paste",
+          "idPath": "FreeTextSelectionMenu.Paste",
+          "uiName": "FreeTextSelectionPopupPaste",
+          "label": "粘贴",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/Paste.svg",
+          "shortcut": "⌘V",
+          "children": [],
+          "nativeCmd": "Paste",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "DeleteText",
+          "idPath": "FreeTextSelectionMenu.DeleteText",
+          "uiName": "FreeTextSelectionPopupDeleteText",
+          "label": "删除选中文本",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/trash_can_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DeleteText",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "RedoBoard",
+          "idPath": "FreeTextSelectionMenu.RedoBoard",
+          "uiName": "FreeTextSelectionPopupRedoBoard",
+          "label": "重做",
+          "iconUrl": "",
+          "shortcut": "⇧⌘Z",
+          "children": [],
+          "nativeCmd": "RedoBoard",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "SelectAll",
+          "idPath": "FreeTextSelectionMenu.SelectAll",
+          "uiName": "FreeTextSelectionPopupSelectAll",
+          "label": "全选",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/select_all_kd.svg",
+          "shortcut": "⌘A",
+          "children": [],
+          "nativeCmd": "SelectAll",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "UndoBoard",
+          "idPath": "FreeTextSelectionMenu.UndoBoard",
+          "uiName": "FreeTextSelectionPopupUndoBoard",
+          "label": "撤销",
+          "iconUrl": "",
+          "shortcut": "⌘Z",
+          "children": [],
+          "nativeCmd": "UndoBoard",
+          "isCheckable": false
+        }
+      ]
+    },
+    "pdf_page": {
+      "component": "pdf",
+      "uiSource": "pdfentries.ui",
+      "rootIdPath": "OrganizePage RB Menu",
+      "items": [
+        {
+          "cmdId": "OrganizePageRightMenuBaseFuncGroup",
+          "idPath": "OrganizePage RB Menu.OrganizePageRightMenuBaseFuncGroup",
+          "uiName": "OrganizePagePopupBaseFuncGroup",
+          "label": "页面旋转与缩放",
+          "iconUrl": "",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "PageCopy_OPMenu",
+              "idPath": "OrganizePage RB Menu.OrganizePageRightMenuBaseFuncGroup.PageCopy_OPMenu",
+              "uiName": "OrganizePagePopupCopy",
+              "label": "复制页面",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+              "children": [],
+              "nativeCmd": "PageCopy_OPMenu",
+              "isCheckable": false,
+              "shortcut": "⌘C"
+            },
+            {
+              "cmdId": "PagePaste_OPMenu",
+              "idPath": "OrganizePage RB Menu.OrganizePageRightMenuBaseFuncGroup.PagePaste_OPMenu",
+              "uiName": "OrganizePagePopupPaste",
+              "label": "粘贴页面",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/paste_kd.svg",
+              "children": [],
+              "nativeCmd": "PagePaste_OPMenu",
+              "isCheckable": false,
+              "shortcut": "⌘V"
+            },
+            {
+              "cmdId": "PageReverse90_RBMenu",
+              "idPath": "OrganizePage RB Menu.OrganizePageRightMenuBaseFuncGroup.PageReverse90_RBMenu",
+              "uiName": "OrganizePagePopupReverse90",
+              "label": "逆时针旋转 90°",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/rotate_left_kd.svg",
+              "children": [],
+              "nativeCmd": "PageReverse90_RBMenu",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PageRotate90_RBMenu",
+              "idPath": "OrganizePage RB Menu.OrganizePageRightMenuBaseFuncGroup.PageRotate90_RBMenu",
+              "uiName": "OrganizePagePopupRotate90",
+              "label": "顺时针旋转 90°",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/rotate_right_kd.svg",
+              "children": [],
+              "nativeCmd": "PageRotate90_RBMenu",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PageZoomIn",
+              "idPath": "OrganizePage RB Menu.OrganizePageRightMenuBaseFuncGroup.PageZoomIn",
+              "uiName": "OrganizePagePopupZoomIn",
+              "label": "放大页面",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/magnifier_zoom_in_kd.svg",
+              "children": [],
+              "nativeCmd": "PageZoomIn",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PageZoomOut",
+              "idPath": "OrganizePage RB Menu.OrganizePageRightMenuBaseFuncGroup.PageZoomOut",
+              "uiName": "OrganizePagePopupZoomOut",
+              "label": "缩小页面",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/magnifier_zoom_out_kd.svg",
+              "children": [],
+              "nativeCmd": "PageZoomOut",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "OrganizePageRightMenuBaseFuncGroup",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PageDelete_RBMenu",
+          "idPath": "OrganizePage RB Menu.PageDelete_RBMenu",
+          "uiName": "OrganizePagePopupDelete",
+          "label": "删除当前页",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/delet_empty_pages_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "PageDelete_RBMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PageExtract_RBMenu",
+          "idPath": "OrganizePage RB Menu.PageExtract_RBMenu",
+          "uiName": "OrganizePagePopupExtract",
+          "label": "提取页面文本至文字",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/doc_extract_page_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "PageExtract_RBMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PageInsert_RBMenu",
+          "idPath": "OrganizePage RB Menu.PageInsert_RBMenu",
+          "uiName": "OrganizePagePopupInsert",
+          "label": "插入页面",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/PageInsert.svg",
+          "shortcut": "",
+          "children": [
+            {
+              "cmdId": "PageInsertBlankPages",
+              "idPath": "OrganizePage RB Menu.PageInsert_RBMenu.PageInsertBlankPages",
+              "uiName": "OrganizePagePopupInsertBlankPages",
+              "label": "插入空白页",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/doc_add_kd.svg",
+              "children": [],
+              "nativeCmd": "InsertBlankPages",
+              "isCheckable": false
+            },
+            {
+              "cmdId": "PageInsertPagesFromDoc",
+              "idPath": "OrganizePage RB Menu.PageInsert_RBMenu.PageInsertPagesFromDoc",
+              "uiName": "OrganizePagePopupInsertPagesFromDoc",
+              "label": "从文件插入页面...",
+              "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/doc_import_kd.svg",
+              "children": [],
+              "nativeCmd": "InsertPagesFromDoc",
+              "isCheckable": false
+            }
+          ],
+          "nativeCmd": "PageInsert_RBMenu",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "PageRightMenuPrint",
+          "idPath": "OrganizePage RB Menu.PageRightMenuPrint",
+          "uiName": "OrganizePagePopupPrint",
+          "label": "打印页面...",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/print_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "PageRightMenuPrint",
+          "isCheckable": false
+        }
+      ]
+    },
+    "pdf_comment": {
+      "component": "pdf",
+      "uiSource": "pdfentries.ui",
+      "rootIdPath": "CommentMenu",
+      "items": [
+        {
+          "cmdId": "Anno_CopyText",
+          "idPath": "CommentMenu.Anno_CopyText",
+          "uiName": "CommentPopupAnnoCopyText",
+          "label": "复制批注文本",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/copy_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "Anno_CopyText",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "CloseAllComment",
+          "idPath": "CommentMenu.CloseAllComment",
+          "uiName": "CommentPopupCloseAllComment",
+          "label": "收起全部批注",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/bubble_batch_eye_closed_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "CloseAllComment",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "DeleteComment",
+          "idPath": "CommentMenu.DeleteComment",
+          "uiName": "CommentPopupDeleteComment",
+          "label": "删除批注",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/24x24/bubble_delete_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "DeleteComment",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "OpenAllComment",
+          "idPath": "CommentMenu.OpenAllComment",
+          "uiName": "CommentPopupOpenAllComment",
+          "label": "展开全部批注",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/bubble_eye_all_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "OpenAllComment",
+          "isCheckable": false
+        },
+        {
+          "cmdId": "OpenComment",
+          "idPath": "CommentMenu.OpenComment",
+          "uiName": "CommentPopupOpenComment",
+          "label": "打开批注",
+          "iconUrl": "/reverse/03_rcc_unpacked_resources/default/ui_res/gif/icons_svg/16x16/bubble_eye_kd.svg",
+          "shortcut": "",
+          "children": [],
+          "nativeCmd": "OpenComment",
+          "isCheckable": false
+        }
+      ]
+    }
+  }
+}

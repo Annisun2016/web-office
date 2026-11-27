@@ -1,0 +1,573 @@
+{
+  "count": 8,
+  "formulas": [
+    {
+      "id": "1",
+      "name": "个人年终奖所得税（2019-01-01之后）",
+      "description": "个人计算年终奖扣税",
+      "operatorMap": {},
+      "paramRows": [
+        [
+          {
+            "name": "param1_text",
+            "paramType": "statictext",
+            "labelText": "年终奖(税前)",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param1_range",
+            "paramType": "rangetool",
+            "labelText": "(输入数值)",
+            "referMode": "relative",
+            "options": []
+          }
+        ],
+        [
+          {
+            "name": "param2_text",
+            "paramType": "statictext",
+            "labelText": "相关扣除",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param2_range",
+            "paramType": "rangetool",
+            "labelText": "0",
+            "referMode": "abs",
+            "options": []
+          }
+        ]
+      ],
+      "subExpressions": [
+        {
+          "canDelete": false,
+          "formulaPart": "=([param1_range]-[param2_range])*LOOKUP(([param1_range]-[param2_range])/12,{0,3000.01,12000.01,25000.01,35000.01,55000.01,80000.01},{0.03,0.10,0.20,0.25,0.30,0.35,0.45})-LOOKUP(([param1_range]-[param2_range])/12,{0,3000.01,12000.01,25000.01,35000.01,55000.01,80000.01},{0,210,1410,2660,4410,7160,15160})"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "计算个人所得税（2019-01-01之后）",
+      "description": "计算工资扣税",
+      "operatorMap": {},
+      "paramRows": [
+        [
+          {
+            "name": "param1_text",
+            "paramType": "statictext",
+            "labelText": "本期应税额",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param1_range",
+            "paramType": "rangetool",
+            "labelText": "(输入数值)",
+            "referMode": "relative",
+            "options": []
+          }
+        ],
+        [
+          {
+            "name": "param2_text",
+            "paramType": "statictext",
+            "labelText": "前期累计应税额",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param2_range",
+            "paramType": "rangetool",
+            "labelText": "(输入数值)",
+            "referMode": "relative",
+            "options": []
+          }
+        ],
+        [
+          {
+            "name": "param3_text",
+            "paramType": "statictext",
+            "labelText": "前期累计扣税",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param3_range",
+            "paramType": "rangetool",
+            "labelText": "(输入数值)",
+            "referMode": "relative",
+            "options": []
+          }
+        ]
+      ],
+      "subExpressions": [
+        {
+          "canDelete": false,
+          "formulaPart": "=MAX(ROUND(MAX(([param1_range]+[param2_range])*{0.03,0.1,0.2,0.25,0.3,0.35,0.45}-{0,210,1410,2660,4410,7160,15160}*12,0),2)-[param3_range],0)"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "计算个人所得税（2018-10-01之前）",
+      "description": "计算工资扣税",
+      "operatorMap": {},
+      "paramRows": [
+        [
+          {
+            "name": "param1_text",
+            "paramType": "statictext",
+            "labelText": "税前工薪收入",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param1_range",
+            "paramType": "rangetool",
+            "labelText": "(输入数值)",
+            "referMode": "relative",
+            "options": []
+          }
+        ],
+        [
+          {
+            "name": "param2_text",
+            "paramType": "statictext",
+            "labelText": "三险一金比例",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param2_range",
+            "paramType": "rangetool",
+            "labelText": "23%",
+            "referMode": "abs",
+            "options": []
+          }
+        ],
+        [
+          {
+            "name": "param3_text",
+            "paramType": "statictext",
+            "labelText": "免征额",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param3_range",
+            "paramType": "rangetool",
+            "labelText": "3500",
+            "referMode": "abs",
+            "options": []
+          }
+        ]
+      ],
+      "subExpressions": [
+        {
+          "canDelete": false,
+          "formulaPart": "=ROUND(MAX(([param1_range]*(1-[param2_range])-[param3_range])*{0.03,0.1,0.2,0.25,0.3,0.35,0.45}-{0,105,555,1005,2755,5505,13505},0),2)"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "name": "提取身份证年龄",
+      "description": "提取身份证年龄",
+      "operatorMap": {},
+      "paramRows": [
+        [
+          {
+            "name": "param1_text",
+            "paramType": "statictext",
+            "labelText": "身份证号码",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param1_range",
+            "paramType": "rangetool",
+            "labelText": "(选择单元格)",
+            "referMode": "relative",
+            "options": []
+          }
+        ]
+      ],
+      "subExpressions": [
+        {
+          "canDelete": false,
+          "formulaPart": "=IFS(LEN([param1_range])=15,DATEDIF(TEXT(\"19\"&MID([param1_range],7,6),\"0-00-00\"),TODAY(),\"y\"),LEN([param1_range])=18,DATEDIF(TEXT(MID([param1_range],7,8),\"0-00-00\"),TODAY(),\"y\"),TRUE,\"身份证错误\")"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "name": "提取身份证生日",
+      "description": "提取身份证生日",
+      "operatorMap": {},
+      "paramRows": [
+        [
+          {
+            "name": "param1_text",
+            "paramType": "statictext",
+            "labelText": "身份证号码",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param1_range",
+            "paramType": "rangetool",
+            "labelText": "(选择单元格)",
+            "referMode": "relative",
+            "options": []
+          }
+        ]
+      ],
+      "subExpressions": [
+        {
+          "canDelete": false,
+          "formulaPart": "=DATE(MID([param1_range],7,VLOOKUP(LEN([param1_range]),{15,2;18,4},2,0)),MID([param1_range],VLOOKUP(LEN([param1_range]),{15,9;18,11},2,0),2),MID([param1_range],VLOOKUP(LEN([param1_range]),{15,11;18,13},2,0),2))"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "name": "提取身份证性别",
+      "description": "提取身份证性别",
+      "operatorMap": {},
+      "paramRows": [
+        [
+          {
+            "name": "param1_text",
+            "paramType": "statictext",
+            "labelText": "身份证号码",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param1_range",
+            "paramType": "rangetool",
+            "labelText": "(选择单元格)",
+            "referMode": "relative",
+            "options": []
+          }
+        ]
+      ],
+      "subExpressions": [
+        {
+          "canDelete": false,
+          "formulaPart": "=IF(OR(LEN([param1_range])=15,LEN([param1_range])=18),IF(MOD(MID([param1_range],15,3)*1,2),\"男\",\"女\"),#N/A)"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "name": "多条件求和",
+      "description": "多条件求和",
+      "operatorMap": {
+        "等于": "=",
+        "大于": ">",
+        "小于": "<",
+        "不小于": ">=",
+        "不大于": "<=",
+        "不等于": "<>"
+      },
+      "paramRows": [
+        [
+          {
+            "name": "param1_text",
+            "paramType": "statictext",
+            "labelText": "待求和区域",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param1_range",
+            "paramType": "rangetool",
+            "labelText": "(选择单列区域)",
+            "referMode": "abs",
+            "options": []
+          }
+        ],
+        [
+          {
+            "name": "param2_text",
+            "paramType": "statictext",
+            "labelText": "条件1",
+            "referMode": "relative",
+            "options": []
+          },
+          {
+            "name": "param2_range",
+            "paramType": "rangetool",
+            "labelText": "(查询区域)",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param2_operator",
+            "paramType": "combobox",
+            "labelText": "",
+            "referMode": "relative",
+            "options": [
+              "不等于",
+              "大于",
+              "小于",
+              "不大于",
+              "不小于",
+              "等于"
+            ]
+          },
+          {
+            "name": "param2_range2",
+            "paramType": "rangetool",
+            "labelText": "(查询条件)",
+            "referMode": "relative",
+            "options": []
+          }
+        ],
+        [
+          {
+            "name": "param3_text",
+            "paramType": "statictext",
+            "labelText": "(并且) 条件2",
+            "referMode": "relative",
+            "options": []
+          },
+          {
+            "name": "param3_range",
+            "paramType": "rangetool",
+            "labelText": "",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param3_operator",
+            "paramType": "combobox",
+            "labelText": "",
+            "referMode": "relative",
+            "options": [
+              "不等于",
+              "大于",
+              "小于",
+              "不大于",
+              "不小于",
+              "等于"
+            ]
+          },
+          {
+            "name": "param3_range2",
+            "paramType": "rangetool",
+            "labelText": "",
+            "referMode": "relative",
+            "options": []
+          }
+        ],
+        [
+          {
+            "name": "param4_text",
+            "paramType": "statictext",
+            "labelText": "(并且) 条件3",
+            "referMode": "relative",
+            "options": []
+          },
+          {
+            "name": "param4_range",
+            "paramType": "rangetool",
+            "labelText": "",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param4_operator",
+            "paramType": "combobox",
+            "labelText": "",
+            "referMode": "relative",
+            "options": [
+              "不等于",
+              "大于",
+              "小于",
+              "不大于",
+              "不小于",
+              "等于"
+            ]
+          },
+          {
+            "name": "param4_range2",
+            "paramType": "rangetool",
+            "labelText": "",
+            "referMode": "relative",
+            "options": []
+          }
+        ],
+        [
+          {
+            "name": "param5_text",
+            "paramType": "statictext",
+            "labelText": "(并且) 条件4",
+            "referMode": "relative",
+            "options": []
+          },
+          {
+            "name": "param5_range",
+            "paramType": "rangetool",
+            "labelText": "",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param5_operator",
+            "paramType": "combobox",
+            "labelText": "",
+            "referMode": "relative",
+            "options": [
+              "不等于",
+              "大于",
+              "小于",
+              "不大于",
+              "不小于",
+              "等于"
+            ]
+          },
+          {
+            "name": "param5_range2",
+            "paramType": "rangetool",
+            "labelText": "",
+            "referMode": "relative",
+            "options": []
+          }
+        ],
+        [
+          {
+            "name": "param6_text",
+            "paramType": "statictext",
+            "labelText": "(并且) 条件5",
+            "referMode": "relative",
+            "options": []
+          },
+          {
+            "name": "param6_range",
+            "paramType": "rangetool",
+            "labelText": "",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param6_operator",
+            "paramType": "combobox",
+            "labelText": "",
+            "referMode": "relative",
+            "options": [
+              "不等于",
+              "大于",
+              "小于",
+              "不大于",
+              "不小于",
+              "等于"
+            ]
+          },
+          {
+            "name": "param6_range2",
+            "paramType": "rangetool",
+            "labelText": "",
+            "referMode": "relative",
+            "options": []
+          }
+        ]
+      ],
+      "subExpressions": [
+        {
+          "canDelete": false,
+          "formulaPart": "=SUMPRODUCT([param1_range],1"
+        },
+        {
+          "canDelete": true,
+          "formulaPart": "*(OFFSET([param1_range],0,SUM(COLUMN([param2_range])-COLUMN([param1_range]))) [param2_operator] [param2_range2])"
+        },
+        {
+          "canDelete": true,
+          "formulaPart": "*(OFFSET([param1_range],0,SUM(COLUMN([param3_range])-COLUMN([param1_range]))) [param3_operator] [param3_range2])"
+        },
+        {
+          "canDelete": true,
+          "formulaPart": "*(OFFSET([param1_range],0,SUM(COLUMN([param4_range])-COLUMN([param1_range]))) [param4_operator] [param4_range2])"
+        },
+        {
+          "canDelete": true,
+          "formulaPart": "*(OFFSET([param1_range],0,SUM(COLUMN([param5_range])-COLUMN([param1_range]))) [param5_operator] [param5_range2])"
+        },
+        {
+          "canDelete": true,
+          "formulaPart": "*(OFFSET([param1_range],0,SUM(COLUMN([param6_range])-COLUMN([param1_range]))) [param6_operator] [param6_range2])"
+        },
+        {
+          "canDelete": false,
+          "formulaPart": ")"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "name": "引用其他表格数据",
+      "description": "引用其他表格数据",
+      "operatorMap": {},
+      "paramRows": [
+        [
+          {
+            "name": "param1_text",
+            "paramType": "statictext",
+            "labelText": "要引用的列表",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param1_range",
+            "paramType": "rangetool",
+            "labelText": "(选择区域)",
+            "referMode": "abs",
+            "options": []
+          }
+        ],
+        [
+          {
+            "name": "param2_text",
+            "paramType": "statictext",
+            "labelText": "查询条件",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param2_range",
+            "paramType": "rangetool",
+            "labelText": "(选择单元格)",
+            "referMode": "relative",
+            "options": []
+          }
+        ],
+        [
+          {
+            "name": "param3_text",
+            "paramType": "statictext",
+            "labelText": "返回哪列内容",
+            "referMode": "abs",
+            "options": []
+          },
+          {
+            "name": "param3_range",
+            "paramType": "rangetool",
+            "labelText": "(选择列)",
+            "referMode": "abs",
+            "options": []
+          }
+        ]
+      ],
+      "subExpressions": [
+        {
+          "canDelete": false,
+          "formulaPart": "=VLOOKUP([param2_range],[param1_range],COLUMN([param3_range])-COLUMN([param1_range])+1,0)"
+        }
+      ]
+    }
+  ]
+}

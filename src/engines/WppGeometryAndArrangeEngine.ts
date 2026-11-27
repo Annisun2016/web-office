@@ -1,0 +1,347 @@
+import type { WppStageLayer } from "./WppPresentationCanvas";
+
+export function buildStageLayerTransformCssValue(
+  layer: Pick<WppStageLayer, "rotationDeg" | "flipX" | "flipY">
+): string {
+  const transforms: string[] = [];
+  if (layer.rotationDeg) transforms.push(`rotate(${layer.rotationDeg}deg)`);
+  if (layer.flipX) transforms.push("scaleX(-1)");
+  if (layer.flipY) transforms.push("scaleY(-1)");
+  return transforms.join(" ");
+}
+
+export function computeInverseTransformedSeResize(
+  origBox: {
+    leftPx: number;
+    topPx: number;
+    widthPx: number;
+    heightPx: number;
+    rotationDeg?: number;
+    flipX?: boolean;
+    flipY?: boolean;
+    lockAspectRatio?: boolean;
+  },
+  stageDx: number,
+  stageDy: number,
+  minDimPx: number
+): { leftPx: number; topPx: number; widthPx: number; heightPx: number } {
+  const thetaRad = ((origBox.rotationDeg ?? 0) * Math.PI) / 180;
+  const cosVal = Math.cos(thetaRad);
+  const sinVal = Math.sin(thetaRad);
+  const signX = origBox.flipX ? -1 : 1;
+  const signY = origBox.flipY ? -1 : 1;
+  const localDeltaW = signX * (stageDx * cosVal + stageDy * sinVal);
+  const localDeltaH = signY * (-stageDx * sinVal + stageDy * cosVal);
+  const aspect = origBox.widthPx / Math.max(1, origBox.heightPx);
+  const nextWidthPx = Math.max(minDimPx, Math.round(origBox.widthPx + localDeltaW));
+  const nextHeightPx = origBox.lockAspectRatio
+    ? Math.max(minDimPx, Math.round(nextWidthPx / Math.max(0.2, aspect)))
+    : Math.max(minDimPx, Math.round(origBox.heightPx + localDeltaH));
+  const halfGrowX = ( signX * (nextWidthPx - origBox.widthPx) ) / 2;
+  const halfGrowY = ( signY * (nextHeightPx - origBox.heightPx) ) / 2;
+  const origCenterX = origBox.leftPx + origBox.widthPx / 2;
+  const origCenterY = origBox.topPx + origBox.heightPx / 2;
+  const nextCenterX = origCenterX + halfGrowX * cosVal - halfGrowY * sinVal;
+  const nextCenterY = origCenterY + halfGrowX * sinVal + halfGrowY * cosVal;
+  return {
+    leftPx: Math.round(nextCenterX - nextWidthPx / 2),
+    topPx: Math.round(nextCenterY - nextHeightPx / 2),
+    widthPx: nextWidthPx,
+    heightPx: nextHeightPx
+  };
+}
+
+function resolveLayerCenterInClientCoords(
+  layerDom: HTMLElement,
+  layerModel: WppStageLayer,
+  zoomScale: number
+): { centerX: number; centerY: number } {
+  const domRect = layerDom.getBoundingClientRect();
+  if (domRect.width > 0 || domRect.height > 0) {
+    return { centerX: domRect.left + domRect.width / 2, centerY: domRect.top + domRect.height / 2 };
+  }
+  const parentRect = layerDom.parentElement?.getBoundingClientRect();
+  const originLeft = parentRect?.left ?? 0;
+  const originTop = parentRect?.top ?? 0;
+  return {
+    centerX: originLeft + (layerModel.leftPx + layerModel.widthPx / 2) * zoomScale,
+    centerY: originTop + (layerModel.topPx + layerModel.heightPx / 2) * zoomScale
+  };
+}
+
+export function createAndBindLayerRotateGrip(opts: {
+  layerDom: HTMLElement;
+  layerModel: WppStageLayer;
+  isLocked: () => boolean;
+  getZoomScale: () => number;
+  onBeforeMutate?: () => void;
+  onMutate?: () => void;
+}): HTMLDivElement {
+  const rotGrip = document.createElement("div");
+  rotGrip.className = "writer-obj-grip grip-rot";
+  rotGrip.dataset.wppGrip = "rotate";
+  rotGrip.style.cssText =
+    "position:absolute;left:calc(50% - 5px);top:-20px;width:10px;height:10px;border-radius:50%;background:#ffffff;border:1.5px solid #2563eb;cursor:grab;z-index:4;";
+  if (opts.isLocked()) rotGrip.style.display = "none";
+  rotGrip.addEventListener("mousedown", (downEv) => {
+    downEv.preventDefault();
+    downEv.stopPropagation();
+    if (opts.isLocked()) return;
+    const { centerX, centerY } = resolveLayerCenterInClientCoords(opts.layerDom, opts.layerModel, opts.getZoomScale());
+    const hasStartPos = !(downEv.clientX === 0 && downEv.clientY === 0 && (centerX !== 0 || centerY !== 0));
+    const startRad = hasStartPos ? Math.atan2(downEv.clientY - centerY, downEv.clientX - centerX) : -Math.PI / 2;
+    const origRot = opts.layerModel.rotationDeg ?? 0;
+    let hasRotated = false;
+    const onRotateMove = (moveEv: MouseEvent): void => {
+      if (opts.isLocked()) return;
+      const curRad = Math.atan2(moveEv.clientY - centerY, moveEv.clientX - centerX);
+      const deltaDeg = ((curRad - startRad) * 180) / Math.PI;
+      if (!hasRotated && Math.abs(deltaDeg) < 0.5) return;
+      if (!hasRotated) { hasRotated = true; opts.onBeforeMutate?.(); }
+      const nextRot = (((Math.round(origRot + deltaDeg) % 360) + 360) % 360);
+      opts.layerModel.rotationDeg = nextRot;
+      opts.layerDom.style.transform = buildStageLayerTransformCssValue(opts.layerModel);
+    };
+    const onRotateEnd = (): void => {
+      window.removeEventListener("mousemove", onRotateMove);
+      window.removeEventListener("mouseup", onRotateEnd);
+      if (hasRotated) opts.onMutate?.();
+    };
+    window.addEventListener("mousemove", onRotateMove);
+    window.addEventListener("mouseup", onRotateEnd);
+  });
+  return rotGrip;
+}
+
+function applyLayerRectToModelAndDom(
+  layerModel: WppStageLayer,
+  layerDom: HTMLElement,
+  rect: { leftPx: number; topPx: number; widthPx: number; heightPx: number }
+): void {
+  layerModel.leftPx = rect.leftPx;
+  layerModel.topPx = rect.topPx;
+  layerModel.widthPx = rect.widthPx;
+  layerModel.heightPx = rect.heightPx;
+  layerDom.style.left = `${rect.leftPx}px`;
+  layerDom.style.top = `${rect.topPx}px`;
+  layerDom.style.width = `${rect.widthPx}px`;
+  layerDom.style.height = `${rect.heightPx}px`;
+}
+
+export function bindInverseTransformResizeGrip(opts: {
+  layerDom: HTMLElement;
+  gripDom: HTMLElement;
+  layerModel: WppStageLayer;
+  minDimPx: number;
+  isLocked: () => boolean;
+  getZoomScale: () => number;
+  onBeforeMutate?: () => void;
+  onMutate?: () => void;
+}): void {
+  opts.gripDom.addEventListener("mousedown", (downEv) => {
+    downEv.preventDefault();
+    downEv.stopPropagation();
+    if (opts.isLocked()) return;
+    const [startX, startY] = [downEv.clientX, downEv.clientY];
+    const snapBox = {
+      leftPx: opts.layerModel.leftPx, topPx: opts.layerModel.topPx, widthPx: opts.layerModel.widthPx, heightPx: opts.layerModel.heightPx,
+      rotationDeg: opts.layerModel.rotationDeg, flipX: opts.layerModel.flipX, flipY: opts.layerModel.flipY, lockAspectRatio: opts.layerModel.lockAspectRatio
+    };
+    let hasResized = false;
+    const onResizeMove = (moveEv: MouseEvent): void => {
+      const [rawDx, rawDy] = [moveEv.clientX - startX, moveEv.clientY - startY];
+      if (!hasResized && Math.abs(rawDx) < 1 && Math.abs(rawDy) < 1) return;
+      if (!hasResized) { hasResized = true; opts.onBeforeMutate?.(); }
+      const zoomScale = opts.getZoomScale();
+      applyLayerRectToModelAndDom(opts.layerModel, opts.layerDom, computeInverseTransformedSeResize(snapBox, rawDx / zoomScale, rawDy / zoomScale, opts.minDimPx));
+    };
+    const onResizeStop = (): void => {
+      window.removeEventListener("mousemove", onResizeMove);
+      window.removeEventListener("mouseup", onResizeStop);
+      if (hasResized) opts.onMutate?.();
+    };
+    window.addEventListener("mousemove", onResizeMove);
+    window.addEventListener("mouseup", onResizeStop);
+  });
+}
+
+export function applyRigidLayerZOrderCommand(
+  layers: WppStageLayer[],
+  targets: readonly WppStageLayer[],
+  normCmd: string
+): boolean {
+  if (targets.length === 0) return false;
+  const targetSet = new Set(targets);
+  const orderedTargets = layers.filter((item) => targetSet.has(item));
+  if (orderedTargets.length === 0) return false;
+  const others = layers.filter((item) => !targetSet.has(item));
+  if (normCmd.includes("bringtofront") || normCmd === "bringtop") {
+    layers.splice(0, layers.length, ...others, ...orderedTargets);
+    return true;
+  }
+  if (normCmd.includes("sendtoback") || normCmd === "sendbottom") {
+    layers.splice(0, layers.length, ...orderedTargets, ...others);
+    return true;
+  }
+  if (normCmd.includes("bringforward")) {
+    const maxIdx = layers.reduce((acc, item, idx) => (targetSet.has(item) ? idx : acc), -1);
+    if (maxIdx >= layers.length - 1) return true;
+    const blocker = layers[maxIdx + 1];
+    const stepIdx = blocker?.groupId
+      ? layers.reduce((acc, item, idx) => (!targetSet.has(item) && item.groupId === blocker.groupId ? idx : acc), maxIdx + 1)
+      : maxIdx + 1;
+    const before = layers.slice(0, stepIdx + 1).filter((item) => !targetSet.has(item));
+    const after = layers.slice(stepIdx + 1).filter((item) => !targetSet.has(item));
+    layers.splice(0, layers.length, ...before, ...orderedTargets, ...after);
+    return true;
+  }
+  if (normCmd.includes("sendbackward")) {
+    const minIdx = layers.findIndex((item) => targetSet.has(item));
+    if (minIdx <= 0) return true;
+    const blocker = layers[minIdx - 1];
+    const stepIdx = blocker?.groupId
+      ? layers.findIndex((item) => !targetSet.has(item) && item.groupId === blocker.groupId)
+      : minIdx - 1;
+    const safeStep = stepIdx >= 0 ? stepIdx : minIdx - 1;
+    const before = layers.slice(0, safeStep).filter((item) => !targetSet.has(item));
+    const after = layers.slice(safeStep).filter((item) => !targetSet.has(item));
+    layers.splice(0, layers.length, ...before, ...orderedTargets, ...after);
+    return true;
+  }
+  return false;
+}
+
+export function applyNestedGroupOrUngroupToggle(
+  layers: WppStageLayer[],
+  targets: readonly WppStageLayer[],
+  selectedCount: number,
+  normCmd: string,
+  allocGroupId: () => string
+): boolean {
+  if (normCmd.includes("ungroup")) {
+    if (!targets.some((ly) => Boolean(ly.groupId))) return false;
+    for (const ly of targets) {
+      if (!ly.groupId) continue;
+      if (ly.parentGroupStack && ly.parentGroupStack.length > 0) {
+        const [nextOuter, ...restStack] = ly.parentGroupStack;
+        ly.groupId = nextOuter;
+        ly.parentGroupStack = restStack.length > 0 ? restStack : undefined;
+      } else {
+        ly.groupId = undefined;
+        ly.parentGroupStack = undefined;
+      }
+    }
+    return true;
+  }
+  if (normCmd === "group" || normCmd === "groupobjects" || normCmd.includes("rbgroup")) {
+    if (selectedCount < 2 || targets.length < 2) return false;
+    const newOuterGroupId = allocGroupId();
+    const candSet = new Set(targets);
+    for (const ly of targets) {
+      if (ly.groupId) {
+        ly.parentGroupStack = [ly.groupId, ...(ly.parentGroupStack ?? [])];
+      }
+      ly.groupId = newOuterGroupId;
+    }
+    const firstPos = layers.findIndex((ly) => candSet.has(ly));
+    if (firstPos >= 0) {
+      const before = layers.slice(0, firstPos).filter((ly) => !candSet.has(ly));
+      const after = layers.slice(firstPos).filter((ly) => !candSet.has(ly));
+      layers.splice(0, layers.length, ...before, ...targets, ...after);
+    }
+    return true;
+  }
+  return false;
+}
+
+export function remapClonedLayerNestedGroups(
+  srcLayers: readonly WppStageLayer[],
+  clonedLayers: WppStageLayer[],
+  allocFreshGroupId: () => string
+): void {
+  const pathTokenCounts = new Map<string, number>();
+  for (const srcItem of srcLayers) {
+    const tokens = srcItem.groupId ? [srcItem.groupId, ...(srcItem.parentGroupStack ?? [])] : [];
+    for (const tok of tokens) {
+      pathTokenCounts.set(tok, (pathTokenCounts.get(tok) ?? 0) + 1);
+    }
+  }
+  const remapped = new Map<string, string>();
+  const mapToken = (oldTok: string, minCount: number): string | undefined => {
+    if ((pathTokenCounts.get(oldTok) ?? 0) < minCount) return undefined;
+    let nextTok = remapped.get(oldTok);
+    if (!nextTok) {
+      nextTok = allocFreshGroupId();
+      remapped.set(oldTok, nextTok);
+    }
+    return nextTok;
+  };
+  srcLayers.forEach((srcItem, idx) => {
+    const dstItem = clonedLayers[idx];
+    if (!dstItem) return;
+    if (!srcItem.groupId || srcLayers.length < 2) {
+      dstItem.groupId = undefined;
+      dstItem.parentGroupStack = undefined;
+      return;
+    }
+    const mappedOuter = mapToken(srcItem.groupId, 2);
+    if (!mappedOuter) {
+      dstItem.groupId = undefined;
+      dstItem.parentGroupStack = undefined;
+      return;
+    }
+    dstItem.groupId = mappedOuter;
+    const mappedSub = (srcItem.parentGroupStack ?? [])
+      .map((subTok) => mapToken(subTok, 1))
+      .filter((subTok): subTok is string => Boolean(subTok));
+    dstItem.parentGroupStack = mappedSub.length > 0 ? mappedSub : undefined;
+  });
+}
+
+function createSvgElementSafe<TagKey extends keyof SVGElementTagNameMap>(localTag: TagKey): SVGElementTagNameMap[TagKey] {
+  if (typeof document.createElementNS === "function") {
+    return document.createElementNS("http://www.w3.org/2000/svg", localTag);
+  }
+  return document.createElement(localTag) as unknown as SVGElementTagNameMap[TagKey];
+}
+
+export function buildStageChartVisualPreviewElement(layer: WppStageLayer): SVGSVGElement {
+  const viewW = Math.max(120, layer.widthPx);
+  const viewH = Math.max(80, layer.heightPx);
+  const svg = createSvgElementSafe("svg");
+  if (svg.dataset) svg.dataset.wppChartSvg = layer.chartType ?? "column";
+  svg.setAttribute("viewBox", `0 0 ${viewW} ${viewH}`);
+  svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0.32;z-index:0;";
+  const rawVals = layer.chartSeriesList?.[0]?.values ?? layer.chartDataSeries ?? [45, 72, 60, 88];
+  const vals = rawVals.length > 0 ? rawVals : [40, 70, 55];
+  const maxVal = Math.max(1, ...vals.map((valItem) => Math.abs(valItem)));
+  const padX = 18;
+  const baseBottom = viewH - 14;
+  const usableH = Math.max(24, viewH - 42);
+  const stepX = (viewW - padX * 2) / Math.max(1, vals.length);
+  if (layer.chartType === "line" || layer.chartType === "area") {
+    const pts = vals
+      .map((valItem, idx) => `${(padX + idx * stepX + stepX / 2).toFixed(1)},${(baseBottom - (Math.max(0, valItem) / maxVal) * usableH).toFixed(1)}`)
+      .join(" ");
+    const poly = createSvgElementSafe("polyline");
+    poly.setAttribute("points", pts);
+    poly.setAttribute("fill", "none");
+    poly.setAttribute("stroke", "#2563eb");
+    poly.setAttribute("stroke-width", "2.5");
+    svg.appendChild(poly);
+    return svg;
+  }
+  vals.forEach((valItem, idx) => {
+    const barEl = createSvgElementSafe("rect");
+    const barH = Math.max(4, (Math.max(0, valItem) / maxVal) * usableH);
+    const barW = Math.max(6, stepX * 0.58);
+    barEl.setAttribute("x", (padX + idx * stepX + (stepX - barW) / 2).toFixed(1));
+    barEl.setAttribute("y", (baseBottom - barH).toFixed(1));
+    barEl.setAttribute("width", barW.toFixed(1));
+    barEl.setAttribute("height", barH.toFixed(1));
+    barEl.setAttribute("rx", "2");
+    barEl.setAttribute("fill", "#3b82f6");
+    svg.appendChild(barEl);
+  });
+  return svg;
+}

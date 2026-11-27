@@ -1,0 +1,94 @@
+{
+  "demo": {
+    "page1Title": "Page 1 · Feature Overview",
+    "page1Heading": "Sample PDF Document (Page 1)",
+    "page1Intro": "Try reading, annotation, and e-signature features on this page.",
+    "page1Summary": "Supports highlighter, shape callouts, freehand ink, calligraphic e-signatures, and extracting .pdf text to Writer / Spreadsheet.",
+    "page1TipLabel": "Annotations & E-Signature:",
+    "page1TipBody": "Right-click on the page to open the annotation menu; click \"PDF Signature / Stamp\" in the top bar to place calligraphic e-signatures, or convert PDF content to Writer / Spreadsheet.",
+    "colFeature": "Feature",
+    "colDesc": "Description",
+    "rowAnnot": "Annotation",
+    "rowAnnotDesc": "Highlighter, underline, shape callouts, and freehand ink",
+    "rowSign": "Stamp & Sign",
+    "rowSignDesc": "Calligraphic e-signature and stamps",
+    "rowConvert": "Convert",
+    "rowConvertDesc": "Extract page text into Writer documents or Spreadsheets",
+    "page2Title": "Page 2 · Page Operations & Signing",
+    "page2Heading": "Page Operations & E-Signature (Page 2)",
+    "page2Summary": "Supports clockwise/counterclockwise page rotation, page insertion/deletion, live FlateDecode stream extraction, and handwritten e-signatures.",
+    "page2Intro": "This page demonstrates page organization and signing features:",
+    "page2Bullet1": "Supports page rotation, reverse page order, and inserting/deleting pages.",
+    "page2Bullet2": "Annotation tools: shapes, freehand draw, and text comment boxes.",
+    "rowESign": "E-Signature",
+    "rowESignDesc": "Signature font and handwritten stroke synthesis",
+    "rowPageOrg": "Page Organization",
+    "rowPageOrgDesc": "Page rotation, splitting, and stream text extraction"
+  },
+  "header": {
+    "readerWithTool": "PDF Reader (Tool: {tool})",
+    "pageAndZoom": "Page {current}/{total} · {zoom}%",
+    "toggleRawView": "Switch to Original PDF View",
+    "backToAnnotView": "Back to Annotatable View"
+  },
+  "sidebar": {
+    "strokeCount": "Annotations/Stamps: {count}",
+    "tabThumbs": "Thumbnails",
+    "tabBookmarks": "Bookmarks"
+  },
+  "page": {
+    "newBlankTitle": "Page {page} · New Blank Page",
+    "newBlankHeading": "New PDF Page #{page}",
+    "newBlankDesc": "Use the annotation toolbar or e-signature tool to annotate and sign here."
+  },
+  "signature": {
+    "defaultText": "Approved",
+    "fallbackText": "E-Signature",
+    "modalTitle": "PDF E-Signature Settings",
+    "confirmBtn": "Confirm & Click PDF Page to Sign"
+  },
+  "annot": {
+    "verifyStamp": "Verified",
+    "reviewedStamp": "Reviewed",
+    "noteFallback": "PDF Text Comment",
+    "noteWithTime": "Comment ({time})"
+  },
+  "toast": {
+    "highlightActive": "PDF Highlighter activated: drag horizontally across the page to highlight",
+    "shapeActive": "PDF Shape Annotation activated (CT_ShapeStyle)",
+    "graffitiActive": "Freehand Draw Ink activated (CT_Graffiti)",
+    "signatureReady": "E-Signature \"{text}\" ready: click on the page to sign",
+    "stampActive": "PDF Verification Stamp activated: click on the page to stamp",
+    "noteActive": "Text Comment Box activated (CT_TextCommentBox)",
+    "commandExecuted": "PDF engine executed command: {command}"
+  },
+  "genre": {
+    "invoice": "Invoice & Tax Receipt",
+    "contract": "Commercial Contract",
+    "resume": "Resume / CV",
+    "paper": "Academic & Technical Paper",
+    "financial_report": "Financial Statement",
+    "meeting": "Meeting Minutes & Action Items",
+    "notice": "Administrative Notice",
+    "policy": "Policy & Regulation",
+    "plan": "Project Plan",
+    "report": "Work Summary Report",
+    "bid": "Bidding & Engineering Proposal",
+    "legal": "Legal Case Document",
+    "manual": "Product Technical Manual",
+    "form": "Business Registration Form",
+    "general_office": "General Office Document"
+  },
+  "recognize": {
+    "loadFailed": "Failed to load recognizeContent model ({url}): HTTP {status}",
+    "fallbackWarn": "recognizeContent model fell back to empty config: {detail}"
+  },
+  "stream": {
+    "skipFlateDebug": "Skipped non-standard PDF Flate stream ({bytes}B): {reason}",
+    "extractedPageTitle": "{fileName} · Page {page}",
+    "scannedPreviewTitle": "{fileName} · Page 1 (Scanned / Image Stream Preview)",
+    "binaryLoadedDesc": "Loaded binary PDF file: {fileName} ({bytes} bytes)",
+    "colFileName": "File Name",
+    "colByteSize": "Byte Size"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "demo": {
+    "slide1Headline": "Web Office Presentation Sample",
+    "slide1Subtitle": "Writer · Spreadsheet · Presentation · PDF",
+    "slide1Bullet1": "Runs locally offline with all document data stored in your browser",
+    "slide1Bullet2": "Supports .docx / .xlsx / .pptx read-write and PDF reading & annotation",
+    "slide1Notes": "Slide 1 Speaker Notes: Product overview.",
+    "slide1LayerText": "Draggable & resizable free layer (click to activate CT_DrawingTool)",
+    "slide2Headline": "Typography Engine",
+    "slide2Subtitle": "Line-Break Rules · Punctuation Kerning · Document Grid",
+    "slide2Bullet1": "Character-level line wrapping and full justification",
+    "slide2Bullet2": "A4 44-line page grid with cross-page paragraph pagination",
+    "slide2Notes": "Slide 2 Speaker Notes: Introduce the typography engine.",
+    "slide3Headline": "Macros & Automation",
+    "slide3Subtitle": "JS Macro Scripting",
+    "slide3Bullet1": "Automate documents, spreadsheets, and slides with JavaScript",
+    "slide3Bullet2": "Supports macro recording to turn UI actions into scripts",
+    "slide3Notes": "Slide 3 Speaker Notes: Introduce macro automation."
+  },
+  "typography": {
+    "defaultFont": "Calibri"
+  },
+  "layer": {
+    "tableColModule": "Module",
+    "tableColStatus": "Status",
+    "tableSampleName": "WPP Engine",
+    "newFreeLayerText": "New draggable layer (double-click to edit, drag corner to resize)",
+    "wordArtDefaultText": "WordArt #{id}"
+  },
+  "find": {
+    "placeholder": "Find slide content and highlight thumbnails...",
+    "hitCount": "{count} slide(s) matched",
+    "idleHint": "Type keywords to locate slides",
+    "close": "Close"
+  },
+  "presenter": {
+    "prevSlide": "◀ Previous",
+    "nextSlide": "Next ▶",
+    "laserPen": "🔴 Laser Pen",
+    "highlighterInk": "🖊 Highlighter Pen",
+    "clearInk": "Clear Screen",
+    "exitShow": "Exit Show (Esc)",
+    "slideIndicator": "Slide {current} / {total}"
+  },
+  "notes": {
+    "placeholder": "Click here to add speaker notes..."
+  },
+  "dialog": {
+    "title": "Presentation"
+  },
+  "deck": {
+    "newSlideHeadline": "New Slide #{index}",
+    "newSlideSubtitle": "Double-click title or bullet list to edit content",
+    "newSlideBullet1": "First key presentation point",
+    "newSlideBullet2": "Second supporting data detail",
+    "newSlideNotes": "Slide {index} speaker notes"
+  },
+  "toast": {
+    "slideCopied": "Copied current slide",
+    "commandApplied": "Presentation action applied: {command}"
+  },
+  "sorter": {
+    "hiddenBadge": "Hidden"
+  },
+  "pptx": {
+    "missingSlidePartsError": "Failed to parse PPTX: no ppt/slides/slide*.xml slide parts found in archive",
+    "fallbackHeadline": "Slide {index}",
+    "fallbackBullet": "Double-click here to edit slide body content",
+    "fallbackNotes": "Slide {index} notes"
+  }
+}

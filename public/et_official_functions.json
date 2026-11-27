@@ -1,0 +1,6124 @@
+{
+  "sourceFiles": [
+    "function_catalog"
+  ],
+  "defaultSheetMetrics": {
+    "fontName": "方正书宋_GBK",
+    "fontSizePt": 11,
+    "verticalAlign": "center",
+    "baseColWidthChars": 8,
+    "defaultRowHeightPt": 13.5
+  },
+  "aliases": {},
+  "totalFunctions": 592,
+  "functions": [
+    {
+      "name": "ABS",
+      "category": "数学与三角函数",
+      "signature": "ABS(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回数字的绝对值（不带符号的数值）。"
+    },
+    {
+      "name": "ABSREF",
+      "category": "数学与三角函数",
+      "signature": "ABSREF(ref_text, reference)",
+      "args": [
+        "ref_text",
+        "reference"
+      ],
+      "descriptionZh": "【数学与三角函数】RELREF(reference, rel_to_ref)"
+    },
+    {
+      "name": "ACCRINT",
+      "category": "财务函数",
+      "signature": "ACCRINT(issue,first_interest,settlement,rate,par,frequency,basis)",
+      "args": [
+        "issue",
+        "first_interest",
+        "settlement",
+        "rate",
+        "par",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "返回定期支付利息的债券的应计利息"
+    },
+    {
+      "name": "ACCRINTM",
+      "category": "财务函数",
+      "signature": "ACCRINTM(issue,settlement,rate,par,basis)",
+      "args": [
+        "issue",
+        "settlement",
+        "rate",
+        "par",
+        "basis"
+      ],
+      "descriptionZh": "【财务函数】Returns the interest payable on a security that pays interest at maturity."
+    },
+    {
+      "name": "ACOS",
+      "category": "数学与三角函数",
+      "signature": "ACOS(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "求给定数值的反余弦，以弧度返回，弧度值在0到Pi之间。反余弦值是指余弦值为传入参数的角度"
+    },
+    {
+      "name": "ACOSH",
+      "category": "数学与三角函数",
+      "signature": "ACOSH(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回数值的反双曲余弦值"
+    },
+    {
+      "name": "ACOT",
+      "category": "数学与三角函数",
+      "signature": "ACOT(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回数字的反余切值的主值。"
+    },
+    {
+      "name": "ACOTH",
+      "category": "数学与三角函数",
+      "signature": "ACOTH(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回数字的反双曲余切值。"
+    },
+    {
+      "name": "ACTIVE.CELL",
+      "category": "数学与三角函数",
+      "signature": "ACTIVE.CELL()",
+      "args": [],
+      "descriptionZh": "表格数学与三角函数 ACTIVE.CELL。"
+    },
+    {
+      "name": "ACTIVECELL",
+      "category": "数学与三角函数",
+      "signature": "ACTIVE.CELL()",
+      "args": [],
+      "descriptionZh": "【数学与三角函数】DOCUMENTS(type_num, match_text)"
+    },
+    {
+      "name": "ADDBAR",
+      "category": "数学与三角函数",
+      "signature": "ADD.BAR(bar_num)",
+      "args": [
+        "bar_num"
+      ],
+      "descriptionZh": "【数学与三角函数】ADD.MENU(bar_num, menu_ref, position1, position2)"
+    },
+    {
+      "name": "ADDMENU",
+      "category": "数学与三角函数",
+      "signature": "ADD.MENU(bar_num, menu_ref, position1, position2)",
+      "args": [
+        "bar_num",
+        "menu_ref",
+        "position1",
+        "position2"
+      ],
+      "descriptionZh": "【数学与三角函数】DELETE.MENU(bar_num, menu, submenu)"
+    },
+    {
+      "name": "ADDRESS",
+      "category": "查找与引用函数",
+      "signature": "ADDRESS(row_num,column_num,abs_num,a1,sheet_text)",
+      "args": [
+        "row_num",
+        "column_num",
+        "abs_num",
+        "a1",
+        "sheet_text"
+      ],
+      "descriptionZh": "按照给定的行号和列标，建立文本类型的单元格地址。"
+    },
+    {
+      "name": "AGGREGATE",
+      "category": "数学与三角函数",
+      "signature": "AGGREGATE(function_num,options,ref1,[ref2],...)",
+      "args": [
+        "function_num",
+        "options",
+        "ref1",
+        "ref2"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns an aggregate in a list or database."
+    },
+    {
+      "name": "ALERT",
+      "category": "数学与三角函数",
+      "signature": "ALERT(message_text, type_num, help_ref)",
+      "args": [
+        "message_text",
+        "type_num",
+        "help_ref"
+      ],
+      "descriptionZh": "【数学与三角函数】CALLER()"
+    },
+    {
+      "name": "AMORDEGRC",
+      "category": "财务函数",
+      "signature": "AMORDEGRC(cost, date_purchased, first_period, salvage, period, rate, [basis])",
+      "args": [
+        "cost",
+        "date_purchased",
+        "first_period",
+        "salvage",
+        "period",
+        "rate",
+        "basis"
+      ],
+      "descriptionZh": "【财务函数】Returns the depreciation for each settlement period."
+    },
+    {
+      "name": "AMORLINC",
+      "category": "财务函数",
+      "signature": "AMORLINC(cost, date_purchased, first_period, salvage, period, rate, [basis])",
+      "args": [
+        "cost",
+        "date_purchased",
+        "first_period",
+        "salvage",
+        "period",
+        "rate",
+        "basis"
+      ],
+      "descriptionZh": "返回每个结算期间的折旧值，该函数为法国会计系统提供。如果某项资产是在结算期间的中期购入的，则按线性折旧法计算。"
+    },
+    {
+      "name": "AND",
+      "category": "逻辑函数",
+      "signature": "AND(logical1,logical2, ...)",
+      "args": [
+        "logical1",
+        "logical2"
+      ],
+      "descriptionZh": "检查是否所有参数均为 TRUE，如果所有参数均为 TRUE，则返回 TRUE。"
+    },
+    {
+      "name": "APP.TITLE",
+      "category": "数学与三角函数",
+      "signature": "APP.TITLE(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "表格数学与三角函数 APP.TITLE。"
+    },
+    {
+      "name": "APPTITLE",
+      "category": "数学与三角函数",
+      "signature": "APP.TITLE(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "【数学与三角函数】WINDOW.TITLE(text)"
+    },
+    {
+      "name": "ARABIC",
+      "category": "数学与三角函数",
+      "signature": "ARABIC(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "将罗马数字转换为阿拉伯数字"
+    },
+    {
+      "name": "AREAS",
+      "category": "查找与引用函数",
+      "signature": "AREAS(reference)",
+      "args": [
+        "reference"
+      ],
+      "descriptionZh": "返回引用中包含的区域个数。（区域表示连续的单元格区域或某个单元格）"
+    },
+    {
+      "name": "ARGUMENT",
+      "category": "数学与三角函数",
+      "signature": "ARGUMENT(name_text, data_type_num, reference)",
+      "args": [
+        "name_text",
+        "data_type_num",
+        "reference"
+      ],
+      "descriptionZh": "【数学与三角函数】HALT(cancel_close)"
+    },
+    {
+      "name": "ARRAYTOTEXT",
+      "category": "文本函数",
+      "signature": "ARRAYTOTEXT(array,[format])",
+      "args": [
+        "array",
+        "format"
+      ],
+      "descriptionZh": "【文本函数】Return the textual representation of the array."
+    },
+    {
+      "name": "ASC",
+      "category": "文本函数",
+      "signature": "ASC(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "【文本函数】Converts full-width (double-byte) characters to half-width (single-byte) characters. Use with double-byte character sets (DBCS)."
+    },
+    {
+      "name": "ASIN",
+      "category": "数学与三角函数",
+      "signature": "ASIN(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回给定参数的反正弦。弧度值的范围为 -pi/2 到 pi/2。"
+    },
+    {
+      "name": "ASINH",
+      "category": "数学与三角函数",
+      "signature": "ASINH(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回参数的反双曲正弦值。反双曲正弦值的双曲正弦即等于此函数的 number 参数值，因此 ASINH(SINH(number)) 等于 number 参数值。"
+    },
+    {
+      "name": "ATAN",
+      "category": "数学与三角函数",
+      "signature": "ATAN (number)",
+      "args": [],
+      "descriptionZh": "返回反正切值。弧度值的范围为 -pi/2 到 pi/2。"
+    },
+    {
+      "name": "ATAN2",
+      "category": "数学与三角函数",
+      "signature": "ATAN2(x_num,y_num)",
+      "args": [
+        "x_num",
+        "y_num"
+      ],
+      "descriptionZh": "返回给定的 X 及 Y 坐标值的反正切值。弧度值的范围为 -pi 到 pi 之间。（不包括 -pi）"
+    },
+    {
+      "name": "ATANH",
+      "category": "数学与三角函数",
+      "signature": "ATANH(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回参数的反双曲正切值，参数必须介于 -1 到 1 之间（除去 -1 和 1）。反双曲正切值的双曲正切即为该函数的 number 参数值，因此 ATANH(TANH(number)) 等于 number。"
+    },
+    {
+      "name": "AVEDEV",
+      "category": "统计函数",
+      "signature": "AVEDEV(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "返回一组数据点到其算术平均值的绝对偏差的平均值。AVEDEV 是对一组数据中变化性的度量。"
+    },
+    {
+      "name": "AVERAGE",
+      "category": "统计函数",
+      "signature": "AVERAGE(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "返回其参数的算术平均值（参数可以是数字，或者是包含数字的名称、数组或引用）。"
+    },
+    {
+      "name": "AVERAGEA",
+      "category": "统计函数",
+      "signature": "AVERAGEA(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "计算参数列表中数值的平均值（包括数字、文本和逻辑值）。"
+    },
+    {
+      "name": "AVERAGEIF",
+      "category": "统计函数",
+      "signature": "AVERAGEIF(range,criteria,average_range)",
+      "args": [
+        "range",
+        "criteria",
+        "average_range"
+      ],
+      "descriptionZh": "返回某个区域内满足给定条件的所有单元格的算术平均值。"
+    },
+    {
+      "name": "AVERAGEIFS",
+      "category": "统计函数",
+      "signature": "AVERAGEIFS(average_range,criteria_range1,criteria1,criteria_range2,criteria2,…)",
+      "args": [
+        "average_range",
+        "criteria_range1",
+        "criteria1",
+        "criteria_range2",
+        "criteria2"
+      ],
+      "descriptionZh": "返回满足多重条件的所有单元格的算术平均值。"
+    },
+    {
+      "name": "BAHTTEXT",
+      "category": "文本函数",
+      "signature": "BAHTTEXT(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "【文本函数】Converts a number to text(baht)."
+    },
+    {
+      "name": "BASE",
+      "category": "数学与三角函数",
+      "signature": "BASE(number,radix,[min_length])",
+      "args": [
+        "number",
+        "radix",
+        "min_length"
+      ],
+      "descriptionZh": "将数字转换为具有给定基数的文本表示形式。"
+    },
+    {
+      "name": "BESSELI",
+      "category": "工程函数",
+      "signature": "BESSELI(x,n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "descriptionZh": "【工程函数】Returns the modified Bessel function, which equals the Bessel function evaluated for purely imaginary arguments."
+    },
+    {
+      "name": "BESSELJ",
+      "category": "工程函数",
+      "signature": "BESSELJ(x,n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "descriptionZh": "【工程函数】Returns the Bessel function."
+    },
+    {
+      "name": "BESSELK",
+      "category": "工程函数",
+      "signature": "BESSELK(x,n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "descriptionZh": "【工程函数】Returns the modified Bessel function, which equals the Bessel functions evaluated for purely imaginary arguments."
+    },
+    {
+      "name": "BESSELY",
+      "category": "工程函数",
+      "signature": "BESSELY(x,n)",
+      "args": [
+        "x",
+        "n"
+      ],
+      "descriptionZh": "【工程函数】Returns the Bessel function(also called the Weber function or the Neumann function)."
+    },
+    {
+      "name": "BETADIST",
+      "category": "统计函数",
+      "signature": "BETADIST(x,alpha,beta,A,B)",
+      "args": [
+        "x",
+        "alpha",
+        "beta",
+        "A",
+        "B"
+      ],
+      "descriptionZh": "【统计函数】Returns the cumulative beta probability density function."
+    },
+    {
+      "name": "BETAINV",
+      "category": "统计函数",
+      "signature": "BETAINV(probability,alpha,beta,A,B)",
+      "args": [
+        "probability",
+        "alpha",
+        "beta",
+        "A",
+        "B"
+      ],
+      "descriptionZh": "返回具有给定概率的累积 beta 分布的区间点。"
+    },
+    {
+      "name": "BIN2DEC",
+      "category": "工程函数",
+      "signature": "BIN2DEC(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "将二进制数转化为十进制数。"
+    },
+    {
+      "name": "BIN2HEX",
+      "category": "工程函数",
+      "signature": "BIN2HEX(number,places)",
+      "args": [
+        "number",
+        "places"
+      ],
+      "descriptionZh": "将二进制数转化为十六进制数。"
+    },
+    {
+      "name": "BIN2OCT",
+      "category": "工程函数",
+      "signature": "BIN2OCT(number,places)",
+      "args": [
+        "number",
+        "places"
+      ],
+      "descriptionZh": "将二进制数转化为八进制数。"
+    },
+    {
+      "name": "BINOM.DIST",
+      "category": "统计函数",
+      "signature": "BINOM.DIST(value1, ...)",
+      "args": [
+        "value1"
+      ],
+      "descriptionZh": "表格统计函数 BINOM.DIST。"
+    },
+    {
+      "name": "BINOM.DIST.RANGE",
+      "category": "统计函数",
+      "signature": "BINOM.DIST.RANGE(trials,probability_s,number_s,[number_s2])",
+      "args": [
+        "trials",
+        "probability_s",
+        "number_s",
+        "number_s2"
+      ],
+      "descriptionZh": "表格统计函数 BINOM.DIST.RANGE。"
+    },
+    {
+      "name": "BINOM.INV",
+      "category": "统计函数",
+      "signature": "BINOM.INV(trials,probability_s,alpha)",
+      "args": [
+        "trials",
+        "probability_s",
+        "alpha"
+      ],
+      "descriptionZh": "表格统计函数 BINOM.INV。"
+    },
+    {
+      "name": "BINOMDIST",
+      "category": "统计函数",
+      "signature": "BINOMDIST(number_s,trials,probability_s,cumulative)",
+      "args": [
+        "number_s",
+        "trials",
+        "probability_s",
+        "cumulative"
+      ],
+      "descriptionZh": "返回一元二项式分布的概率值。"
+    },
+    {
+      "name": "BINOMDISTRANGE",
+      "category": "统计函数",
+      "signature": "BINOM.DIST.RANGE(trials,probability_s,number_s,[number_s2])",
+      "args": [
+        "trials",
+        "probability_s",
+        "number_s",
+        "number_s2"
+      ],
+      "descriptionZh": "使用二项式分布返回试验结果的概率。"
+    },
+    {
+      "name": "BINOMINV",
+      "category": "统计函数",
+      "signature": "BINOM.INV(trials,probability_s,alpha)",
+      "args": [
+        "trials",
+        "probability_s",
+        "alpha"
+      ],
+      "descriptionZh": "【统计函数】BINOMINV_DESCRIPTION"
+    },
+    {
+      "name": "BITAND",
+      "category": "工程函数",
+      "signature": "BITAND(number1,number2)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【工程函数】Returns a bitwise 'AND' of two numbers."
+    },
+    {
+      "name": "BITLSHIFT",
+      "category": "工程函数",
+      "signature": "BITLSHIFT(number,shift_amount)",
+      "args": [
+        "number",
+        "shift_amount"
+      ],
+      "descriptionZh": "【工程函数】Returns a number shifted left by the specified number of bits."
+    },
+    {
+      "name": "BITOR",
+      "category": "工程函数",
+      "signature": "BITOR(number1,number2)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【工程函数】Returns a bitwise 'OR' of two numbers."
+    },
+    {
+      "name": "BITRSHIFT",
+      "category": "工程函数",
+      "signature": "BITRSHIFT(number,shift_amount)",
+      "args": [
+        "number",
+        "shift_amount"
+      ],
+      "descriptionZh": "【工程函数】Returns a number shifted right by the specified number of bits."
+    },
+    {
+      "name": "BITXOR",
+      "category": "工程函数",
+      "signature": "BITXOR(number1,number2)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【工程函数】Returns a bitwise 'XOR' of two numbers."
+    },
+    {
+      "name": "BOOKNAME",
+      "category": "信息函数",
+      "signature": "BOOKNAME()",
+      "args": [],
+      "descriptionZh": "返回工作簿名称。"
+    },
+    {
+      "name": "BREAK",
+      "category": "数学与三角函数",
+      "signature": "BREAK()",
+      "args": [],
+      "descriptionZh": "【数学与三角函数】GOTO(reference)"
+    },
+    {
+      "name": "BYCOL",
+      "category": "逻辑函数",
+      "signature": "BYCOL(array, function)",
+      "args": [
+        "array",
+        "function"
+      ],
+      "descriptionZh": "将LAMBDA 函数应用于每列并返回结果的数组。"
+    },
+    {
+      "name": "BYROW",
+      "category": "逻辑函数",
+      "signature": "BYROW(array, function)",
+      "args": [
+        "array",
+        "function"
+      ],
+      "descriptionZh": "将LAMBDA 函数应用于每行并返回结果的数组。"
+    },
+    {
+      "name": "CALCULATE.DOCUMENT",
+      "category": "数学与三角函数",
+      "signature": "CALCULATE.DOCUMENT()",
+      "args": [],
+      "descriptionZh": "表格数学与三角函数 CALCULATE.DOCUMENT。"
+    },
+    {
+      "name": "CALCULATE.NOW",
+      "category": "数学与三角函数",
+      "signature": "CALCULATE.NOW()",
+      "args": [],
+      "descriptionZh": "表格数学与三角函数 CALCULATE.NOW。"
+    },
+    {
+      "name": "CALCULATEDOCUMENT",
+      "category": "数学与三角函数",
+      "signature": "CALCULATE.DOCUMENT()",
+      "args": [],
+      "descriptionZh": "【数学与三角函数】ON.DATA(document_text, macro_text)"
+    },
+    {
+      "name": "CALCULATENOW",
+      "category": "数学与三角函数",
+      "signature": "CALCULATE.NOW()",
+      "args": [],
+      "descriptionZh": "【数学与三角函数】CALCULATE.DOCUMENT()"
+    },
+    {
+      "name": "CALL",
+      "category": "数学与三角函数",
+      "signature": "CALL(module_text, procedure, type_text, argument1, ...)",
+      "args": [
+        "module_text",
+        "procedure",
+        "type_text",
+        "argument1"
+      ],
+      "descriptionZh": "调用动态链接库或代码源中的过程。"
+    },
+    {
+      "name": "CEILING",
+      "category": "数学与三角函数",
+      "signature": "CEILING(number,significance)",
+      "args": [
+        "number",
+        "significance"
+      ],
+      "descriptionZh": "将参数向上舍入为最接近的指定基数的倍数。"
+    },
+    {
+      "name": "CELL",
+      "category": "信息函数",
+      "signature": "CELL(info_type, reference)",
+      "args": [
+        "info_type",
+        "reference"
+      ],
+      "descriptionZh": "返回引用中第一个单元格的格式、位置或内容的有关信息。"
+    },
+    {
+      "name": "CHAR",
+      "category": "文本函数",
+      "signature": "CHAR(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回对应于数字代码的字符。"
+    },
+    {
+      "name": "CHIDIST",
+      "category": "统计函数",
+      "signature": "CHIDIST(x,degrees_freedom)",
+      "args": [
+        "x",
+        "degrees_freedom"
+      ],
+      "descriptionZh": "【统计函数】Returns the one-tailed probability of the chi-squared distribution. The c2 distribution is associated with a c2 test. Use the c2 test to compare observed and expected values."
+    },
+    {
+      "name": "CHIINV",
+      "category": "统计函数",
+      "signature": "CHIINV(probability,degrees_freedom)",
+      "args": [
+        "probability",
+        "degrees_freedom"
+      ],
+      "descriptionZh": "【统计函数】Returns the inverse of the one-tailed probability of the chi-squared distribution."
+    },
+    {
+      "name": "CHISQ.DIST",
+      "category": "统计函数",
+      "signature": "CHISQ.DIST(x,deg_freedom,cumulative)",
+      "args": [
+        "x",
+        "deg_freedom",
+        "cumulative"
+      ],
+      "descriptionZh": "表格统计函数 CHISQ.DIST。"
+    },
+    {
+      "name": "CHISQ.INV",
+      "category": "统计函数",
+      "signature": "CHISQ.INV(probability,degrees_freedom)",
+      "args": [
+        "probability",
+        "degrees_freedom"
+      ],
+      "descriptionZh": "表格统计函数 CHISQ.INV。"
+    },
+    {
+      "name": "CHISQDIST",
+      "category": "统计函数",
+      "signature": "CHISQ.DIST(x,deg_freedom,cumulative)",
+      "args": [
+        "x",
+        "deg_freedom",
+        "cumulative"
+      ],
+      "descriptionZh": "返回 χ2 分布的左尾概率。"
+    },
+    {
+      "name": "CHISQINV",
+      "category": "统计函数",
+      "signature": "CHISQ.INV(probability,degrees_freedom)",
+      "args": [
+        "probability",
+        "degrees_freedom"
+      ],
+      "descriptionZh": "返回 χ2 分布的左尾概率的反函数值。"
+    },
+    {
+      "name": "CHITEST",
+      "category": "统计函数",
+      "signature": "CHITEST(actual_range,expected_range)",
+      "args": [
+        "actual_range",
+        "expected_range"
+      ],
+      "descriptionZh": "【统计函数】Returns the test for independence."
+    },
+    {
+      "name": "CHOOSE",
+      "category": "查找与引用函数",
+      "signature": "CHOOSE(index_num,value1,value2,...)",
+      "args": [
+        "index_num",
+        "value1",
+        "value2"
+      ],
+      "descriptionZh": "根据给定的索引值，从参数串中选出相应值或操作。"
+    },
+    {
+      "name": "CHOOSECOLS",
+      "category": "查找与引用函数",
+      "signature": "CHOOSECOLS(array,col_num1,[col_num2],...)",
+      "args": [
+        "array",
+        "col_num1",
+        "col_num2"
+      ],
+      "descriptionZh": "【查找与引用函数】Returns columns from an array or reference."
+    },
+    {
+      "name": "CHOOSEROWS",
+      "category": "查找与引用函数",
+      "signature": "CHOOSEROWS(array,row_num1,[row_num2],...)",
+      "args": [
+        "array",
+        "row_num1",
+        "row_num2"
+      ],
+      "descriptionZh": "【查找与引用函数】Returns rows from an array or reference."
+    },
+    {
+      "name": "CLEAN",
+      "category": "文本函数",
+      "signature": "CLEAN(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "删除文本中所有不能打印的字符。"
+    },
+    {
+      "name": "CODE",
+      "category": "文本函数",
+      "signature": "CODE(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "返回文本字符串中第一个字符的数字代码。"
+    },
+    {
+      "name": "COLUMN",
+      "category": "查找与引用函数",
+      "signature": "COLUMN(reference)",
+      "args": [
+        "reference"
+      ],
+      "descriptionZh": "返回引用的列号。"
+    },
+    {
+      "name": "COLUMN.WIDTH",
+      "category": "查找与引用函数",
+      "signature": "COLUMN.WIDTH(width_num, reference, standard, type_num, standard_num)",
+      "args": [
+        "width_num",
+        "reference",
+        "standard",
+        "type_num",
+        "standard_num"
+      ],
+      "descriptionZh": "表格查找与引用函数 COLUMN.WIDTH。"
+    },
+    {
+      "name": "COLUMNS",
+      "category": "查找与引用函数",
+      "signature": "COLUMNS(array)",
+      "args": [
+        "array"
+      ],
+      "descriptionZh": "返回数组或引用的列数。"
+    },
+    {
+      "name": "COLUMNWIDTH",
+      "category": "查找与引用函数",
+      "signature": "COLUMN.WIDTH(width_num, reference, standard, type_num, standard_num)",
+      "args": [
+        "width_num",
+        "reference",
+        "standard",
+        "type_num",
+        "standard_num"
+      ],
+      "descriptionZh": "【查找与引用函数】ERROR(enable_logical, macro_ref)"
+    },
+    {
+      "name": "COMBIN",
+      "category": "数学与三角函数",
+      "signature": "COMBIN(number,number_chosen)",
+      "args": [
+        "number",
+        "number_chosen"
+      ],
+      "descriptionZh": "返回从给定元素数目的集合中提取若干元素的组合数。"
+    },
+    {
+      "name": "COMPLEX",
+      "category": "工程函数",
+      "signature": "COMPLEX(real_num,i_num,suffix)",
+      "args": [
+        "real_num",
+        "i_num",
+        "suffix"
+      ],
+      "descriptionZh": "将实系数和虚系数转换为x+yi或x+yj的复数形式。"
+    },
+    {
+      "name": "CONCAT",
+      "category": "文本函数",
+      "signature": "CONCAT (text1,text2,...)",
+      "args": [],
+      "descriptionZh": "将多个区域和/或字符串的文本组合起来。"
+    },
+    {
+      "name": "CONCATENATE",
+      "category": "文本函数",
+      "signature": "CONCATENATE (text1,text2,...)",
+      "args": [],
+      "descriptionZh": "将多个文本字符串合并成一个文本字符串。"
+    },
+    {
+      "name": "CONFIDENCE",
+      "category": "统计函数",
+      "signature": "CONFIDENCE(alpha,standard_dev,size)",
+      "args": [
+        "alpha",
+        "standard_dev",
+        "size"
+      ],
+      "descriptionZh": "使用正态分布，返回总体平均值的置信区间。"
+    },
+    {
+      "name": "CONVERT",
+      "category": "工程函数",
+      "signature": "CONVERT(number,from_unit,to_unit)",
+      "args": [
+        "number",
+        "from_unit",
+        "to_unit"
+      ],
+      "descriptionZh": "将数值从一个度量系统转换到另一个度量系统。"
+    },
+    {
+      "name": "COPY",
+      "category": "数学与三角函数",
+      "signature": "COPY(from_reference, to_reference)",
+      "args": [
+        "from_reference",
+        "to_reference"
+      ],
+      "descriptionZh": "【数学与三角函数】PASTE.SPECIAL(paste_num, operation_num, skip_blanks, transpose)"
+    },
+    {
+      "name": "CORREL",
+      "category": "统计函数",
+      "signature": "CORREL(array1,array2)",
+      "args": [
+        "array1",
+        "array2"
+      ],
+      "descriptionZh": "返回两数组之间的相关系数"
+    },
+    {
+      "name": "COS",
+      "category": "数学与三角函数",
+      "signature": "COS(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回给定角度的余弦值。"
+    },
+    {
+      "name": "COSH",
+      "category": "数学与三角函数",
+      "signature": "COSH(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回数字的双曲余弦值。"
+    },
+    {
+      "name": "COT",
+      "category": "数学与三角函数",
+      "signature": "COT(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回以弧度表示的角度的余切值。"
+    },
+    {
+      "name": "COTH",
+      "category": "数学与三角函数",
+      "signature": "COTH(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回一个双曲角度的双曲余切值。"
+    },
+    {
+      "name": "COUNT",
+      "category": "统计函数",
+      "signature": "COUNT(value1,value2,...)",
+      "args": [
+        "value1",
+        "value2"
+      ],
+      "descriptionZh": "计算包含数字的单元格个数以及参数列表中数字的个数。"
+    },
+    {
+      "name": "COUNTA",
+      "category": "统计函数",
+      "signature": "COUNTA(value1,value2,...)",
+      "args": [
+        "value1",
+        "value2"
+      ],
+      "descriptionZh": "计算区域中非空单元格的个数。"
+    },
+    {
+      "name": "COUNTBLANK",
+      "category": "统计函数",
+      "signature": "COUNTBLANK(range)",
+      "args": [
+        "range"
+      ],
+      "descriptionZh": "计算某个区域中空单元格的数目。"
+    },
+    {
+      "name": "COUNTIF",
+      "category": "统计函数",
+      "signature": "COUNTIF(range,criteria)",
+      "args": [
+        "range",
+        "criteria"
+      ],
+      "descriptionZh": "计算某个区域中满足给定条件的单元格数目。"
+    },
+    {
+      "name": "COUNTIFS",
+      "category": "统计函数",
+      "signature": "COUNTIFS(criteria_range1, criteria1, [criteria_range2, criteria2],…)",
+      "args": [
+        "criteria_range1",
+        "criteria1",
+        "criteria_range2",
+        "criteria2"
+      ],
+      "descriptionZh": "计算某个区域中满足多重条件的单元格数目。"
+    },
+    {
+      "name": "COUPDAYBS",
+      "category": "财务函数",
+      "signature": "COUPDAYBS(settlement, maturity, frequency, [basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "COUPDAYBS 函数返回从付息期开始到结算日的天数。"
+    },
+    {
+      "name": "COUPDAYS",
+      "category": "财务函数",
+      "signature": "COUPDAYS(settlement, maturity, frequency, [basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "【财务函数】Returns the number of days in the coupon period that contains the settlement date."
+    },
+    {
+      "name": "COUPDAYSNC",
+      "category": "财务函数",
+      "signature": "COUPDAYSNC(settlement, maturity, frequency, [basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "返回从结算日到下一票息支付日之间的天数。"
+    },
+    {
+      "name": "COUPNCD",
+      "category": "财务函数",
+      "signature": "COUPNCD(settlement, maturity, frequency, [basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "【财务函数】Returns the next coupon date after settlement date."
+    },
+    {
+      "name": "COUPNUM",
+      "category": "财务函数",
+      "signature": "COUPNUM(settlement, maturity, frequency, [basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "【财务函数】Returns the number of coupons payable between the settlement date and maturity date."
+    },
+    {
+      "name": "COUPPCD",
+      "category": "财务函数",
+      "signature": "COUPPCD(settlement, maturity, frequency, [basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "【财务函数】Returns the previous coupon date before the settlement date."
+    },
+    {
+      "name": "COVAR",
+      "category": "统计函数",
+      "signature": "COVAR(array1,array2)",
+      "args": [
+        "array1",
+        "array2"
+      ],
+      "descriptionZh": "【统计函数】Returns covariance, the average of the products of deviations for each data point pair. Use covariance to determine the relationship between two data sets."
+    },
+    {
+      "name": "COVARIANCE.P",
+      "category": "统计函数",
+      "signature": "COVARIANCE.P(array1,array2)",
+      "args": [
+        "array1",
+        "array2"
+      ],
+      "descriptionZh": "表格统计函数 COVARIANCE.P。"
+    },
+    {
+      "name": "COVARIANCE.S",
+      "category": "统计函数",
+      "signature": "COVARIANCE.S(array1,array2)",
+      "args": [
+        "array1",
+        "array2"
+      ],
+      "descriptionZh": "表格统计函数 COVARIANCE.S。"
+    },
+    {
+      "name": "COVARIANCEDOTP",
+      "category": "数学与三角函数",
+      "signature": "COVARIANCE.P(array1,array2)",
+      "args": [
+        "array1",
+        "array2"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns total covariance, the average of the products of deviations for each data point pair."
+    },
+    {
+      "name": "COVARIANCEDOTS",
+      "category": "数学与三角函数",
+      "signature": "COVARIANCE.S(array1,array2)",
+      "args": [
+        "array1",
+        "array2"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns simple covariance, the average of the products of deviations for each data point pair."
+    },
+    {
+      "name": "CRITBINOM",
+      "category": "统计函数",
+      "signature": "CRITBINOM(trials,probability_s,alpha)",
+      "args": [
+        "trials",
+        "probability_s",
+        "alpha"
+      ],
+      "descriptionZh": "返回一个数值，它是使得累积二项式分布的函数值大于等于临界值的最小整数"
+    },
+    {
+      "name": "CSC",
+      "category": "数学与三角函数",
+      "signature": "CSC(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回角度的余割值。"
+    },
+    {
+      "name": "CSCH",
+      "category": "数学与三角函数",
+      "signature": "CSCH(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回角度的双曲余割值，以弧度表示。"
+    },
+    {
+      "name": "CSV",
+      "category": "数学与三角函数",
+      "signature": "CSV(Comma delimited)(*.csv)",
+      "args": [
+        "Comma delimited)(*.csv"
+      ],
+      "descriptionZh": "表格数学与三角函数 CSV。"
+    },
+    {
+      "name": "CUMIPMT",
+      "category": "财务函数",
+      "signature": "CUMIPMT(rate, nper, pv, start_period, end_period, type)",
+      "args": [
+        "rate",
+        "nper",
+        "pv",
+        "start_period",
+        "end_period",
+        "type"
+      ],
+      "descriptionZh": "【财务函数】Returns the cumulative interest paid between start_period and  end_period."
+    },
+    {
+      "name": "CUMPRINC",
+      "category": "财务函数",
+      "signature": "CUMPRINC(rate, nper, pv, start_period, end_period, type)",
+      "args": [
+        "rate",
+        "nper",
+        "pv",
+        "start_period",
+        "end_period",
+        "type"
+      ],
+      "descriptionZh": "返回一笔贷款在给定的首期到末期期间累计偿还的本金数额。"
+    },
+    {
+      "name": "DATE",
+      "category": "日期与时间函数",
+      "signature": "DATE(year,month,day)",
+      "args": [
+        "year",
+        "month",
+        "day"
+      ],
+      "descriptionZh": "返回代表特定日期的序列号或标准日期。"
+    },
+    {
+      "name": "DATEDIF",
+      "category": "日期与时间函数",
+      "signature": "DATEDIF(start_date,end_date,unit)",
+      "args": [
+        "start_date",
+        "end_date",
+        "unit"
+      ],
+      "descriptionZh": "计算两个日期之间的相隔天数、月数或年数。"
+    },
+    {
+      "name": "DATEVALUE",
+      "category": "日期与时间函数",
+      "signature": "DATEVALUE(date_text)",
+      "args": [
+        "date_text"
+      ],
+      "descriptionZh": "【日期与时间函数】Converts a date in the form of text to a number that represents the date in the spreadsheet date-time code."
+    },
+    {
+      "name": "DAVERAGE",
+      "category": "数据库函数",
+      "signature": "DAVERAGE(database,field,criteria)",
+      "args": [
+        "database",
+        "field",
+        "criteria"
+      ],
+      "descriptionZh": "返回列表或数据库中满足指定条件的列中数值的平均值。"
+    },
+    {
+      "name": "DAY",
+      "category": "日期与时间函数",
+      "signature": "DAY(serial_number)",
+      "args": [
+        "serial_number"
+      ],
+      "descriptionZh": "返回以序列号表示的某日期的天数（1 到 31 之间的整数）。"
+    },
+    {
+      "name": "DAYS",
+      "category": "日期与时间函数",
+      "signature": "DAYS(end_date,start_date)",
+      "args": [
+        "end_date",
+        "start_date"
+      ],
+      "descriptionZh": "返回两个日期之间的天数。"
+    },
+    {
+      "name": "DAYS360",
+      "category": "日期与时间函数",
+      "signature": "DAYS360(start_date,end_date,method)",
+      "args": [
+        "start_date",
+        "end_date",
+        "method"
+      ],
+      "descriptionZh": "【日期与时间函数】Returns the number of days between two dates based on a 360-day year (30 days a month, 12 months a year),which is used in some accounting calculations. Use this function to help compute payments if your accounting system is based on 30 days a month and 12 months a year."
+    },
+    {
+      "name": "DB",
+      "category": "财务函数",
+      "signature": "DB(cost,salvage,life,period,month)",
+      "args": [
+        "cost",
+        "salvage",
+        "life",
+        "period",
+        "month"
+      ],
+      "descriptionZh": "使用固定余额递减法，计算一笔资产在给定期间内的折旧值。"
+    },
+    {
+      "name": "DBCS",
+      "category": "财务函数",
+      "signature": "DBCS(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "表格财务函数 DBCS。"
+    },
+    {
+      "name": "DCOUNT",
+      "category": "数据库函数",
+      "signature": "DCOUNT(database,field,criteria)",
+      "args": [
+        "database",
+        "field",
+        "criteria"
+      ],
+      "descriptionZh": "【数据库函数】Returns the number of cells containing numbers in the column of a list or database that matches the conditions you specify."
+    },
+    {
+      "name": "DCOUNTA",
+      "category": "数据库函数",
+      "signature": "DCOUNTA(database,field,criteria)",
+      "args": [
+        "database",
+        "field",
+        "criteria"
+      ],
+      "descriptionZh": "【数据库函数】Returns the number of nonblank cells in the column of a list or database that matches the conditions you specify."
+    },
+    {
+      "name": "DDB",
+      "category": "财务函数",
+      "signature": "DDB(cost,salvage,life,period,factor)",
+      "args": [
+        "cost",
+        "salvage",
+        "life",
+        "period",
+        "factor"
+      ],
+      "descriptionZh": "使用双倍余额递减法或其他指定方法，计算一笔资产在给定期间内的折旧值。"
+    },
+    {
+      "name": "DEC2BIN",
+      "category": "工程函数",
+      "signature": "DEC2BIN(number,places)",
+      "args": [
+        "number",
+        "places"
+      ],
+      "descriptionZh": "将十进制数转化为二进制数。"
+    },
+    {
+      "name": "DEC2HEX",
+      "category": "工程函数",
+      "signature": "DEC2HEX(number,places)",
+      "args": [
+        "number",
+        "places"
+      ],
+      "descriptionZh": "将十进制数转化为十六进制数。"
+    },
+    {
+      "name": "DEC2OCT",
+      "category": "工程函数",
+      "signature": "DEC2OCT(number,places)",
+      "args": [
+        "number",
+        "places"
+      ],
+      "descriptionZh": "将十进制数转化为八进制数。"
+    },
+    {
+      "name": "DEFINE.NAME",
+      "category": "数学与三角函数",
+      "signature": "DEFINE.NAME(name_text, refers_to, macro_type, shortcut_text, hidden, category, local)",
+      "args": [
+        "name_text",
+        "refers_to",
+        "macro_type",
+        "shortcut_text",
+        "hidden",
+        "category",
+        "local"
+      ],
+      "descriptionZh": "表格数学与三角函数 DEFINE.NAME。"
+    },
+    {
+      "name": "DEFINENAME",
+      "category": "数学与三角函数",
+      "signature": "DEFINE.NAME(name_text, refers_to, macro_type, shortcut_text, hidden, category, local)",
+      "args": [
+        "name_text",
+        "refers_to",
+        "macro_type",
+        "shortcut_text",
+        "hidden",
+        "category",
+        "local"
+      ],
+      "descriptionZh": "【数学与三角函数】ROW.HEIGHT(height_num, reference, standard_height, type_num)"
+    },
+    {
+      "name": "DEGREES",
+      "category": "数学与三角函数",
+      "signature": "DEGREES(angle)",
+      "args": [
+        "angle"
+      ],
+      "descriptionZh": "将弧度转换为角度。"
+    },
+    {
+      "name": "DELETE.MENU",
+      "category": "数学与三角函数",
+      "signature": "DELETE.MENU(bar_num, menu, submenu)",
+      "args": [
+        "bar_num",
+        "menu",
+        "submenu"
+      ],
+      "descriptionZh": "表格数学与三角函数 DELETE.MENU。"
+    },
+    {
+      "name": "DELETEMENU",
+      "category": "数学与三角函数",
+      "signature": "DELETE.MENU(bar_num, menu, submenu)",
+      "args": [
+        "bar_num",
+        "menu",
+        "submenu"
+      ],
+      "descriptionZh": "【数学与三角函数】GET.TOOLBAR(type_num, bar_id)"
+    },
+    {
+      "name": "DELTA",
+      "category": "工程函数",
+      "signature": "DELTA(number1,number2)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【工程函数】Tests if two values are equal."
+    },
+    {
+      "name": "DEREF",
+      "category": "数学与三角函数",
+      "signature": "DEREF(reference)",
+      "args": [
+        "reference"
+      ],
+      "descriptionZh": "【数学与三角函数】ABSREF(ref_text, reference)"
+    },
+    {
+      "name": "DEVSQ",
+      "category": "统计函数",
+      "signature": "DEVSQ(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "返回数据点与各自样本平均值偏差的平方和。"
+    },
+    {
+      "name": "DGET",
+      "category": "数据库函数",
+      "signature": "DGET(database,field,criteria)",
+      "args": [
+        "database",
+        "field",
+        "criteria"
+      ],
+      "descriptionZh": "【数据库函数】Extracts a single value in the column of a list or database that matches the conditions you specify."
+    },
+    {
+      "name": "DIALOGBOX",
+      "category": "数学与三角函数",
+      "signature": "DIALOGBOX(dialog_ref)",
+      "args": [
+        "dialog_ref"
+      ],
+      "descriptionZh": "表格数学与三角函数 DIALOGBOX。"
+    },
+    {
+      "name": "DISC",
+      "category": "财务函数",
+      "signature": "DISC(settlement, maturity, pr, redemption, [basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "pr",
+        "redemption",
+        "basis"
+      ],
+      "descriptionZh": "【财务函数】Returns the discount rate for a security."
+    },
+    {
+      "name": "DISPIMG",
+      "category": "数学与三角函数",
+      "signature": "DISPIMG(text, display_type)",
+      "args": [
+        "text",
+        "display_type"
+      ],
+      "descriptionZh": "【数学与三角函数】Insert an image into the cell"
+    },
+    {
+      "name": "DIV",
+      "category": "数学与三角函数",
+      "signature": "DIV(dividend,divisor)",
+      "args": [
+        "dividend",
+        "divisor"
+      ],
+      "descriptionZh": "表格数学与三角函数 DIV。"
+    },
+    {
+      "name": "DMAX",
+      "category": "数据库函数",
+      "signature": "DMAX(database,field,criteria)",
+      "args": [
+        "database",
+        "field",
+        "criteria"
+      ],
+      "descriptionZh": "【数据库函数】Returns the largest value in the column of a list or database that matches the conditions you specify."
+    },
+    {
+      "name": "DMIN",
+      "category": "数据库函数",
+      "signature": "DMIN(database,field,criteria)",
+      "args": [
+        "database",
+        "field",
+        "criteria"
+      ],
+      "descriptionZh": "【数据库函数】Returns the smallest number in the column of a list or database that matches the conditions you specify."
+    },
+    {
+      "name": "DOCUMENTS",
+      "category": "数学与三角函数",
+      "signature": "DOCUMENTS(type_num, match_text)",
+      "args": [
+        "type_num",
+        "match_text"
+      ],
+      "descriptionZh": "【数学与三角函数】GET.FORMULA(reference)"
+    },
+    {
+      "name": "DOLLAR",
+      "category": "文本函数",
+      "signature": "DOLLAR(number,decimals)",
+      "args": [
+        "number",
+        "decimals"
+      ],
+      "descriptionZh": "按照货币格式及给定的小数位数，将数值转换成文本。"
+    },
+    {
+      "name": "DOLLARDE",
+      "category": "财务函数",
+      "signature": "DOLLARDE(fractional_dollar, fraction)",
+      "args": [
+        "fractional_dollar",
+        "fraction"
+      ],
+      "descriptionZh": "【财务函数】Converts a dollar price, expressed as a fraction, into a dollar price, expressed as a decimal number."
+    },
+    {
+      "name": "DOLLARFR",
+      "category": "财务函数",
+      "signature": "DOLLARFR(decimal_dollar, fraction)",
+      "args": [
+        "decimal_dollar",
+        "fraction"
+      ],
+      "descriptionZh": "【财务函数】Converts a dollar price, expressed as a decimal number, into a dollar price, expressed as a fraction."
+    },
+    {
+      "name": "DPRODUCT",
+      "category": "数据库函数",
+      "signature": "DPRODUCT(database,field,criteria)",
+      "args": [
+        "database",
+        "field",
+        "criteria"
+      ],
+      "descriptionZh": "【数据库函数】Returns the product of the values in the column of a list or database that matches the conditions you specify."
+    },
+    {
+      "name": "DROP",
+      "category": "数学与三角函数",
+      "signature": "DROP(array,rows,[columns])",
+      "args": [
+        "array",
+        "rows",
+        "columns"
+      ],
+      "descriptionZh": "【数学与三角函数】Drops rows or columns from array start or end."
+    },
+    {
+      "name": "DSTDEV",
+      "category": "数据库函数",
+      "signature": "DSTDEV(database,field,criteria)",
+      "args": [
+        "database",
+        "field",
+        "criteria"
+      ],
+      "descriptionZh": "将列表或数据库的列中满足指定条件的数字作为一个样本，估算样本总体的标准偏差。"
+    },
+    {
+      "name": "DSTDEVP",
+      "category": "数据库函数",
+      "signature": "DSTDEVP(database,field,criteria)",
+      "args": [
+        "database",
+        "field",
+        "criteria"
+      ],
+      "descriptionZh": "将列表或数据库的列中满足指定条件的数字作为样本总体，计算总体的标准偏差。"
+    },
+    {
+      "name": "DSUM",
+      "category": "数据库函数",
+      "signature": "DSUM(database,field,criteria)",
+      "args": [
+        "database",
+        "field",
+        "criteria"
+      ],
+      "descriptionZh": "【数据库函数】Returns the sum of the numbers in the column of a list or database that matches the conditions you specify."
+    },
+    {
+      "name": "DURATION",
+      "category": "财务函数",
+      "signature": "DURATION(settlement, maturity, coupon, yld, frequency, [basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "coupon",
+        "yld",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "【财务函数】Returns the annual duration of a security with periodic interest payments."
+    },
+    {
+      "name": "DVAR",
+      "category": "数据库函数",
+      "signature": "DVAR(database,field,criteria)",
+      "args": [
+        "database",
+        "field",
+        "criteria"
+      ],
+      "descriptionZh": "将列表或数据库的列中满足指定条件的数字作为一个样本，估算样本总体的方差。"
+    },
+    {
+      "name": "DVARP",
+      "category": "数据库函数",
+      "signature": "DVARP(database,field,criteria)",
+      "args": [
+        "database",
+        "field",
+        "criteria"
+      ],
+      "descriptionZh": "将列表或数据库的列中满足指定条件的数字作为样本总体，计算总体的方差。"
+    },
+    {
+      "name": "ECHO",
+      "category": "数学与三角函数",
+      "signature": "ECHO(logical)",
+      "args": [
+        "logical"
+      ],
+      "descriptionZh": "【数学与三角函数】NEW(type_num, xy_series, add_logical)"
+    },
+    {
+      "name": "EDATE",
+      "category": "日期与时间函数",
+      "signature": "EDATE(start_date,months)",
+      "args": [
+        "start_date",
+        "months"
+      ],
+      "descriptionZh": "返回指定开始日期之前或之后指定月数的日期。"
+    },
+    {
+      "name": "ELSE",
+      "category": "数学与三角函数",
+      "signature": "ELSE()",
+      "args": [],
+      "descriptionZh": "【数学与三角函数】ELSE.IF(logical_test)"
+    },
+    {
+      "name": "ELSE.IF",
+      "category": "数学与三角函数",
+      "signature": "ELSE.IF(logical_test)",
+      "args": [
+        "logical_test"
+      ],
+      "descriptionZh": "表格数学与三角函数 ELSE.IF。"
+    },
+    {
+      "name": "ELSEIF",
+      "category": "数学与三角函数",
+      "signature": "ELSE.IF(logical_test)",
+      "args": [
+        "logical_test"
+      ],
+      "descriptionZh": "【数学与三角函数】END.IF()"
+    },
+    {
+      "name": "ENCODEURL",
+      "category": "文本函数",
+      "signature": "ENCODEURL(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "【文本函数】Returns a URL-encoded string."
+    },
+    {
+      "name": "END.IF",
+      "category": "数学与三角函数",
+      "signature": "END.IF()",
+      "args": [],
+      "descriptionZh": "表格数学与三角函数 END.IF。"
+    },
+    {
+      "name": "ENDIF",
+      "category": "数学与三角函数",
+      "signature": "END.IF()",
+      "args": [],
+      "descriptionZh": "【数学与三角函数】RETURN(value)"
+    },
+    {
+      "name": "EOMONTH",
+      "category": "日期与时间函数",
+      "signature": "EOMONTH(start_date,months)",
+      "args": [
+        "start_date",
+        "months"
+      ],
+      "descriptionZh": "返回指定月数之前或之后的月份的最后一天的日期。"
+    },
+    {
+      "name": "ERF",
+      "category": "工程函数",
+      "signature": "ERF(lower_limit,upper_limit)",
+      "args": [
+        "lower_limit",
+        "upper_limit"
+      ],
+      "descriptionZh": "【工程函数】Returns the error function whose integral is between lower_limit and upper_limit."
+    },
+    {
+      "name": "ERFC",
+      "category": "工程函数",
+      "signature": "ERFC(x)",
+      "args": [
+        "x"
+      ],
+      "descriptionZh": "返回从 x 到 ∞（无穷）积分的 ERF 函数的余误差函数。"
+    },
+    {
+      "name": "ERROR",
+      "category": "信息函数",
+      "signature": "ERROR(enable_logical, macro_ref)",
+      "args": [
+        "enable_logical",
+        "macro_ref"
+      ],
+      "descriptionZh": "【信息函数】RUN(reference, step)"
+    },
+    {
+      "name": "ERROR.TYPE",
+      "category": "信息函数",
+      "signature": "ERROR.TYPE(error_val)",
+      "args": [
+        "error_val"
+      ],
+      "descriptionZh": "表格信息函数 ERROR.TYPE。"
+    },
+    {
+      "name": "ERRORTYPE",
+      "category": "信息函数",
+      "signature": "ERROR.TYPE(error_val)",
+      "args": [
+        "error_val"
+      ],
+      "descriptionZh": "【信息函数】Returns a number corresponding to the given error value; returns #N/A if no error exists."
+    },
+    {
+      "name": "EVALUATE",
+      "category": "宏表函数",
+      "signature": "EVALUATE(formula_text)",
+      "args": [
+        "formula_text"
+      ],
+      "descriptionZh": "对以文字表示的一个公式或表达式求值，并返回结果。"
+    },
+    {
+      "name": "EVEN",
+      "category": "数学与三角函数",
+      "signature": "EVEN(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回沿绝对值增大方向取整后最接近的偶数。"
+    },
+    {
+      "name": "EXACT",
+      "category": "文本函数",
+      "signature": "EXACT(text1,text2)",
+      "args": [
+        "text1",
+        "text2"
+      ],
+      "descriptionZh": "比较两个字符串是否完全相同（区分大小写），返回 TRUE 或 FALSE。"
+    },
+    {
+      "name": "EXP",
+      "category": "数学与三角函数",
+      "signature": "EXP(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回 e 的 n 次幂。（常数 e = 2.71828182845904）"
+    },
+    {
+      "name": "EXPONDIST",
+      "category": "统计函数",
+      "signature": "EXPONDIST(x,lambda,cumulative)",
+      "args": [
+        "x",
+        "lambda",
+        "cumulative"
+      ],
+      "descriptionZh": "返回指数分布。"
+    },
+    {
+      "name": "FACT",
+      "category": "数学与三角函数",
+      "signature": "FACT(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回数的阶乘，一个数的阶乘等于 1*2*3*...* 该数。"
+    },
+    {
+      "name": "FACTDOUBLE",
+      "category": "数学与三角函数",
+      "signature": "FACTDOUBLE(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回数字的双倍阶乘。"
+    },
+    {
+      "name": "FALSE",
+      "category": "逻辑函数",
+      "signature": "FALSE()",
+      "args": [],
+      "descriptionZh": "返回逻辑值 FALSE。"
+    },
+    {
+      "name": "FDIST",
+      "category": "统计函数",
+      "signature": "FDIST(x,degrees_freedom1,degrees_freedom2)",
+      "args": [
+        "x",
+        "degrees_freedom1",
+        "degrees_freedom2"
+      ],
+      "descriptionZh": "返回 F 概率分布。使用此函数可以确定两个数据系列是否存在变化程度上的不同。"
+    },
+    {
+      "name": "FIELDVALUE",
+      "category": "查找与引用函数",
+      "signature": "FIELDVALUE(value, field_name)",
+      "args": [
+        "value",
+        "field_name"
+      ],
+      "descriptionZh": "【查找与引用函数】Extracts a value from a field of a given record."
+    },
+    {
+      "name": "FILE.CLOSE",
+      "category": "数学与三角函数",
+      "signature": "FILE.CLOSE(save_logical, route_logical)",
+      "args": [
+        "save_logical",
+        "route_logical"
+      ],
+      "descriptionZh": "表格数学与三角函数 FILE.CLOSE。"
+    },
+    {
+      "name": "FILECLOSE",
+      "category": "数学与三角函数",
+      "signature": "FILE.CLOSE(save_logical, route_logical)",
+      "args": [
+        "save_logical",
+        "route_logical"
+      ],
+      "descriptionZh": "【数学与三角函数】PRINT(range_num, from, to, copies,...)"
+    },
+    {
+      "name": "FILES",
+      "category": "数学与三角函数",
+      "signature": "FILES(directory_text)",
+      "args": [
+        "directory_text"
+      ],
+      "descriptionZh": "【数学与三角函数】RANK.AVG(number,ref,order)"
+    },
+    {
+      "name": "FILTER",
+      "category": "查找与引用函数",
+      "signature": "FILTER(array,include,[if_empty])",
+      "args": [
+        "array",
+        "include",
+        "if_empty"
+      ],
+      "descriptionZh": "根据给定的条件筛选区域或数组中的数据。"
+    },
+    {
+      "name": "FIND",
+      "category": "文本函数",
+      "signature": "FIND(find_text,within_text,start_num)",
+      "args": [
+        "find_text",
+        "within_text",
+        "start_num"
+      ],
+      "descriptionZh": "返回一个字符串在另一个字符串中出现的起始位置（区分大小写）。"
+    },
+    {
+      "name": "FINDB",
+      "category": "文本函数",
+      "signature": "FINDB(find_text,within_text,start_num)",
+      "args": [
+        "find_text",
+        "within_text",
+        "start_num"
+      ],
+      "descriptionZh": "在一文字串中搜索另一文字串的起始位置。FINDB区分大小写，且不允许使用通配符，与双字节字符集(DBCS)一起使用"
+    },
+    {
+      "name": "FINV",
+      "category": "统计函数",
+      "signature": "FINV(probability,degrees_freedom1,degrees_freedom2)",
+      "args": [
+        "probability",
+        "degrees_freedom1",
+        "degrees_freedom2"
+      ],
+      "descriptionZh": "【统计函数】Returns the inverse of the F probability distribution."
+    },
+    {
+      "name": "FISHER",
+      "category": "统计函数",
+      "signature": "FISHER(x)",
+      "args": [
+        "x"
+      ],
+      "descriptionZh": "返回 Fisher 变换值。"
+    },
+    {
+      "name": "FISHERINV",
+      "category": "统计函数",
+      "signature": "FISHERINV(y)",
+      "args": [
+        "y"
+      ],
+      "descriptionZh": "返回 Fisher 逆变换值，如果 y = FISHER(x)，则 FISHERINV(y) = x。"
+    },
+    {
+      "name": "FIXED",
+      "category": "文本函数",
+      "signature": "FIXED(number,decimals,no_commas)",
+      "args": [
+        "number",
+        "decimals",
+        "no_commas"
+      ],
+      "descriptionZh": "【文本函数】Rounds a number to the specified number of decimals in decimal format and returns the result as text with or without commas."
+    },
+    {
+      "name": "FLOOR",
+      "category": "数学与三角函数",
+      "signature": "FLOOR(number,significance)",
+      "args": [
+        "number",
+        "significance"
+      ],
+      "descriptionZh": "将参数向下舍入为最接近的指定基数的倍数。"
+    },
+    {
+      "name": "FOR",
+      "category": "数学与三角函数",
+      "signature": "FOR(counter_text, start_num, end_num, step_num)",
+      "args": [
+        "counter_text",
+        "start_num",
+        "end_num",
+        "step_num"
+      ],
+      "descriptionZh": "【数学与三角函数】FOR.CELL(ref_name, area_ref, skip_blanks)"
+    },
+    {
+      "name": "FOR.CELL",
+      "category": "数学与三角函数",
+      "signature": "FOR.CELL(ref_name, area_ref, skip_blanks)",
+      "args": [
+        "ref_name",
+        "area_ref",
+        "skip_blanks"
+      ],
+      "descriptionZh": "表格数学与三角函数 FOR.CELL。"
+    },
+    {
+      "name": "FORCELL",
+      "category": "数学与三角函数",
+      "signature": "FOR.CELL(ref_name, area_ref, skip_blanks)",
+      "args": [
+        "ref_name",
+        "area_ref",
+        "skip_blanks"
+      ],
+      "descriptionZh": "【数学与三角函数】NEXT()"
+    },
+    {
+      "name": "FORECAST",
+      "category": "统计函数",
+      "signature": "FORECAST(x,known_y's,known_x's)",
+      "args": [
+        "x",
+        "known_y's",
+        "known_x's"
+      ],
+      "descriptionZh": "【统计函数】Calculates or predicts a future value by using the existing values."
+    },
+    {
+      "name": "FORMULA",
+      "category": "数学与三角函数",
+      "signature": "FORMULA(formula_text, reference)",
+      "args": [
+        "formula_text",
+        "reference"
+      ],
+      "descriptionZh": "【数学与三角函数】DEFINE.NAME(name_text, refers_to, macro_type, shortcut_text, hidden, category, local)"
+    },
+    {
+      "name": "FORMULA.CONVERT",
+      "category": "数学与三角函数",
+      "signature": "FORMULA.CONVERT(formula_text, from_a1, to_a1, to_ref_type, rel_to_ref)",
+      "args": [
+        "formula_text",
+        "from_a1",
+        "to_a1",
+        "to_ref_type",
+        "rel_to_ref"
+      ],
+      "descriptionZh": "表格数学与三角函数 FORMULA.CONVERT。"
+    },
+    {
+      "name": "FORMULACONVERT",
+      "category": "数学与三角函数",
+      "signature": "FORMULA.CONVERT(formula_text, from_a1, to_a1, to_ref_type, rel_to_ref)",
+      "args": [
+        "formula_text",
+        "from_a1",
+        "to_a1",
+        "to_ref_type",
+        "rel_to_ref"
+      ],
+      "descriptionZh": "【数学与三角函数】TEXTREF(text, a1)"
+    },
+    {
+      "name": "FORMULAFILL",
+      "category": "数学与三角函数",
+      "signature": "FORMULA.FILL(formula_text, reference)",
+      "args": [
+        "formula_text",
+        "reference"
+      ],
+      "descriptionZh": "【数学与三角函数】PROTECT.DOCUMENT(contents, windows, password, objects, scenarios)"
+    },
+    {
+      "name": "FORMULATEXT",
+      "category": "查找与引用函数",
+      "signature": "FORMULATEXT(reference)",
+      "args": [
+        "reference"
+      ],
+      "descriptionZh": "作为字符串返回公式"
+    },
+    {
+      "name": "FREQUENCY",
+      "category": "统计函数",
+      "signature": "FREQUENCY(data_array,bins_array)",
+      "args": [
+        "data_array",
+        "bins_array"
+      ],
+      "descriptionZh": "以一列垂直数组返回某个区域中数据的频率分布。"
+    },
+    {
+      "name": "FTEST",
+      "category": "统计函数",
+      "signature": "FTEST(array1,array2)",
+      "args": [
+        "array1",
+        "array2"
+      ],
+      "descriptionZh": "返回 F 检验的结果。F 检验返回的是当数组 1 和数组 2 的方差无明显差异时的双尾概率。"
+    },
+    {
+      "name": "FV",
+      "category": "财务函数",
+      "signature": "FV(rate,nper,pmt,pv,type)",
+      "args": [
+        "rate",
+        "nper",
+        "pmt",
+        "pv",
+        "type"
+      ],
+      "descriptionZh": "基于固定利率及等额分期付款方式，返回某项投资的未来值。"
+    },
+    {
+      "name": "FVSCHEDULE",
+      "category": "财务函数",
+      "signature": "FVSCHEDULE(principal,schedule)",
+      "args": [
+        "principal",
+        "schedule"
+      ],
+      "descriptionZh": "【财务函数】Returns the future value of an initial principal after applying a series of compound interest rates."
+    },
+    {
+      "name": "GAMMADIST",
+      "category": "统计函数",
+      "signature": "GAMMADIST(x,alpha,beta,cumulative)",
+      "args": [
+        "x",
+        "alpha",
+        "beta",
+        "cumulative"
+      ],
+      "descriptionZh": "返回 γ 分布函数"
+    },
+    {
+      "name": "GAMMAINV",
+      "category": "统计函数",
+      "signature": "GAMMAINV(probability,alpha,beta)",
+      "args": [
+        "probability",
+        "alpha",
+        "beta"
+      ],
+      "descriptionZh": "【统计函数】Returns the inverse of the gamma cumulative distribution."
+    },
+    {
+      "name": "GAMMALN",
+      "category": "统计函数",
+      "signature": "GAMMALN(x)",
+      "args": [
+        "x"
+      ],
+      "descriptionZh": "【统计函数】Returns the natural logarithm of the gamma function,Γ(x)."
+    },
+    {
+      "name": "GAMMALN.PRECISE",
+      "category": "统计函数",
+      "signature": "GAMMALN.PRECISE(value1, ...)",
+      "args": [
+        "value1"
+      ],
+      "descriptionZh": "表格统计函数 GAMMALN.PRECISE。"
+    },
+    {
+      "name": "GAMMALN_PRECISE",
+      "category": "统计函数",
+      "signature": "GAMMALN.PRECISE(x)",
+      "args": [
+        "x"
+      ],
+      "descriptionZh": "【统计函数】NETWORKDAYS.INTL(start_date,end_date,weekend,holidays)"
+    },
+    {
+      "name": "GCD",
+      "category": "数学与三角函数",
+      "signature": "GCD(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns the greatest common divisors of two or more integers."
+    },
+    {
+      "name": "GENQRLABEL",
+      "category": "数学与三角函数",
+      "signature": "GENQRLABEL(page_id,key_ref,ref1,...)",
+      "args": [
+        "page_id",
+        "key_ref",
+        "ref1"
+      ],
+      "descriptionZh": "表格数学与三角函数 GENQRLABEL。"
+    },
+    {
+      "name": "GEOMEAN",
+      "category": "统计函数",
+      "signature": "GEOMEAN(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "返回正数数组或区域的几何平均值。"
+    },
+    {
+      "name": "GESTEP",
+      "category": "工程函数",
+      "signature": "GESTEP(number,step)",
+      "args": [
+        "number",
+        "step"
+      ],
+      "descriptionZh": "【工程函数】Returns 1 if number ≥ step and 0 (zero) otherwise."
+    },
+    {
+      "name": "GETBAR",
+      "category": "数学与三角函数",
+      "signature": "GET.BAR(bar_num, menu, command, subcommand)",
+      "args": [
+        "bar_num",
+        "menu",
+        "command",
+        "subcommand"
+      ],
+      "descriptionZh": "【数学与三角函数】ADD.BAR(bar_num)"
+    },
+    {
+      "name": "GETCELL",
+      "category": "数学与三角函数",
+      "signature": "GET.CELL(type_num, reference)",
+      "args": [
+        "type_num",
+        "reference"
+      ],
+      "descriptionZh": "返回关于格式化，位置或单元格内容的信息。"
+    },
+    {
+      "name": "GETDOCUMENT",
+      "category": "数学与三角函数",
+      "signature": "GET.DOCUMENT(type_num, name_text)",
+      "args": [
+        "type_num",
+        "name_text"
+      ],
+      "descriptionZh": "【数学与三角函数】GET.WORKBOOK(type_num, name_text)"
+    },
+    {
+      "name": "GETFORMULA",
+      "category": "数学与三角函数",
+      "signature": "GET.FORMULA(reference)",
+      "args": [
+        "reference"
+      ],
+      "descriptionZh": "【数学与三角函数】GET.NOTE(cell_ref, start_char, num_chars)"
+    },
+    {
+      "name": "GETNAME",
+      "category": "数学与三角函数",
+      "signature": "GET.NAME(name_text, info_type)",
+      "args": [
+        "name_text",
+        "info_type"
+      ],
+      "descriptionZh": "【数学与三角函数】REGISTER.ID(module_text, procedure, type_text)"
+    },
+    {
+      "name": "GETNOTE",
+      "category": "数学与三角函数",
+      "signature": "GET.NOTE(cell_ref, start_char, num_chars)",
+      "args": [
+        "cell_ref",
+        "start_char",
+        "num_chars"
+      ],
+      "descriptionZh": "【数学与三角函数】GET.WINDOW(type_num, window_text)"
+    },
+    {
+      "name": "GETOBJECT",
+      "category": "数学与三角函数",
+      "signature": "GET.OBJECT(type_num, object_id_text, start_num, count_num, item_index)",
+      "args": [
+        "type_num",
+        "object_id_text",
+        "start_num",
+        "count_num",
+        "item_index"
+      ],
+      "descriptionZh": "【数学与三角函数】Options.Lists.Get(list_num)"
+    },
+    {
+      "name": "GETPIVOTDATA",
+      "category": "查找与引用函数",
+      "signature": "GETPIVOTDATA(data_field, pivot_table, field, item,…)",
+      "args": [
+        "data_field",
+        "pivot_table",
+        "field",
+        "item"
+      ],
+      "descriptionZh": "【查找与引用函数】Extract data stored in a PivotTable"
+    },
+    {
+      "name": "GETTOOLBAR",
+      "category": "数学与三角函数",
+      "signature": "GET.TOOLBAR(type_num, bar_id)",
+      "args": [
+        "type_num",
+        "bar_id"
+      ],
+      "descriptionZh": "【数学与三角函数】ALERT(message_text, type_num, help_ref)"
+    },
+    {
+      "name": "GETWINDOW",
+      "category": "数学与三角函数",
+      "signature": "GET.WINDOW(type_num, window_text)",
+      "args": [
+        "type_num",
+        "window_text"
+      ],
+      "descriptionZh": "【数学与三角函数】WINDOWS(type_num, match_text)"
+    },
+    {
+      "name": "GETWORKBOOK",
+      "category": "数学与三角函数",
+      "signature": "GET.WORKBOOK(type_num, name_text)",
+      "args": [
+        "type_num",
+        "name_text"
+      ],
+      "descriptionZh": "【数学与三角函数】GET.WORKSPACE(type_num)"
+    },
+    {
+      "name": "GETWORKSPACE",
+      "category": "数学与三角函数",
+      "signature": "GET.WORKSPACE(type_num)",
+      "args": [
+        "type_num"
+      ],
+      "descriptionZh": "【数学与三角函数】APP.TITLE(text)"
+    },
+    {
+      "name": "GOTO",
+      "category": "数学与三角函数",
+      "signature": "GOTO(reference)",
+      "args": [
+        "reference"
+      ],
+      "descriptionZh": "【数学与三角函数】STEP()"
+    },
+    {
+      "name": "GROUPBY",
+      "category": "查找与引用函数",
+      "signature": "GROUPBY(row_fields,values,function,[field headers],[total_depth],[sort_order],[filter_array],[field_relationship])",
+      "args": [
+        "row_fields",
+        "values",
+        "function",
+        "field headers",
+        "total_depth",
+        "sort_order",
+        "filter_array",
+        "field_relationship"
+      ],
+      "descriptionZh": "表格查找与引用函数 GROUPBY。"
+    },
+    {
+      "name": "GROWTH",
+      "category": "统计函数",
+      "signature": "GROWTH(known_y's,known_x's,new_x's,stats)",
+      "args": [
+        "known_y's",
+        "known_x's",
+        "new_x's",
+        "stats"
+      ],
+      "descriptionZh": "根据现有的数据预测指数增长值。"
+    },
+    {
+      "name": "HALT",
+      "category": "数学与三角函数",
+      "signature": "HALT(cancel_close)",
+      "args": [
+        "cancel_close"
+      ],
+      "descriptionZh": "表格数学与三角函数 HALT。"
+    },
+    {
+      "name": "HARMEAN",
+      "category": "统计函数",
+      "signature": "HARMEAN(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】Returns the harmonic mean of a data set. The harmonic mean is the reciprocal of the arithmetic mean of reciprocals."
+    },
+    {
+      "name": "HEX2BIN",
+      "category": "工程函数",
+      "signature": "HEX2BIN(number,places)",
+      "args": [
+        "number",
+        "places"
+      ],
+      "descriptionZh": "将十六进制数转化为二进制数。"
+    },
+    {
+      "name": "HEX2DEC",
+      "category": "工程函数",
+      "signature": "HEX2DEC(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "将十六进制数转化为十进制数。"
+    },
+    {
+      "name": "HEX2OCT",
+      "category": "工程函数",
+      "signature": "HEX2OCT(number,places)",
+      "args": [
+        "number",
+        "places"
+      ],
+      "descriptionZh": "将十六进制数转化为八进制数。"
+    },
+    {
+      "name": "HLOOKUP",
+      "category": "查找与引用函数",
+      "signature": "HLOOKUP(lookup_value,table_array,row_index_num,range_lookup)",
+      "args": [
+        "lookup_value",
+        "table_array",
+        "row_index_num",
+        "range_lookup"
+      ],
+      "descriptionZh": "在表格或数值数组的首行查找指定的数值，并由此返回表格或数组当前列中指定行处的数值。"
+    },
+    {
+      "name": "HOUR",
+      "category": "日期与时间函数",
+      "signature": "HOUR(serial_number)",
+      "args": [
+        "serial_number"
+      ],
+      "descriptionZh": "返回时间值的小时数（0 到 23 之间的整数）。"
+    },
+    {
+      "name": "HSTACK",
+      "category": "数学与三角函数",
+      "signature": "HSTACK(array1,[array2], ...)",
+      "args": [
+        "array1",
+        "array2"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns the array formed by appeneding each of the array arguments in a column-wise fashion."
+    },
+    {
+      "name": "HYPERLINK",
+      "category": "查找与引用函数",
+      "signature": "HYPERLINK(link_location, friendly_name)",
+      "args": [
+        "link_location",
+        "friendly_name"
+      ],
+      "descriptionZh": "【查找与引用函数】Creates a shortcut or jump that opens a document stored on a network server, Intranet or Internet."
+    },
+    {
+      "name": "HYPGEOMDIST",
+      "category": "统计函数",
+      "signature": "HYPGEOMDIST(sample_s,number_sample,population_s,number_population)",
+      "args": [
+        "sample_s",
+        "number_sample",
+        "population_s",
+        "number_population"
+      ],
+      "descriptionZh": "返回超几何分布。给定样本容量、样本总体容量和样本总体中成功的次数，函数返回样本取得给定成功次数的概率。"
+    },
+    {
+      "name": "IF",
+      "category": "逻辑函数",
+      "signature": "IF(logical_test,value_if_true,value_if_false)",
+      "args": [
+        "logical_test",
+        "value_if_true",
+        "value_if_false"
+      ],
+      "descriptionZh": "判断一个条件是否满足：如果满足返回一个值，如果不满足则返回另外一个值。"
+    },
+    {
+      "name": "IFERROR",
+      "category": "逻辑函数",
+      "signature": "IFERROR(value,value_if_error)",
+      "args": [
+        "value",
+        "value_if_error"
+      ],
+      "descriptionZh": "如果公式的计算结果为错误，则返回您指定的值；否则将返回公式的结果。"
+    },
+    {
+      "name": "IFNA",
+      "category": "逻辑函数",
+      "signature": "IFNA(value,value_if_na)",
+      "args": [
+        "value",
+        "value_if_na"
+      ],
+      "descriptionZh": "如果公式返回错误值 #N/A，则结果返回您指定的值；否则返回公式的结果。"
+    },
+    {
+      "name": "IFS",
+      "category": "逻辑函数",
+      "signature": "IFS(logical_test,value_if_true,...)",
+      "args": [
+        "logical_test",
+        "value_if_true"
+      ],
+      "descriptionZh": "检查是否满足一个或多个条件，并返回与第一个 TRUE 条件对应的值。"
+    },
+    {
+      "name": "IMABS",
+      "category": "工程函数",
+      "signature": "IMABS(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回复数的绝对值（又叫模数）。"
+    },
+    {
+      "name": "IMAGE",
+      "category": "查找与引用函数",
+      "signature": "IMAGE(source, [alt_text], [sizing], [height], [width])",
+      "args": [
+        "source",
+        "alt_text",
+        "sizing",
+        "height",
+        "width"
+      ],
+      "descriptionZh": "从给定源返回图像。"
+    },
+    {
+      "name": "IMAGINARY",
+      "category": "工程函数",
+      "signature": "IMAGINARY(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回以x+yi或x+yj文本格式表示的复数的虚系数。"
+    },
+    {
+      "name": "IMARGUMENT",
+      "category": "工程函数",
+      "signature": "IMARGUMENT(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "【工程函数】Returns the argument θ(theta), which is an angle expressed in radians."
+    },
+    {
+      "name": "IMCONJUGATE",
+      "category": "工程函数",
+      "signature": "IMCONJUGATE(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回形式为x+yi或x+yj的复数的共轭复数。"
+    },
+    {
+      "name": "IMCOS",
+      "category": "工程函数",
+      "signature": "IMCOS(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回形式为x+yi或x+yj的复数的余弦值。"
+    },
+    {
+      "name": "IMCOSH",
+      "category": "工程函数",
+      "signature": "IMCOSH(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回以 x+yi 或 x+yj 文本格式表示的复数的双曲余弦值。"
+    },
+    {
+      "name": "IMCOT",
+      "category": "工程函数",
+      "signature": "IMCOT(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回以 x+yi 或 x+yj 文本格式表示的复数的余切值。"
+    },
+    {
+      "name": "IMCSC",
+      "category": "工程函数",
+      "signature": "IMCSC(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回以 x+yi 或 x+yj 文本格式表示的复数的余割值。"
+    },
+    {
+      "name": "IMCSCH",
+      "category": "工程函数",
+      "signature": "IMCSCH(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回以 x+yi 或 x+yj 文本格式表示的复数的双曲余割值。"
+    },
+    {
+      "name": "IMDIV",
+      "category": "工程函数",
+      "signature": "IMDIV(inumber1,inumber2)",
+      "args": [
+        "inumber1",
+        "inumber2"
+      ],
+      "descriptionZh": "【工程函数】Calculates the quotient of two complex numbers in x + yi or x + yj text format."
+    },
+    {
+      "name": "IMEXP",
+      "category": "工程函数",
+      "signature": "IMEXP(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "【工程函数】Calculates the exponential of a complex number in x + yi or x + yj text format."
+    },
+    {
+      "name": "IMLN",
+      "category": "工程函数",
+      "signature": "IMLN(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回形式为x+yi或x+yj的复数的自然对数。"
+    },
+    {
+      "name": "IMLOG10",
+      "category": "工程函数",
+      "signature": "IMLOG10(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "【工程函数】Returns the common logarithm (base 10) of a complex number in x + yi or x + yj text format."
+    },
+    {
+      "name": "IMLOG2",
+      "category": "工程函数",
+      "signature": "IMLOG2(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回形式为x+yi或x+yj的复数的常用对数（底数为2）。"
+    },
+    {
+      "name": "IMPORTRANGE",
+      "category": "工程函数",
+      "signature": "IMPORTRANGE(spreadsheet_url, range_string)",
+      "args": [
+        "spreadsheet_url",
+        "range_string"
+      ],
+      "descriptionZh": "表格工程函数 IMPORTRANGE。"
+    },
+    {
+      "name": "IMPOWER",
+      "category": "工程函数",
+      "signature": "IMPOWER(inumber,number)",
+      "args": [
+        "inumber",
+        "number"
+      ],
+      "descriptionZh": "【工程函数】Calculates a complex number in x + yi or x + yj text format raised to a power."
+    },
+    {
+      "name": "IMPRODUCT",
+      "category": "工程函数",
+      "signature": "IMPRODUCT(inumber1,inumber2,...)",
+      "args": [
+        "inumber1",
+        "inumber2"
+      ],
+      "descriptionZh": "【工程函数】Calculates the product of complex numbers in x + yi or x + yj text format."
+    },
+    {
+      "name": "IMREAL",
+      "category": "工程函数",
+      "signature": "IMREAL(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回形式为x+yi或x+yj的复数的实系数。"
+    },
+    {
+      "name": "IMSEC",
+      "category": "工程函数",
+      "signature": "IMSEC(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回以 x+yi 或 x+yj 文本格式表示的复数的正割值。"
+    },
+    {
+      "name": "IMSECH",
+      "category": "工程函数",
+      "signature": "IMSECH(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回以 x+yi 或 x+yj 文本格式表示的复数的双曲正割值。"
+    },
+    {
+      "name": "IMSIN",
+      "category": "工程函数",
+      "signature": "IMSIN(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回形式为x+yi或x+yj的复数的正弦值。"
+    },
+    {
+      "name": "IMSINH",
+      "category": "工程函数",
+      "signature": "IMSINH(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回以 x+yi 或 x+yj 文本格式表示的复数的双曲正弦值。"
+    },
+    {
+      "name": "IMSQRT",
+      "category": "工程函数",
+      "signature": "IMSQRT(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回形式为x+yi或x+yj的复数的平方根。"
+    },
+    {
+      "name": "IMSUB",
+      "category": "工程函数",
+      "signature": "IMSUB(inumber1,inumber2)",
+      "args": [
+        "inumber1",
+        "inumber2"
+      ],
+      "descriptionZh": "【工程函数】Returns the difference of two complex numbers in x + yi or x + yj text format."
+    },
+    {
+      "name": "IMSUM",
+      "category": "工程函数",
+      "signature": "IMSUM(inumber1,inumber2,...)",
+      "args": [
+        "inumber1",
+        "inumber2"
+      ],
+      "descriptionZh": "【工程函数】Returns the sum of two or more complex numbers in x + yi or x + yj text format."
+    },
+    {
+      "name": "IMTAN",
+      "category": "工程函数",
+      "signature": "IMTAN(inumber)",
+      "args": [
+        "inumber"
+      ],
+      "descriptionZh": "返回以 x+yi 或 x+yj 文本格式表示的复数的正切值。"
+    },
+    {
+      "name": "INDEX",
+      "category": "查找与引用函数",
+      "signature": "INDEX(array,row_num,column_num)",
+      "args": [
+        "array",
+        "row_num",
+        "column_num"
+      ],
+      "descriptionZh": "返回表或区域中的值或值的引用。"
+    },
+    {
+      "name": "INDIRECT",
+      "category": "查找与引用函数",
+      "signature": "INDIRECT(ref_text,a1)",
+      "args": [
+        "ref_text",
+        "a1"
+      ],
+      "descriptionZh": "返回由文本字符串指定的引用。"
+    },
+    {
+      "name": "INFO",
+      "category": "信息函数",
+      "signature": "INFO(type_text)",
+      "args": [
+        "type_text"
+      ],
+      "descriptionZh": "返回有关当前操作环境的信息。"
+    },
+    {
+      "name": "INT",
+      "category": "数学与三角函数",
+      "signature": "INT(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "将数字向下舍入到最接近的整数。"
+    },
+    {
+      "name": "INTERCEPT",
+      "category": "统计函数",
+      "signature": "INTERCEPT(known_y's,known_x's)",
+      "args": [
+        "known_y's",
+        "known_x's"
+      ],
+      "descriptionZh": "利用现有的 x 值与 y 值计算直线与 y 轴的截距。"
+    },
+    {
+      "name": "IPMT",
+      "category": "财务函数",
+      "signature": "IPMT(rate,per,nper,pv,fv,type)",
+      "args": [
+        "rate",
+        "per",
+        "nper",
+        "pv",
+        "fv",
+        "type"
+      ],
+      "descriptionZh": "【财务函数】Returns the amount of interest payment for an investment within a given period, based on periodic, constant payments and a constant interest rate."
+    },
+    {
+      "name": "IRR",
+      "category": "财务函数",
+      "signature": "IRR(values,guess)",
+      "args": [
+        "values",
+        "guess"
+      ],
+      "descriptionZh": "【财务函数】Returns the internal rate of return that is represented by numbers for a series of cash flows."
+    },
+    {
+      "name": "ISBLANK",
+      "category": "信息函数",
+      "signature": "ISBLANK(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "检测给定单元格是否为空白，返回 TRUE 或 FALSE。"
+    },
+    {
+      "name": "ISERR",
+      "category": "信息函数",
+      "signature": "ISERR(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "【信息函数】Returns TRUE if a value is an error (#VALUE!, #REF!, #DIV/0!, #NUM!, #NAME?, or #NULL) excluding #N/A; returns FALSE otherwise."
+    },
+    {
+      "name": "ISERROR",
+      "category": "信息函数",
+      "signature": "ISERROR(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "检测一个值是否为任意错误值，返回 TRUE 或 FALSE。"
+    },
+    {
+      "name": "ISEVEN",
+      "category": "信息函数",
+      "signature": "ISEVEN(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "检测一个值是否为偶数，返回 TRUE 或 FALSE。"
+    },
+    {
+      "name": "ISFORMULA",
+      "category": "信息函数",
+      "signature": "ISFORMULA(reference)",
+      "args": [
+        "reference"
+      ],
+      "descriptionZh": "【信息函数】Returns TRUE if the reference is to a cell that contains a formula and FALSE otherwise."
+    },
+    {
+      "name": "ISLOGICAL",
+      "category": "信息函数",
+      "signature": "ISLOGICAL(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "【信息函数】Returns TRUE if a value is a logical value and FALSE otherwise."
+    },
+    {
+      "name": "ISNA",
+      "category": "信息函数",
+      "signature": "ISNA(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "检测一个值是否为 #N/A 错误，返回 TRUE 或 FALSE。"
+    },
+    {
+      "name": "ISNONTEXT",
+      "category": "信息函数",
+      "signature": "ISNONTEXT(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "【信息函数】Returns TRUE if a value is not text (blank cells are not text) and FALSE otherwise."
+    },
+    {
+      "name": "ISNUMBER",
+      "category": "信息函数",
+      "signature": "ISNUMBER(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "检测一个值是否为数值，返回 TRUE 或 FALSE。"
+    },
+    {
+      "name": "ISODD",
+      "category": "信息函数",
+      "signature": "ISODD(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "检测一个值是否为奇数，返回 TRUE 或 FALSE。"
+    },
+    {
+      "name": "ISOMITTED",
+      "category": "逻辑函数",
+      "signature": "ISOMITTED(argument)",
+      "args": [
+        "argument"
+      ],
+      "descriptionZh": "【逻辑函数】Checks whether the value in a LAMBDA is missing and returns TRUE or FALSE."
+    },
+    {
+      "name": "ISPMT",
+      "category": "财务函数",
+      "signature": "ISPMT(rate,per,nper,pv)",
+      "args": [
+        "rate",
+        "per",
+        "nper",
+        "pv"
+      ],
+      "descriptionZh": "【财务函数】Calculates the interest that should be paid within a specific investment period."
+    },
+    {
+      "name": "ISREF",
+      "category": "信息函数",
+      "signature": "ISREF(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "【信息函数】Returns TRUE if the value is a reference and FALSE otherwise."
+    },
+    {
+      "name": "ISTEXT",
+      "category": "信息函数",
+      "signature": "ISTEXT(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "检测一个值是否为文本，返回 TRUE 或 FALSE。"
+    },
+    {
+      "name": "KURT",
+      "category": "统计函数",
+      "signature": "KURT(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "返回数据集的峰值。峰值反映与正态分布相比某一分布的尖锐度或平坦度。"
+    },
+    {
+      "name": "LAMBDA",
+      "category": "逻辑函数",
+      "signature": "LAMBDA(parameter_or_calculation,...)",
+      "args": [
+        "parameter_or_calculation"
+      ],
+      "descriptionZh": "【逻辑函数】Creating a function value, which can be called within formulas."
+    },
+    {
+      "name": "LARGE",
+      "category": "统计函数",
+      "signature": "LARGE(array,k)",
+      "args": [
+        "array",
+        "k"
+      ],
+      "descriptionZh": "返回数据集中第 K 个最大值。"
+    },
+    {
+      "name": "LCM",
+      "category": "数学与三角函数",
+      "signature": "LCM(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns the lease common multiples of two or more integers."
+    },
+    {
+      "name": "LEFT",
+      "category": "文本函数",
+      "signature": "LEFT(text,num_chars)",
+      "args": [
+        "text",
+        "num_chars"
+      ],
+      "descriptionZh": "从一个文本字符串的第一个字符开始返回指定个数的字符。"
+    },
+    {
+      "name": "LEFTB",
+      "category": "文本函数",
+      "signature": "LEFTB(text,num_bytes)",
+      "args": [
+        "text",
+        "num_bytes"
+      ],
+      "descriptionZh": "【文本函数】Returns the specified number of characters from the leftmost appointed location of a text string. Use with double-byte character set(DBCS)."
+    },
+    {
+      "name": "LEN",
+      "category": "文本函数",
+      "signature": "LEN(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "返回文本字符串中的字符个数。"
+    },
+    {
+      "name": "LENB",
+      "category": "文本函数",
+      "signature": "LENB(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "返回文本字符串中用于代表字符的字节数。"
+    },
+    {
+      "name": "LET",
+      "category": "逻辑函数",
+      "signature": "LET(name1,name_value1,calculation_or_name2,[name_value2,...])",
+      "args": [
+        "name1",
+        "name_value1",
+        "calculation_or_name2",
+        "name_value2"
+      ],
+      "descriptionZh": "将计算结果分配给名称。可用于通过定义公式内的名称来存储中间计算结果和值。这些名称仅在LET函数作用域内适用。"
+    },
+    {
+      "name": "LINEST",
+      "category": "统计函数",
+      "signature": "LINEST(known_y's,known_x's,const,stats)",
+      "args": [
+        "known_y's",
+        "known_x's",
+        "const",
+        "stats"
+      ],
+      "descriptionZh": "使用最小二乘法对已知数据进行最佳直线拟合，并返回描述此直线的数组。（此函数返回数值数组，须以数组公式的形式输入）"
+    },
+    {
+      "name": "LN",
+      "category": "数学与三角函数",
+      "signature": "LN(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回一个数的自然对数。自然对数以常数项 e (2.71828182845904) 为底。"
+    },
+    {
+      "name": "LOG",
+      "category": "数学与三角函数",
+      "signature": "LOG(number,base)",
+      "args": [
+        "number",
+        "base"
+      ],
+      "descriptionZh": "按所指定的底数，返回一个数的对数。"
+    },
+    {
+      "name": "LOG10",
+      "category": "数学与三角函数",
+      "signature": "LOG10(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回以 10 为底的对数。"
+    },
+    {
+      "name": "LOGEST",
+      "category": "统计函数",
+      "signature": "LOGEST(known_y's,known_x's,const,stats)",
+      "args": [
+        "known_y's",
+        "known_x's",
+        "const",
+        "stats"
+      ],
+      "descriptionZh": "在回归分析中，计算最符合数据的指数回归拟合曲线，并返回描述该曲线的数值数组。因为此函数返回数值数组，故必须以数组公式的形式输入。"
+    },
+    {
+      "name": "LOGINV",
+      "category": "统计函数",
+      "signature": "LOGINV(probability,mean,standard_dev)",
+      "args": [
+        "probability",
+        "mean",
+        "standard_dev"
+      ],
+      "descriptionZh": "【统计函数】Returns the inverse of the lognormal cumulative distribution function of x, where ln(x) is the normal distribution of parameters Mean and Standard_dev."
+    },
+    {
+      "name": "LOGNORMDIST",
+      "category": "统计函数",
+      "signature": "LOGNORMDIST(x,mean,standard_dev)",
+      "args": [
+        "x",
+        "mean",
+        "standard_dev"
+      ],
+      "descriptionZh": "【统计函数】Returns the lognormal cumulative distribution of x, where ln(x) is normally distributed with parameters Mean and Standard_dev."
+    },
+    {
+      "name": "LOOKUP",
+      "category": "查找与引用函数",
+      "signature": "LOOKUP(lookup_value,lookup_vector,result_vector);LOOKUP(lookup_value,array)",
+      "args": [
+        "lookup_value",
+        "lookup_vector",
+        "result_vector)",
+        "LOOKUP(lookup_value",
+        "array"
+      ],
+      "descriptionZh": "从单行或单列区域或者从数组中返回值。"
+    },
+    {
+      "name": "LOWER",
+      "category": "文本函数",
+      "signature": "LOWER(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "将一个文本字符串中的所有大写字母转换为小写字母。"
+    },
+    {
+      "name": "MAKEARRAY",
+      "category": "逻辑函数",
+      "signature": "MAKEARRAY(rows,columns,function)",
+      "args": [
+        "rows",
+        "columns",
+        "function"
+      ],
+      "descriptionZh": "表格逻辑函数 MAKEARRAY。"
+    },
+    {
+      "name": "MAP",
+      "category": "逻辑函数",
+      "signature": "MAP(array, lambda_or_array1,...)",
+      "args": [
+        "array",
+        "lambda_or_array1"
+      ],
+      "descriptionZh": "【逻辑函数】Returns an array formed by mapping each value in the array(s) to a new value by applying a LAMBDA to create a new value."
+    },
+    {
+      "name": "MATCH",
+      "category": "查找与引用函数",
+      "signature": "MATCH(lookup_value,lookup_array,match_type)",
+      "args": [
+        "lookup_value",
+        "lookup_array",
+        "match_type"
+      ],
+      "descriptionZh": "返回在指定方式下与指定项匹配的数组中元素的相应位置。"
+    },
+    {
+      "name": "MAX",
+      "category": "统计函数",
+      "signature": "MAX(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "返回一组值中的最大值，忽略逻辑值和文本。"
+    },
+    {
+      "name": "MAXA",
+      "category": "统计函数",
+      "signature": "MAXA(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】Returns the maximum value in a list of arguments. Does not ignore logical values and text."
+    },
+    {
+      "name": "MAXIFS",
+      "category": "统计函数",
+      "signature": "MAXIFS(max_range,criteria_range,criteria,...)",
+      "args": [
+        "max_range",
+        "criteria_range",
+        "criteria"
+      ],
+      "descriptionZh": "返回一组给定条件所指定的单元格的最大值"
+    },
+    {
+      "name": "MDETERM",
+      "category": "数学与三角函数",
+      "signature": "MDETERM(array)",
+      "args": [
+        "array"
+      ],
+      "descriptionZh": "返回一个数组的矩阵行列式的值。"
+    },
+    {
+      "name": "MDURATION",
+      "category": "财务函数",
+      "signature": "MDURATION(settlement, maturity, coupon, yld, frequency, [basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "coupon",
+        "yld",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "【财务函数】Returns the Macauley modified duration for a security with an assumed par value of $100."
+    },
+    {
+      "name": "MEDIAN",
+      "category": "统计函数",
+      "signature": "MEDIAN(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "返回给定数值集合的中值。"
+    },
+    {
+      "name": "MID",
+      "category": "文本函数",
+      "signature": "MID(text,start_num,num_chars)",
+      "args": [
+        "text",
+        "start_num",
+        "num_chars"
+      ],
+      "descriptionZh": "从文本字符串中指定的起始位置起返回指定长度的字符。"
+    },
+    {
+      "name": "MIDB",
+      "category": "文本函数",
+      "signature": "MIDB(text,start_num,num_bytes)",
+      "args": [
+        "text",
+        "start_num",
+        "num_bytes"
+      ],
+      "descriptionZh": "【文本函数】Returns the specified number of characters from the appointed location of a text string. Use with double-byte character set(DBCS)."
+    },
+    {
+      "name": "MIN",
+      "category": "统计函数",
+      "signature": "MIN(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "返回一组值中的最小值，忽略逻辑值和文本。"
+    },
+    {
+      "name": "MINA",
+      "category": "统计函数",
+      "signature": "MINA(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】Returns the minimum value in a list of arguments. Does not ignore logical values and text."
+    },
+    {
+      "name": "MINIFS",
+      "category": "统计函数",
+      "signature": "MINIFS(min_range,criteria_range,criteria,...)",
+      "args": [
+        "min_range",
+        "criteria_range",
+        "criteria"
+      ],
+      "descriptionZh": "返回一组给定条件所指定的单元格的最小值"
+    },
+    {
+      "name": "MINUTE",
+      "category": "日期与时间函数",
+      "signature": "MINUTE(serial_number)",
+      "args": [
+        "serial_number"
+      ],
+      "descriptionZh": "返回时间值的分钟数（0 到 59 之间的整数）。"
+    },
+    {
+      "name": "MINVERSE",
+      "category": "数学与三角函数",
+      "signature": "MINVERSE(array)",
+      "args": [
+        "array"
+      ],
+      "descriptionZh": "返回数组矩阵的逆矩阵。"
+    },
+    {
+      "name": "MIRR",
+      "category": "财务函数",
+      "signature": "MIRR(values,finance_rate,reinvest_rate)",
+      "args": [
+        "values",
+        "finance_rate",
+        "reinvest_rate"
+      ],
+      "descriptionZh": "【财务函数】Returns the modified internal rate of return for the given periodic cash flows. MIRR takes both the cost of the investment and the interest received on reinvestment of cash into account."
+    },
+    {
+      "name": "MMULT",
+      "category": "数学与三角函数",
+      "signature": "MMULT(array1,array2)",
+      "args": [
+        "array1",
+        "array2"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns the matrix product of two arrays. The result is that the array has the same number of rows with array 1 and the same number of columns with array 2."
+    },
+    {
+      "name": "MOD",
+      "category": "数学与三角函数",
+      "signature": "MOD(number,divisor)",
+      "args": [
+        "number",
+        "divisor"
+      ],
+      "descriptionZh": "返回两数相除的余数。"
+    },
+    {
+      "name": "MODE",
+      "category": "统计函数",
+      "signature": "MODE(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "返回在某一数组或数据区域中出现频率最多的数值。"
+    },
+    {
+      "name": "MODE.MULT",
+      "category": "统计函数",
+      "signature": "MODE.MULT(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "表格统计函数 MODE.MULT。"
+    },
+    {
+      "name": "MODE_MULT",
+      "category": "统计函数",
+      "signature": "MODE.MULT(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】Returns a vertical array of the most frequently occurring, or repetitive values in an array or range of data. For horizontal arrays, use TRANSPOSE(MODE.MULT(number1,number2,...))."
+    },
+    {
+      "name": "MONTH",
+      "category": "日期与时间函数",
+      "signature": "MONTH(serial_number)",
+      "args": [
+        "serial_number"
+      ],
+      "descriptionZh": "返回某日期对应的月份（1 到 12 之间的整数）。"
+    },
+    {
+      "name": "MROUND",
+      "category": "数学与三角函数",
+      "signature": "MROUND(number,multiple)",
+      "args": [
+        "number",
+        "multiple"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns a given number rounded to a special multiple."
+    },
+    {
+      "name": "MULTINOMIAL",
+      "category": "数学与三角函数",
+      "signature": "MULTINOMIAL(number1,number2, ...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "返回参数和的阶乘与各参数阶乘乘积的比值。"
+    },
+    {
+      "name": "N",
+      "category": "信息函数",
+      "signature": "N(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "【信息函数】Returns a value that has been converted to a number."
+    },
+    {
+      "name": "NA",
+      "category": "信息函数",
+      "signature": "NA()",
+      "args": [],
+      "descriptionZh": "【信息函数】Returns the error value #N/A, the abbreviation of \"value not available\"."
+    },
+    {
+      "name": "NAMES",
+      "category": "信息函数",
+      "signature": "NAMES(document_text, type_num, match_text)",
+      "args": [
+        "document_text",
+        "type_num",
+        "match_text"
+      ],
+      "descriptionZh": "【信息函数】GET.OBJECT(type_num, object_id_text, start_num, count_num, item_index)"
+    },
+    {
+      "name": "NEGBINOMDIST",
+      "category": "统计函数",
+      "signature": "NEGBINOMDIST(number_f,number_s,probability_s)",
+      "args": [
+        "number_f",
+        "number_s",
+        "probability_s"
+      ],
+      "descriptionZh": "返回负二项式分布函数。当成功概率为常量时，函数 NEGBINOMDIST 返回在到达极限次成功次数之前，出现失败次数的概率"
+    },
+    {
+      "name": "NETWORKDAYS",
+      "category": "日期与时间函数",
+      "signature": "NETWORKDAYS(start_date,end_date,holidays)",
+      "args": [
+        "start_date",
+        "end_date",
+        "holidays"
+      ],
+      "descriptionZh": "返回两个日期之间的全部完整工作日天数。"
+    },
+    {
+      "name": "NETWORKDAYS.INTL",
+      "category": "日期与时间函数",
+      "signature": "NETWORKDAYS.INTL(start_date,end_date,weekend,holidays)",
+      "args": [
+        "start_date",
+        "end_date",
+        "weekend",
+        "holidays"
+      ],
+      "descriptionZh": "表格日期与时间函数 NETWORKDAYS.INTL。"
+    },
+    {
+      "name": "NETWORKDAYS.PLUS",
+      "category": "日期与时间函数",
+      "signature": "NETWORKDAYS.PLUS(start_date,end_date)",
+      "args": [
+        "start_date",
+        "end_date"
+      ],
+      "descriptionZh": "表格日期与时间函数 NETWORKDAYS.PLUS。"
+    },
+    {
+      "name": "NETWORKDAYS_INTL",
+      "category": "日期与时间函数",
+      "signature": "NETWORKDAYS.INTL(start_date,end_date,weekend,holidays)",
+      "args": [
+        "start_date",
+        "end_date",
+        "weekend",
+        "holidays"
+      ],
+      "descriptionZh": "【日期与时间函数】Returns the number of whole workdays between two dates using parameters to indicate which and how many days are weekend days."
+    },
+    {
+      "name": "NEW",
+      "category": "数学与三角函数",
+      "signature": "NEW(type_num, xy_series, add_logical)",
+      "args": [
+        "type_num",
+        "xy_series",
+        "add_logical"
+      ],
+      "descriptionZh": "【数学与三角函数】CALCULATE.NOW()"
+    },
+    {
+      "name": "NEXT",
+      "category": "数学与三角函数",
+      "signature": "NEXT()",
+      "args": [],
+      "descriptionZh": "【数学与三角函数】ELSE()"
+    },
+    {
+      "name": "NORM.DIST",
+      "category": "统计函数",
+      "signature": "NORM.DIST(x,mean,standard_dev,cumulative)",
+      "args": [
+        "x",
+        "mean",
+        "standard_dev",
+        "cumulative"
+      ],
+      "descriptionZh": "表格统计函数 NORM.DIST。"
+    },
+    {
+      "name": "NORM.INV",
+      "category": "统计函数",
+      "signature": "NORM.INV(probability,mean,standard_dev)",
+      "args": [
+        "probability",
+        "mean",
+        "standard_dev"
+      ],
+      "descriptionZh": "表格统计函数 NORM.INV。"
+    },
+    {
+      "name": "NORM.S.DIST",
+      "category": "统计函数",
+      "signature": "NORM.S.DIST(z,cumulative)",
+      "args": [
+        "z",
+        "cumulative"
+      ],
+      "descriptionZh": "表格统计函数 NORM.S.DIST。"
+    },
+    {
+      "name": "NORM.S.INV",
+      "category": "统计函数",
+      "signature": "NORM.S.INV(probability)",
+      "args": [
+        "probability"
+      ],
+      "descriptionZh": "表格统计函数 NORM.S.INV。"
+    },
+    {
+      "name": "NORMDIST",
+      "category": "统计函数",
+      "signature": "NORMDIST(x,mean,standard_dev,cumulative)",
+      "args": [
+        "x",
+        "mean",
+        "standard_dev",
+        "cumulative"
+      ],
+      "descriptionZh": "【统计函数】Returns the normal cumulative distribution for the specified mean and standard deviation"
+    },
+    {
+      "name": "NORMDOTDIST",
+      "category": "统计函数",
+      "signature": "NORM.DIST(x,mean,standard_dev,cumulative)",
+      "args": [
+        "x",
+        "mean",
+        "standard_dev",
+        "cumulative"
+      ],
+      "descriptionZh": "【统计函数】NORMDOTDIST_DESCRIPTION"
+    },
+    {
+      "name": "NORMDOTINV",
+      "category": "统计函数",
+      "signature": "NORM.INV(probability,mean,standard_dev)",
+      "args": [
+        "probability",
+        "mean",
+        "standard_dev"
+      ],
+      "descriptionZh": "【统计函数】NORMDOTINV_DESCRIPTION"
+    },
+    {
+      "name": "NORMDOTSDOTDIST",
+      "category": "统计函数",
+      "signature": "NORM.S.DIST(z,cumulative)",
+      "args": [
+        "z",
+        "cumulative"
+      ],
+      "descriptionZh": "【统计函数】NORMDOTSDOTDIST_DESCRIPTION"
+    },
+    {
+      "name": "NORMDOTSDOTINV",
+      "category": "统计函数",
+      "signature": "NORM.S.INV(probability)",
+      "args": [
+        "probability"
+      ],
+      "descriptionZh": "【统计函数】NORMDOTSDOTINV_DESCRIPTION"
+    },
+    {
+      "name": "NORMINV",
+      "category": "统计函数",
+      "signature": "NORMINV(probability,mean,standard_dev)",
+      "args": [
+        "probability",
+        "mean",
+        "standard_dev"
+      ],
+      "descriptionZh": "返回指定平均值和标准偏差的正态累积分布函数的反函数。"
+    },
+    {
+      "name": "NORMSDIST",
+      "category": "统计函数",
+      "signature": "NORMSDIST(z)",
+      "args": [
+        "z"
+      ],
+      "descriptionZh": "【统计函数】Returns the standard normal cumulative distribution function with a mean of zero and a standard deviation of one."
+    },
+    {
+      "name": "NORMSINV",
+      "category": "统计函数",
+      "signature": "NORMSINV(probability)",
+      "args": [
+        "probability"
+      ],
+      "descriptionZh": "【统计函数】Returns the inverse of the standard normal cumulative distribution function with a mean of zero and a standard deviation of one."
+    },
+    {
+      "name": "NOT",
+      "category": "逻辑函数",
+      "signature": "NOT(logical)",
+      "args": [
+        "logical"
+      ],
+      "descriptionZh": "对参数逻辑值求反。"
+    },
+    {
+      "name": "NOW",
+      "category": "日期与时间函数",
+      "signature": "NOW()",
+      "args": [],
+      "descriptionZh": "返回日期时间格式的当前日期和时间。"
+    },
+    {
+      "name": "NPER",
+      "category": "财务函数",
+      "signature": "NPER(rate, pmt, pv, fv, type)",
+      "args": [
+        "rate",
+        "pmt",
+        "pv",
+        "fv",
+        "type"
+      ],
+      "descriptionZh": "【财务函数】Returns the number of payment periods for an investment based on periodic, constant payments and a constant interest rate."
+    },
+    {
+      "name": "NPV",
+      "category": "财务函数",
+      "signature": "NPV(rate,value1,value2, ...)",
+      "args": [
+        "rate",
+        "value1",
+        "value2"
+      ],
+      "descriptionZh": "通过使用贴现率以及一系列未来支出（负值）和收入（正值），返回一项投资的净现值。"
+    },
+    {
+      "name": "NUMBERSTRING",
+      "category": "文本函数",
+      "signature": "NUMBERSTRING(num, option)",
+      "args": [
+        "num",
+        "option"
+      ],
+      "descriptionZh": "【文本函数】Convert a number to a chinese string"
+    },
+    {
+      "name": "NUMBERVALUE",
+      "category": "文本函数",
+      "signature": "NUMBERVALUE(text,[Decimal_separator],[Group_separator])",
+      "args": [
+        "text",
+        "Decimal_separator",
+        "Group_separator"
+      ],
+      "descriptionZh": "【文本函数】Converts text to a number in a locale-independent manner."
+    },
+    {
+      "name": "OCT2BIN",
+      "category": "工程函数",
+      "signature": "OCT2BIN(number,places)",
+      "args": [
+        "number",
+        "places"
+      ],
+      "descriptionZh": "将八进制数转化为二进制数。"
+    },
+    {
+      "name": "OCT2DEC",
+      "category": "工程函数",
+      "signature": "OCT2DEC(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "将八进制数转化为十进制数。"
+    },
+    {
+      "name": "OCT2HEX",
+      "category": "工程函数",
+      "signature": "OCT2HEX(number,places)",
+      "args": [
+        "number",
+        "places"
+      ],
+      "descriptionZh": "将八进制数转化为十六进制数。"
+    },
+    {
+      "name": "ODD",
+      "category": "数学与三角函数",
+      "signature": "ODD(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回对指定数值沿绝对值增大方向取整后最接近的奇数。"
+    },
+    {
+      "name": "ODDFPRICE",
+      "category": "财务函数",
+      "signature": "ODDFPRICE(settlement,maturity,issue,first_coupon,rate,yld,redemption,frequency,[basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "issue",
+        "first_coupon",
+        "rate",
+        "yld",
+        "redemption",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "返回首期付息日不固定的面值 ￥100 的有价证券（长期或短期）的价格。"
+    },
+    {
+      "name": "ODDFYIELD",
+      "category": "财务函数",
+      "signature": "ODDFYIELD(settlement,maturity,issue,first_coupon,rate,pr,redemption,frequency,[basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "issue",
+        "first_coupon",
+        "rate",
+        "pr",
+        "redemption",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "返回首期付息日不固定的有价证券（长期或短期）的收益率。"
+    },
+    {
+      "name": "ODDLPRICE",
+      "category": "财务函数",
+      "signature": "ODDLPRICE(settlement,maturity,last_interest,rate,yld,redemption,frequency,[basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "last_interest",
+        "rate",
+        "yld",
+        "redemption",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "返回末期付息日不固定的面值 ￥100 的有价证券（长期或短期）的价格。"
+    },
+    {
+      "name": "ODDLYIELD",
+      "category": "财务函数",
+      "signature": "ODDLYIELD(settlement,maturity,last_interest,rate,pr,redemption,frequency,[basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "last_interest",
+        "rate",
+        "pr",
+        "redemption",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "返回末期付息日不固定的有价证券（长期或短期）的收益率。"
+    },
+    {
+      "name": "OFFSET",
+      "category": "查找与引用函数",
+      "signature": "OFFSET(reference,rows,cols,height,width)",
+      "args": [
+        "reference",
+        "rows",
+        "cols",
+        "height",
+        "width"
+      ],
+      "descriptionZh": "以指定的引用为参照系，通过给定偏移量得到新的引用。"
+    },
+    {
+      "name": "ON.DATA",
+      "category": "数学与三角函数",
+      "signature": "ON.DATA(document_text, macro_text)",
+      "args": [
+        "document_text",
+        "macro_text"
+      ],
+      "descriptionZh": "表格数学与三角函数 ON.DATA。"
+    },
+    {
+      "name": "ON.DOUBLECLICK",
+      "category": "数学与三角函数",
+      "signature": "ON.DOUBLECLICK(sheet_text, macro_text)",
+      "args": [
+        "sheet_text",
+        "macro_text"
+      ],
+      "descriptionZh": "表格数学与三角函数 ON.DOUBLECLICK。"
+    },
+    {
+      "name": "ON.ENTRY",
+      "category": "数学与三角函数",
+      "signature": "ON.ENTRY(sheet_text, macro_text)",
+      "args": [
+        "sheet_text",
+        "macro_text"
+      ],
+      "descriptionZh": "表格数学与三角函数 ON.ENTRY。"
+    },
+    {
+      "name": "ON.KEY",
+      "category": "数学与三角函数",
+      "signature": "ON.KEY(key_text, macro_text)",
+      "args": [
+        "key_text",
+        "macro_text"
+      ],
+      "descriptionZh": "表格数学与三角函数 ON.KEY。"
+    },
+    {
+      "name": "ON.RECALC",
+      "category": "数学与三角函数",
+      "signature": "ON.RECALC(sheet_text, macro_text)",
+      "args": [
+        "sheet_text",
+        "macro_text"
+      ],
+      "descriptionZh": "表格数学与三角函数 ON.RECALC。"
+    },
+    {
+      "name": "ON.SHEET",
+      "category": "数学与三角函数",
+      "signature": "ON.SHEET(sheet_text, macro_text, activate_logical)",
+      "args": [
+        "sheet_text",
+        "macro_text",
+        "activate_logical"
+      ],
+      "descriptionZh": "表格数学与三角函数 ON.SHEET。"
+    },
+    {
+      "name": "ON.TIME",
+      "category": "数学与三角函数",
+      "signature": "ON.TIME(time, macro_text, tolerance, insert_logical)",
+      "args": [
+        "time",
+        "macro_text",
+        "tolerance",
+        "insert_logical"
+      ],
+      "descriptionZh": "表格数学与三角函数 ON.TIME。"
+    },
+    {
+      "name": "ON.WINDOW",
+      "category": "数学与三角函数",
+      "signature": "ON.WINDOW(window_text, macro_text)",
+      "args": [
+        "window_text",
+        "macro_text"
+      ],
+      "descriptionZh": "表格数学与三角函数 ON.WINDOW。"
+    },
+    {
+      "name": "ONDATA",
+      "category": "数学与三角函数",
+      "signature": "ON.DATA(document_text, macro_text)",
+      "args": [
+        "document_text",
+        "macro_text"
+      ],
+      "descriptionZh": "【数学与三角函数】ON.DOUBLECLICK(sheet_text, macro_text)"
+    },
+    {
+      "name": "ONDOUBLECLICK",
+      "category": "数学与三角函数",
+      "signature": "ON.DOUBLECLICK(sheet_text, macro_text)",
+      "args": [
+        "sheet_text",
+        "macro_text"
+      ],
+      "descriptionZh": "【数学与三角函数】ON.ENTRY(sheet_text, macro_text)"
+    },
+    {
+      "name": "ONENTRY",
+      "category": "数学与三角函数",
+      "signature": "ON.ENTRY(sheet_text, macro_text)",
+      "args": [
+        "sheet_text",
+        "macro_text"
+      ],
+      "descriptionZh": "【数学与三角函数】ON.KEY(key_text, macro_text)"
+    },
+    {
+      "name": "ONKEY",
+      "category": "数学与三角函数",
+      "signature": "ON.KEY(key_text, macro_text)",
+      "args": [
+        "key_text",
+        "macro_text"
+      ],
+      "descriptionZh": "【数学与三角函数】ON.RECALC(sheet_text, macro_text)"
+    },
+    {
+      "name": "ONRECALC",
+      "category": "数学与三角函数",
+      "signature": "ON.RECALC(sheet_text, macro_text)",
+      "args": [
+        "sheet_text",
+        "macro_text"
+      ],
+      "descriptionZh": "【数学与三角函数】ON.SHEET(sheet_text, macro_text, activate_logical)"
+    },
+    {
+      "name": "ONSHEET",
+      "category": "数学与三角函数",
+      "signature": "ON.SHEET(sheet_text, macro_text, activate_logical)",
+      "args": [
+        "sheet_text",
+        "macro_text",
+        "activate_logical"
+      ],
+      "descriptionZh": "【数学与三角函数】ON.TIME(time, macro_text, tolerance, insert_logical)"
+    },
+    {
+      "name": "ONTIME",
+      "category": "数学与三角函数",
+      "signature": "ON.TIME(time, macro_text, tolerance, insert_logical)",
+      "args": [
+        "time",
+        "macro_text",
+        "tolerance",
+        "insert_logical"
+      ],
+      "descriptionZh": "【数学与三角函数】ON.WINDOW(window_text, macro_text)"
+    },
+    {
+      "name": "ONWINDOW",
+      "category": "数学与三角函数",
+      "signature": "ON.WINDOW(window_text, macro_text)",
+      "args": [
+        "window_text",
+        "macro_text"
+      ],
+      "descriptionZh": "【数学与三角函数】QUIT()"
+    },
+    {
+      "name": "OPTIONSLISTSGET",
+      "category": "数学与三角函数",
+      "signature": "Options.Lists.Get(list_num)",
+      "args": [
+        "list_num"
+      ],
+      "descriptionZh": "【数学与三角函数】DEREF(reference)"
+    },
+    {
+      "name": "OR",
+      "category": "逻辑函数",
+      "signature": "OR(logical1,logical2,...)",
+      "args": [
+        "logical1",
+        "logical2"
+      ],
+      "descriptionZh": "在其参数组中，任何一个参数逻辑值为 TRUE，即返回 TRUE；只有当所有逻辑参数值为 FALSE，才返回 FALSE。"
+    },
+    {
+      "name": "PASTE.SPECIAL",
+      "category": "数学与三角函数",
+      "signature": "PASTE.SPECIAL(paste_num, operation_num, skip_blanks, transpose)",
+      "args": [
+        "paste_num",
+        "operation_num",
+        "skip_blanks",
+        "transpose"
+      ],
+      "descriptionZh": "表格数学与三角函数 PASTE.SPECIAL。"
+    },
+    {
+      "name": "PASTESPECIAL",
+      "category": "数学与三角函数",
+      "signature": "PASTE.SPECIAL(paste_num, operation_num, skip_blanks, transpose)",
+      "args": [
+        "paste_num",
+        "operation_num",
+        "skip_blanks",
+        "transpose"
+      ],
+      "descriptionZh": "【数学与三角函数】FORMULA(formula_text, reference)"
+    },
+    {
+      "name": "PAUSE",
+      "category": "数学与三角函数",
+      "signature": "PAUSE(no_tool)",
+      "args": [
+        "no_tool"
+      ],
+      "descriptionZh": "【数学与三角函数】RESTART(level_num)"
+    },
+    {
+      "name": "PDURATION",
+      "category": "财务函数",
+      "signature": "PDURATION(rate,pv,fv)",
+      "args": [
+        "rate",
+        "pv",
+        "fv"
+      ],
+      "descriptionZh": "【财务函数】Returns the number of periods required by an investment to reach a specified value."
+    },
+    {
+      "name": "PEARSON",
+      "category": "统计函数",
+      "signature": "PEARSON(array1,array2)",
+      "args": [
+        "array1",
+        "array2"
+      ],
+      "descriptionZh": "返回 Pearson（皮尔生）乘积矩相关系数 r（值在 -1.0 到 1.0 之间，包括 -1.0 和 1.0）"
+    },
+    {
+      "name": "PERCENTILE",
+      "category": "统计函数",
+      "signature": "PERCENTILE(array,k)",
+      "args": [
+        "array",
+        "k"
+      ],
+      "descriptionZh": "返回数组中第 k 个百分位数的值。"
+    },
+    {
+      "name": "PERCENTILE.EXC",
+      "category": "统计函数",
+      "signature": "PERCENTILE.EXC(array, k)",
+      "args": [
+        "array",
+        "k"
+      ],
+      "descriptionZh": "表格统计函数 PERCENTILE.EXC。"
+    },
+    {
+      "name": "PERCENTILE.INC",
+      "category": "统计函数",
+      "signature": "PERCENTILE.INC(array, k)",
+      "args": [
+        "array",
+        "k"
+      ],
+      "descriptionZh": "表格统计函数 PERCENTILE.INC。"
+    },
+    {
+      "name": "PERCENTILE_EXC",
+      "category": "数学与三角函数",
+      "signature": "PERCENTILE.EXC(array, k)",
+      "args": [
+        "array",
+        "k"
+      ],
+      "descriptionZh": "【数学与三角函数】The PERCENTILE.EXC function returns the k-th percentile of values in a range, where k is in the range 0..1, exclusive."
+    },
+    {
+      "name": "PERCENTILE_INC",
+      "category": "数学与三角函数",
+      "signature": "PERCENTILE.INC(array, k)",
+      "args": [
+        "array",
+        "k"
+      ],
+      "descriptionZh": "返回区域中数值的第 K 个百分点的值，K 介于 0 与 1 之间，含 0 与 1。"
+    },
+    {
+      "name": "PERCENTOF",
+      "category": "文本函数",
+      "signature": "PERCENTOF(data_subset, data_all)",
+      "args": [
+        "data_subset",
+        "data_all"
+      ],
+      "descriptionZh": "【文本函数】Sums the values in the subset and devides it by all the values"
+    },
+    {
+      "name": "PERCENTRANK",
+      "category": "统计函数",
+      "signature": "PERCENTRANK(array,x,significance)",
+      "args": [
+        "array",
+        "x",
+        "significance"
+      ],
+      "descriptionZh": "【统计函数】Returns the percentage rank of a value in a data set."
+    },
+    {
+      "name": "PERCENTRANK.EXC",
+      "category": "统计函数",
+      "signature": "PERCENTRANK.EXC(array,x,significance)",
+      "args": [
+        "array",
+        "x",
+        "significance"
+      ],
+      "descriptionZh": "表格统计函数 PERCENTRANK.EXC。"
+    },
+    {
+      "name": "PERCENTRANK.INC",
+      "category": "统计函数",
+      "signature": "PERCENTRANK.INC(array,x,significance)",
+      "args": [
+        "array",
+        "x",
+        "significance"
+      ],
+      "descriptionZh": "表格统计函数 PERCENTRANK.INC。"
+    },
+    {
+      "name": "PERCENTRANKDOTEXC",
+      "category": "数学与三角函数",
+      "signature": "PERCENTRANK.EXC(array,x,significance)",
+      "args": [
+        "array",
+        "x",
+        "significance"
+      ],
+      "descriptionZh": "返回某个数值在一个数据集中的百分比（0 到 1，不包括 0 和 1）排位。"
+    },
+    {
+      "name": "PERCENTRANKDOTINC",
+      "category": "数学与三角函数",
+      "signature": "PERCENTRANK.INC(array,x,significance)",
+      "args": [
+        "array",
+        "x",
+        "significance"
+      ],
+      "descriptionZh": "返回某个数值在一个数据集中的百分比（0 到 1，包括 0 和 1）排位。"
+    },
+    {
+      "name": "PERMUT",
+      "category": "统计函数",
+      "signature": "PERMUT(number,number_chosen)",
+      "args": [
+        "number",
+        "number_chosen"
+      ],
+      "descriptionZh": "【统计函数】Returns the number of permutations for a given number of objects selected from the total objects."
+    },
+    {
+      "name": "PHONETIC",
+      "category": "信息函数",
+      "signature": "PHONETIC(reference)",
+      "args": [
+        "reference"
+      ],
+      "descriptionZh": "提取文本字符串中的拼音 (furigana) 字符。"
+    },
+    {
+      "name": "PI",
+      "category": "数学与三角函数",
+      "signature": "PI()",
+      "args": [],
+      "descriptionZh": "返回圆周率 Pi 的精确值（3.14159265358979）。"
+    },
+    {
+      "name": "PIVOTBY",
+      "category": "查找与引用函数",
+      "signature": "PIVOTBY(row_fields,col_fields,values,function,[field_headers],[row_total_depth],[row_sort_order],[col_total_depth],[col_sort_order],[filter_array],[relative_to])",
+      "args": [
+        "row_fields",
+        "col_fields",
+        "values",
+        "function",
+        "field_headers",
+        "row_total_depth",
+        "row_sort_order",
+        "col_total_depth",
+        "col_sort_order",
+        "filter_array",
+        "relative_to"
+      ],
+      "descriptionZh": "表格查找与引用函数 PIVOTBY。"
+    },
+    {
+      "name": "PMT",
+      "category": "财务函数",
+      "signature": "PMT(rate,nper,pv,fv,type)",
+      "args": [
+        "rate",
+        "nper",
+        "pv",
+        "fv",
+        "type"
+      ],
+      "descriptionZh": "基于固定利率及等额分期付款方式，返回贷款的每期付款额。"
+    },
+    {
+      "name": "POISSON",
+      "category": "统计函数",
+      "signature": "POISSON(x,mean,cumulative)",
+      "args": [
+        "x",
+        "mean",
+        "cumulative"
+      ],
+      "descriptionZh": "返回泊松分布。泊松分布通常用于预测一段时间内事件发生的次数。"
+    },
+    {
+      "name": "POWER",
+      "category": "数学与三角函数",
+      "signature": "POWER(number,power)",
+      "args": [
+        "number",
+        "power"
+      ],
+      "descriptionZh": "返回某数的乘幂。"
+    },
+    {
+      "name": "PPMT",
+      "category": "财务函数",
+      "signature": "PPMT(rate,per,nper,pv,fv,type)",
+      "args": [
+        "rate",
+        "per",
+        "nper",
+        "pv",
+        "fv",
+        "type"
+      ],
+      "descriptionZh": "【财务函数】Returns for a given period the payment on the principal for an investment based on periodic, constant payments and a constant interest rate."
+    },
+    {
+      "name": "PRICE",
+      "category": "财务函数",
+      "signature": "PRICE(settlement,maturity,rate,yld,redemption,frequency,[basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "rate",
+        "yld",
+        "redemption",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "返回定期付息的面值 ￥100 的有价债券的价格。"
+    },
+    {
+      "name": "PRICEMAT",
+      "category": "财务函数",
+      "signature": "PRICEMAT(settlement,maturity,issue,rate,yld,[basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "issue",
+        "rate",
+        "yld",
+        "basis"
+      ],
+      "descriptionZh": "【财务函数】Returns the price per $100 face value of a security that pays interest at maturity."
+    },
+    {
+      "name": "PRINT",
+      "category": "数学与三角函数",
+      "signature": "PRINT(range_num, from, to, copies,...)",
+      "args": [
+        "range_num",
+        "from",
+        "to",
+        "copies"
+      ],
+      "descriptionZh": "【数学与三角函数】CALL(module_text, procedure, type_text, argument1, ...)"
+    },
+    {
+      "name": "PRN",
+      "category": "数学与三角函数",
+      "signature": "PRN(Fixed Width)(*.prn)",
+      "args": [
+        "Fixed Width)(*.prn"
+      ],
+      "descriptionZh": "表格数学与三角函数 PRN。"
+    },
+    {
+      "name": "PROB",
+      "category": "统计函数",
+      "signature": "PROB(x_range,prob_range,lower_limit,upper_limit)",
+      "args": [
+        "x_range",
+        "prob_range",
+        "lower_limit",
+        "upper_limit"
+      ],
+      "descriptionZh": "【统计函数】Returns the probability that values in a range which are between two limits."
+    },
+    {
+      "name": "PRODUCT",
+      "category": "数学与三角函数",
+      "signature": "PRODUCT(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "将所有以参数形式给出的数字相乘，并返回乘积值。"
+    },
+    {
+      "name": "PROPER",
+      "category": "文本函数",
+      "signature": "PROPER(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "将文本字符串的首字母及任何非字母字符之后的首字母转换成大写，其余字母转换成小写。"
+    },
+    {
+      "name": "PROTECTDOCUMENT",
+      "category": "数学与三角函数",
+      "signature": "PROTECT.DOCUMENT(contents, windows, password, objects, scenarios)",
+      "args": [
+        "contents",
+        "windows",
+        "password",
+        "objects",
+        "scenarios"
+      ],
+      "descriptionZh": "【数学与三角函数】SPELLING.CHECK(word_text, custom_dic, ignore_uppercase)"
+    },
+    {
+      "name": "PV",
+      "category": "财务函数",
+      "signature": "PV(rate,nper,pmt,fv,type)",
+      "args": [
+        "rate",
+        "nper",
+        "pmt",
+        "fv",
+        "type"
+      ],
+      "descriptionZh": "返回投资的现值。"
+    },
+    {
+      "name": "QUARTILE",
+      "category": "统计函数",
+      "signature": "QUARTILE(array,quart)",
+      "args": [
+        "array",
+        "quart"
+      ],
+      "descriptionZh": "返回数据集的四分位数。"
+    },
+    {
+      "name": "QUIT",
+      "category": "数学与三角函数",
+      "signature": "QUIT()",
+      "args": [],
+      "descriptionZh": "【数学与三角函数】SELECT(selection, active_cell)"
+    },
+    {
+      "name": "QUOTIENT",
+      "category": "数学与三角函数",
+      "signature": "QUOTIENT(numerator,denominator)",
+      "args": [
+        "numerator",
+        "denominator"
+      ],
+      "descriptionZh": "返回商的整数部分，该函数可用于舍掉商的小数部分。"
+    },
+    {
+      "name": "RADIANS",
+      "category": "数学与三角函数",
+      "signature": "RADIANS(angle)",
+      "args": [
+        "angle"
+      ],
+      "descriptionZh": "将角度转换为弧度。"
+    },
+    {
+      "name": "RAND",
+      "category": "数学与三角函数",
+      "signature": "RAND()",
+      "args": [],
+      "descriptionZh": "返回大于等于 0 及小于 1 的均匀分布随机实数。"
+    },
+    {
+      "name": "RANDARRAY",
+      "category": "数学与三角函数",
+      "signature": "RANDARRAY([rows],[columns],[min],[max],[integer])",
+      "args": [
+        "rows",
+        "columns",
+        "min",
+        "max",
+        "integer"
+      ],
+      "descriptionZh": "返回随机数数组"
+    },
+    {
+      "name": "RANDBETWEEN",
+      "category": "数学与三角函数",
+      "signature": "RANDBETWEEN(bottom,top)",
+      "args": [
+        "bottom",
+        "top"
+      ],
+      "descriptionZh": "返回位于指定的两个数字之间的一个随机整数。"
+    },
+    {
+      "name": "RANK",
+      "category": "统计函数",
+      "signature": "RANK(number,ref,order)",
+      "args": [
+        "number",
+        "ref",
+        "order"
+      ],
+      "descriptionZh": "返回一个数字在数字列表中的排位。"
+    },
+    {
+      "name": "RANK.AVG",
+      "category": "统计函数",
+      "signature": "RANK.AVG(number,ref,order)",
+      "args": [
+        "number",
+        "ref",
+        "order"
+      ],
+      "descriptionZh": "表格统计函数 RANK.AVG。"
+    },
+    {
+      "name": "RANK.EQ",
+      "category": "统计函数",
+      "signature": "RANK.EQ(number,ref,order)",
+      "args": [
+        "number",
+        "ref",
+        "order"
+      ],
+      "descriptionZh": "表格统计函数 RANK.EQ。"
+    },
+    {
+      "name": "RANKAVG",
+      "category": "统计函数",
+      "signature": "RANK.AVG(number,ref,order)",
+      "args": [
+        "number",
+        "ref",
+        "order"
+      ],
+      "descriptionZh": "返回某数字在一列数字中相对于其他数值的大小排名；如果多个数值排名相同，则返回平均值排名"
+    },
+    {
+      "name": "RANKEQ",
+      "category": "统计函数",
+      "signature": "RANK.EQ(number,ref,order)",
+      "args": [
+        "number",
+        "ref",
+        "order"
+      ],
+      "descriptionZh": "返回某数字在一列数字中相对于其他数值的大小排名；如果多个数值排名相同，则返回该组数值的最佳排名"
+    },
+    {
+      "name": "RATE",
+      "category": "财务函数",
+      "signature": "RATE(nper,pmt,pv,fv,type,guess)",
+      "args": [
+        "nper",
+        "pmt",
+        "pv",
+        "fv",
+        "type",
+        "guess"
+      ],
+      "descriptionZh": "【财务函数】Returns the interest rate per period of an annuity."
+    },
+    {
+      "name": "REDUCE",
+      "category": "逻辑函数",
+      "signature": "REDUCE(initial_value,array,function)",
+      "args": [
+        "initial_value",
+        "array",
+        "function"
+      ],
+      "descriptionZh": "表格逻辑函数 REDUCE。"
+    },
+    {
+      "name": "REFTEXT",
+      "category": "数学与三角函数",
+      "signature": "REFTEXT(reference, a1)",
+      "args": [
+        "reference",
+        "a1"
+      ],
+      "descriptionZh": "【数学与三角函数】GET.BAR(bar_num, menu, command, subcommand)"
+    },
+    {
+      "name": "REGEXP",
+      "category": "查找与引用函数",
+      "signature": "REGEXP(text,regular_expression,[match_pattern],[replace_content])",
+      "args": [
+        "text",
+        "regular_expression",
+        "match_pattern",
+        "replace_content"
+      ],
+      "descriptionZh": "【查找与引用函数】Extract the text that match the regular expression."
+    },
+    {
+      "name": "REGISTER",
+      "category": "数学与三角函数",
+      "signature": "REGISTER(module_text, procedure, type_text, function_text,...)",
+      "args": [
+        "module_text",
+        "procedure",
+        "type_text",
+        "function_text"
+      ],
+      "descriptionZh": "表格数学与三角函数 REGISTER。"
+    },
+    {
+      "name": "REGISTERID",
+      "category": "数学与三角函数",
+      "signature": "REGISTER.ID(module_text, procedure, type_text)",
+      "args": [
+        "module_text",
+        "procedure",
+        "type_text"
+      ],
+      "descriptionZh": "【数学与三角函数】REGISTER(module_text, procedure, type_text, function_text,...)"
+    },
+    {
+      "name": "RELREF",
+      "category": "数学与三角函数",
+      "signature": "RELREF(reference, rel_to_ref)",
+      "args": [
+        "reference",
+        "rel_to_ref"
+      ],
+      "descriptionZh": "【数学与三角函数】ZOOM(magnification)"
+    },
+    {
+      "name": "REPLACE",
+      "category": "文本函数",
+      "signature": "REPLACE(old_text,start_num,num_chars,new_text)",
+      "args": [
+        "old_text",
+        "start_num",
+        "num_chars",
+        "new_text"
+      ],
+      "descriptionZh": "根据指定的字符数，将部分文本字符串替换为不同的文本字符串。"
+    },
+    {
+      "name": "REPLACEB",
+      "category": "文本函数",
+      "signature": "REPLACEB(old_text,start_num,num_bytes,new_text)",
+      "args": [
+        "old_text",
+        "start_num",
+        "num_bytes",
+        "new_text"
+      ],
+      "descriptionZh": "【文本函数】Replaces characters within a text string with another different text string. Use with double-byte character set(DBCS)."
+    },
+    {
+      "name": "REPT",
+      "category": "文本函数",
+      "signature": "REPT(text,number_times)",
+      "args": [
+        "text",
+        "number_times"
+      ],
+      "descriptionZh": "按照给定的次数重复显示文本。"
+    },
+    {
+      "name": "REPTARRAY",
+      "category": "查找与引用函数",
+      "signature": "REPTARRAY(array, rows_repeat_times, cols_repeat_times)",
+      "args": [
+        "array",
+        "rows_repeat_times",
+        "cols_repeat_times"
+      ],
+      "descriptionZh": "【查找与引用函数】Repeat Array for Specified Times."
+    },
+    {
+      "name": "RESTART",
+      "category": "数学与三角函数",
+      "signature": "RESTART(level_num)",
+      "args": [
+        "level_num"
+      ],
+      "descriptionZh": "【数学与三角函数】RESULT(type_num)"
+    },
+    {
+      "name": "RESULT",
+      "category": "数学与三角函数",
+      "signature": "RESULT(type_num)",
+      "args": [
+        "type_num"
+      ],
+      "descriptionZh": "【数学与三角函数】SET.NAME(name_text, value)"
+    },
+    {
+      "name": "RETURN",
+      "category": "数学与三角函数",
+      "signature": "RETURN(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "【数学与三角函数】ARGUMENT(name_text, data_type_num, reference)"
+    },
+    {
+      "name": "RIGHT",
+      "category": "文本函数",
+      "signature": "RIGHT(text,num_chars)",
+      "args": [
+        "text",
+        "num_chars"
+      ],
+      "descriptionZh": "从一个文本字符串的最后一个字符开始返回指定个数的字符。"
+    },
+    {
+      "name": "RIGHTB",
+      "category": "文本函数",
+      "signature": "RIGHTB(text,num_bytes)",
+      "args": [
+        "text",
+        "num_bytes"
+      ],
+      "descriptionZh": "【文本函数】Returns the specified number of characters from the last character of a text string. Use with double-byte character set(DBCS)."
+    },
+    {
+      "name": "RMB",
+      "category": "文本函数",
+      "signature": "RMB(value1, ...)",
+      "args": [
+        "value1"
+      ],
+      "descriptionZh": "依照人民币货币格式将数值四舍五入并转换为文本。"
+    },
+    {
+      "name": "ROMAN",
+      "category": "数学与三角函数",
+      "signature": "ROMAN(number,form)",
+      "args": [
+        "number",
+        "form"
+      ],
+      "descriptionZh": "将阿拉伯数字转换为文本形式的罗马数字。"
+    },
+    {
+      "name": "ROUND",
+      "category": "数学与三角函数",
+      "signature": "ROUND(number,num_digits)",
+      "args": [
+        "number",
+        "num_digits"
+      ],
+      "descriptionZh": "按指定的位数对数值进行四舍五入。"
+    },
+    {
+      "name": "ROUNDBANK",
+      "category": "数学与三角函数",
+      "signature": "ROUNDBANK(number,num_digits)",
+      "args": [
+        "number",
+        "num_digits"
+      ],
+      "descriptionZh": "表格数学与三角函数 ROUNDBANK。"
+    },
+    {
+      "name": "ROUNDDOWN",
+      "category": "数学与三角函数",
+      "signature": "ROUNDDOWN(number,num_digits)",
+      "args": [
+        "number",
+        "num_digits"
+      ],
+      "descriptionZh": "靠近零值，向下（绝对值减小的方向）舍入数字。"
+    },
+    {
+      "name": "ROUNDUP",
+      "category": "数学与三角函数",
+      "signature": "ROUNDUP(number,num_digits)",
+      "args": [
+        "number",
+        "num_digits"
+      ],
+      "descriptionZh": "远离零值，向上舍入数字。"
+    },
+    {
+      "name": "ROW",
+      "category": "查找与引用函数",
+      "signature": "ROW(reference)",
+      "args": [
+        "reference"
+      ],
+      "descriptionZh": "返回引用的行号。"
+    },
+    {
+      "name": "ROW.HEIGHT",
+      "category": "查找与引用函数",
+      "signature": "ROW.HEIGHT(height_num, reference, standard_height, type_num)",
+      "args": [
+        "height_num",
+        "reference",
+        "standard_height",
+        "type_num"
+      ],
+      "descriptionZh": "表格查找与引用函数 ROW.HEIGHT。"
+    },
+    {
+      "name": "ROWHEIGHT",
+      "category": "查找与引用函数",
+      "signature": "ROW.HEIGHT(height_num, reference, standard_height, type_num)",
+      "args": [
+        "height_num",
+        "reference",
+        "standard_height",
+        "type_num"
+      ],
+      "descriptionZh": "【查找与引用函数】COLUMN.WIDTH(width_num, reference, standard, type_num, standard_num)"
+    },
+    {
+      "name": "ROWS",
+      "category": "查找与引用函数",
+      "signature": "ROWS(array)",
+      "args": [
+        "array"
+      ],
+      "descriptionZh": "返回引用或数组的行数。"
+    },
+    {
+      "name": "RRI",
+      "category": "财务函数",
+      "signature": "RRI(nper,pv,fv)",
+      "args": [
+        "nper",
+        "pv",
+        "fv"
+      ],
+      "descriptionZh": "【财务函数】Returns an equivalent interest rate for the growth of an investment"
+    },
+    {
+      "name": "RSQ",
+      "category": "统计函数",
+      "signature": "RSQ(known_y's,known_x's)",
+      "args": [
+        "known_y's",
+        "known_x's"
+      ],
+      "descriptionZh": "【统计函数】RSQ(Returns the square of the Pearson product moment correlation coefficient through data points in known_y's and known_x's.)"
+    },
+    {
+      "name": "RTD",
+      "category": "查找与引用函数",
+      "signature": "RTD(progID, server, topic1, [topic2], ...)",
+      "args": [
+        "progID",
+        "server",
+        "topic1",
+        "topic2"
+      ],
+      "descriptionZh": "从一个支持COM自动化的程序中获取实时数据"
+    },
+    {
+      "name": "RUN",
+      "category": "数学与三角函数",
+      "signature": "RUN(reference, step)",
+      "args": [
+        "reference",
+        "step"
+      ],
+      "descriptionZh": "【数学与三角函数】FILE.CLOSE(save_logical, route_logical)"
+    },
+    {
+      "name": "SCAN",
+      "category": "逻辑函数",
+      "signature": "SCAN(initial_value,array,function)",
+      "args": [
+        "initial_value",
+        "array",
+        "function"
+      ],
+      "descriptionZh": "表格逻辑函数 SCAN。"
+    },
+    {
+      "name": "SEARCH",
+      "category": "文本函数",
+      "signature": "SEARCH(find_text,within_text,start_num)",
+      "args": [
+        "find_text",
+        "within_text",
+        "start_num"
+      ],
+      "descriptionZh": "返回一个指定字符或文本字符串在字符串中第一次出现的位置，从左到右查找（忽略大小写）。"
+    },
+    {
+      "name": "SEARCHB",
+      "category": "文本函数",
+      "signature": "SEARCHB(find_text,within_text,start_num)",
+      "args": [
+        "find_text",
+        "within_text",
+        "start_num"
+      ],
+      "descriptionZh": "【文本函数】Returns the first-found location of the specified character or string within a text string, reading from left to right (not case-sensitive). Use with double-byte character set(DBCS)."
+    },
+    {
+      "name": "SEC",
+      "category": "数学与三角函数",
+      "signature": "SEC(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回角度的正割值。"
+    },
+    {
+      "name": "SECH",
+      "category": "数学与三角函数",
+      "signature": "SECH(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回角度的双曲正割值，以弧度表示。"
+    },
+    {
+      "name": "SECOND",
+      "category": "日期与时间函数",
+      "signature": "SECOND(serial_number)",
+      "args": [
+        "serial_number"
+      ],
+      "descriptionZh": "返回时间值的秒数（0 到 59 之间的整数）。"
+    },
+    {
+      "name": "SELECT",
+      "category": "数学与三角函数",
+      "signature": "SELECT(selection, active_cell)",
+      "args": [
+        "selection",
+        "active_cell"
+      ],
+      "descriptionZh": "【数学与三角函数】SELECT.LAST.CELL()"
+    },
+    {
+      "name": "SELECT.LAST.CELL",
+      "category": "数学与三角函数",
+      "signature": "SELECT.LAST.CELL()",
+      "args": [],
+      "descriptionZh": "表格数学与三角函数 SELECT.LAST.CELL。"
+    },
+    {
+      "name": "SELECTION",
+      "category": "数学与三角函数",
+      "signature": "SELECTION()",
+      "args": [],
+      "descriptionZh": "【数学与三角函数】NAMES(document_text, type_num, match_text)"
+    },
+    {
+      "name": "SELECTLASTCELL",
+      "category": "数学与三角函数",
+      "signature": "SELECT.LAST.CELL()",
+      "args": [],
+      "descriptionZh": "【数学与三角函数】COPY(from_reference, to_reference)"
+    },
+    {
+      "name": "SEQUENCE",
+      "category": "数学与三角函数",
+      "signature": "SEQUENCE(rows,[columns],[start],[step])",
+      "args": [
+        "rows",
+        "columns",
+        "start",
+        "step"
+      ],
+      "descriptionZh": "返回一个数字序列"
+    },
+    {
+      "name": "SERIESSUM",
+      "category": "数学与三角函数",
+      "signature": "SERIESSUM(x,n,m,coefficients)",
+      "args": [
+        "x",
+        "n",
+        "m",
+        "coefficients"
+      ],
+      "descriptionZh": "返回幂级数之和。"
+    },
+    {
+      "name": "SET.NAME",
+      "category": "数学与三角函数",
+      "signature": "SET.NAME(name_text, value)",
+      "args": [
+        "name_text",
+        "value"
+      ],
+      "descriptionZh": "表格数学与三角函数 SET.NAME。"
+    },
+    {
+      "name": "SET.VALUE",
+      "category": "数学与三角函数",
+      "signature": "SET.VALUE(reference, values)",
+      "args": [
+        "reference",
+        "values"
+      ],
+      "descriptionZh": "表格数学与三角函数 SET.VALUE。"
+    },
+    {
+      "name": "SETNAME",
+      "category": "数学与三角函数",
+      "signature": "SET.NAME(name_text, value)",
+      "args": [
+        "name_text",
+        "value"
+      ],
+      "descriptionZh": "【数学与三角函数】SET.VALUE(reference, values)"
+    },
+    {
+      "name": "SETVALUE",
+      "category": "数学与三角函数",
+      "signature": "SET.VALUE(reference, values)",
+      "args": [
+        "reference",
+        "values"
+      ],
+      "descriptionZh": "【数学与三角函数】GET.NAME(name_text, info_type)"
+    },
+    {
+      "name": "SHEET",
+      "category": "信息函数",
+      "signature": "SHEET([value])",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "【信息函数】Returns the sheet number of the referenced sheet."
+    },
+    {
+      "name": "SHEETS",
+      "category": "信息函数",
+      "signature": "SHEETS([reference])",
+      "args": [
+        "reference"
+      ],
+      "descriptionZh": "返回引用中的工作表数目。"
+    },
+    {
+      "name": "SHEETSNAME",
+      "category": "信息函数",
+      "signature": "SHEETSNAME([reference],[result_direction],[worksheet_range])",
+      "args": [
+        "reference",
+        "result_direction",
+        "worksheet_range"
+      ],
+      "descriptionZh": "【信息函数】Return the names of sheets in a reference."
+    },
+    {
+      "name": "SIGN",
+      "category": "数学与三角函数",
+      "signature": "SIGN(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回数字的正负号：正数为 1，零为 0，负数为 -1。"
+    },
+    {
+      "name": "SIN",
+      "category": "数学与三角函数",
+      "signature": "SIN(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回给定角度的正弦值。"
+    },
+    {
+      "name": "SINH",
+      "category": "数学与三角函数",
+      "signature": "SINH(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回某一数字的双曲正弦值。"
+    },
+    {
+      "name": "SKEW",
+      "category": "统计函数",
+      "signature": "SKEW(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "返回分布的偏斜度。偏斜度反映以平均值为中心的分布的不对称程度。"
+    },
+    {
+      "name": "SLN",
+      "category": "财务函数",
+      "signature": "SLN(cost,salvage,life)",
+      "args": [
+        "cost",
+        "salvage",
+        "life"
+      ],
+      "descriptionZh": "【财务函数】Returns the linear depreciation of an asset per period."
+    },
+    {
+      "name": "SLOPE",
+      "category": "统计函数",
+      "signature": "SLOPE(known_y's,known_x's)",
+      "args": [
+        "known_y's",
+        "known_x's"
+      ],
+      "descriptionZh": "返回根据已知 y 值和已知 x 值中的数据点拟合的线性回归直线的斜率"
+    },
+    {
+      "name": "SMALL",
+      "category": "统计函数",
+      "signature": "SMALL(array,k)",
+      "args": [
+        "array",
+        "k"
+      ],
+      "descriptionZh": "返回数据集中第 K 个最小值。"
+    },
+    {
+      "name": "SORT",
+      "category": "查找与引用函数",
+      "signature": "SORT(array,[sort_index],[sort_order],[by_col])",
+      "args": [
+        "array",
+        "sort_index",
+        "sort_order",
+        "by_col"
+      ],
+      "descriptionZh": "对区域或数组的内容按指定列和顺序进行排序。"
+    },
+    {
+      "name": "SORTBY",
+      "category": "查找与引用函数",
+      "signature": "SORTBY(array,by_array1,[sort_order1],[by_array2,sort_order2],...)",
+      "args": [
+        "array",
+        "by_array1",
+        "sort_order1",
+        "by_array2",
+        "sort_order2"
+      ],
+      "descriptionZh": "根据相应范围或数组中的值对范围或数组排序"
+    },
+    {
+      "name": "SPELLINGCHECK",
+      "category": "数学与三角函数",
+      "signature": "SPELLING.CHECK(word_text, custom_dic, ignore_uppercase)",
+      "args": [
+        "word_text",
+        "custom_dic",
+        "ignore_uppercase"
+      ],
+      "descriptionZh": "【数学与三角函数】SUMMARY.INFO(title, subject, author, keywords, comments)"
+    },
+    {
+      "name": "SQRT",
+      "category": "数学与三角函数",
+      "signature": "SQRT(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回数值的正平方根。"
+    },
+    {
+      "name": "SQRTPI",
+      "category": "数学与三角函数",
+      "signature": "SQRTPI(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns the square root of a number which has been multiplied by Pi."
+    },
+    {
+      "name": "STANDARDIZE",
+      "category": "统计函数",
+      "signature": "STANDARDIZE(x,mean,standard_dev)",
+      "args": [
+        "x",
+        "mean",
+        "standard_dev"
+      ],
+      "descriptionZh": "【统计函数】Returns a normalized value from a distribution characterized by mean and standard_dev."
+    },
+    {
+      "name": "STDEV",
+      "category": "统计函数",
+      "signature": "STDEV(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "基于样本估算标准偏差（忽略样本中的逻辑值和文本）。"
+    },
+    {
+      "name": "STDEV.P",
+      "category": "统计函数",
+      "signature": "STDEV.P(value1, ...)",
+      "args": [
+        "value1"
+      ],
+      "descriptionZh": "表格统计函数 STDEV.P。"
+    },
+    {
+      "name": "STDEV.S",
+      "category": "统计函数",
+      "signature": "STDEV.S(value1, ...)",
+      "args": [
+        "value1"
+      ],
+      "descriptionZh": "表格统计函数 STDEV.S。"
+    },
+    {
+      "name": "STDEVA",
+      "category": "统计函数",
+      "signature": "STDEVA(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】Calculates standard deviation based on a sample. Doesn't ignore logical values and text."
+    },
+    {
+      "name": "STDEVP",
+      "category": "统计函数",
+      "signature": "STDEVP(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】Calculates standard deviation based on the entire population (ignores logical values and text)."
+    },
+    {
+      "name": "STDEVPA",
+      "category": "统计函数",
+      "signature": "STDEVPA(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】Calculates standard deviation based on the entire population. Doesn't ignore logical values and text."
+    },
+    {
+      "name": "STDEVS",
+      "category": "统计函数",
+      "signature": "STDEV.S(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】AGGREGATE(function_num,options,ref1,[ref2],...)"
+    },
+    {
+      "name": "STEP",
+      "category": "数学与三角函数",
+      "signature": "STEP()",
+      "args": [],
+      "descriptionZh": "【数学与三角函数】PAUSE(no_tool)"
+    },
+    {
+      "name": "STEYX",
+      "category": "统计函数",
+      "signature": "STEYX(known_y's,known_x's)",
+      "args": [
+        "known_y's",
+        "known_x's"
+      ],
+      "descriptionZh": "【统计函数】Returns the standard deviation of the predicted y-value for each x in the linear regression."
+    },
+    {
+      "name": "SUBSTITUTE",
+      "category": "文本函数",
+      "signature": "SUBSTITUTE(text,old_text,new_text,instance_num)",
+      "args": [
+        "text",
+        "old_text",
+        "new_text",
+        "instance_num"
+      ],
+      "descriptionZh": "在文本字符串中用新文本替换旧文本。"
+    },
+    {
+      "name": "SUBSTITUTES",
+      "category": "文本函数",
+      "signature": "SUBSTITUTES(text,old_text,[new_text],[instance_num])",
+      "args": [
+        "text",
+        "old_text",
+        "new_text",
+        "instance_num"
+      ],
+      "descriptionZh": "将字符串中的多个子字符串替换为新的字符串。"
+    },
+    {
+      "name": "SUBTOTAL",
+      "category": "数学与三角函数",
+      "signature": "SUBTOTAL(function_num,ref1,ref2,...)",
+      "args": [
+        "function_num",
+        "ref1",
+        "ref2"
+      ],
+      "descriptionZh": "返回列表或数据库中的分类汇总。"
+    },
+    {
+      "name": "SUM",
+      "category": "数学与三角函数",
+      "signature": "SUM(number1,number2, ...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "返回某一单元格区域中所有数值之和。"
+    },
+    {
+      "name": "SUMIF",
+      "category": "数学与三角函数",
+      "signature": "SUMIF(range,criteria,sum_range)",
+      "args": [
+        "range",
+        "criteria",
+        "sum_range"
+      ],
+      "descriptionZh": "对满足给定条件的单元格求和。"
+    },
+    {
+      "name": "SUMIFS",
+      "category": "数学与三角函数",
+      "signature": "SUMIFS(sum_range, criteria_range1, criteria1, [criteria_range2, criteria2], ...)",
+      "args": [
+        "sum_range",
+        "criteria_range1",
+        "criteria1",
+        "criteria_range2",
+        "criteria2"
+      ],
+      "descriptionZh": "对区域中满足多个条件的单元格求和。"
+    },
+    {
+      "name": "SUMMARYINFO",
+      "category": "数学与三角函数",
+      "signature": "SUMMARY.INFO(title, subject, author, keywords, comments)",
+      "args": [
+        "title",
+        "subject",
+        "author",
+        "keywords",
+        "comments"
+      ],
+      "descriptionZh": "返回 URL 编码的字符串"
+    },
+    {
+      "name": "SUMPRODUCT",
+      "category": "数学与三角函数",
+      "signature": "SUMPRODUCT(array1,array2,array3, ...)",
+      "args": [
+        "array1",
+        "array2",
+        "array3"
+      ],
+      "descriptionZh": "在给定的几组数组中，将数组间对应的元素相乘，并返回乘积之和。"
+    },
+    {
+      "name": "SUMSQ",
+      "category": "数学与三角函数",
+      "signature": "SUMSQ(number1,number2, ...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns the sum of the squares of all the arguments. The arguments may be varied as numbers, arrays, names or references to cells which contain numbers."
+    },
+    {
+      "name": "SUMX2MY2",
+      "category": "数学与三角函数",
+      "signature": "SUMX2MY2(array_x,array_y)",
+      "args": [
+        "array_x",
+        "array_y"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns the sum of the differences of squares of corresponding values in two arrays."
+    },
+    {
+      "name": "SUMX2PY2",
+      "category": "数学与三角函数",
+      "signature": "SUMX2PY2(array_x,array_y)",
+      "args": [
+        "array_x",
+        "array_y"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns the sum of the sum squares of corresponding values in two arrays."
+    },
+    {
+      "name": "SUMXMY2",
+      "category": "数学与三角函数",
+      "signature": "SUMXMY2(array_x,array_y)",
+      "args": [
+        "array_x",
+        "array_y"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns the sum of squares of differences of corresponding values in two arrays."
+    },
+    {
+      "name": "SWITCH",
+      "category": "逻辑函数",
+      "signature": "SWITCH(expression,value1,result1,[default_or_value2,result2],...)",
+      "args": [
+        "expression",
+        "value1",
+        "result1",
+        "default_or_value2",
+        "result2"
+      ],
+      "descriptionZh": "根据值列表计算表达式，并返回与第一个匹配值对应的结果。"
+    },
+    {
+      "name": "SYD",
+      "category": "财务函数",
+      "signature": "SYD(cost,salvage,life,per)",
+      "args": [
+        "cost",
+        "salvage",
+        "life",
+        "per"
+      ],
+      "descriptionZh": "【财务函数】Returns the sum-of-years' digits depreciation of an asset for a specified period, which is based on its cost, salvage value and anticipated life."
+    },
+    {
+      "name": "T",
+      "category": "文本函数",
+      "signature": "T(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "【文本函数】Returns the text that value refers to."
+    },
+    {
+      "name": "TABLE",
+      "category": "数学与三角函数",
+      "signature": "TABLE(row_ref,column_ref)",
+      "args": [
+        "row_ref",
+        "column_ref"
+      ],
+      "descriptionZh": "【数学与三角函数】Use data tables to perform a what-if analysis"
+    },
+    {
+      "name": "TAKE",
+      "category": "数学与三角函数",
+      "signature": "TAKE(array,rows,[columns])",
+      "args": [
+        "array",
+        "rows",
+        "columns"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns rows or columns from array start or end."
+    },
+    {
+      "name": "TAN",
+      "category": "数学与三角函数",
+      "signature": "TAN(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回给定角度的正切值。"
+    },
+    {
+      "name": "TANH",
+      "category": "数学与三角函数",
+      "signature": "TANH(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "返回某一数字的双曲正切。"
+    },
+    {
+      "name": "TDIST",
+      "category": "统计函数",
+      "signature": "TDIST(x,degrees_freedom,tails)",
+      "args": [
+        "x",
+        "degrees_freedom",
+        "tails"
+      ],
+      "descriptionZh": "返回学生 t 分布的百分点（概率），t 分布用于小样本数据集合的假设检验。"
+    },
+    {
+      "name": "TEXT",
+      "category": "文本函数",
+      "signature": "TEXT(value,format_text)",
+      "args": [
+        "value",
+        "format_text"
+      ],
+      "descriptionZh": "将数值转换为按指定数字格式表示的文本。"
+    },
+    {
+      "name": "TEXTAFTER",
+      "category": "文本函数",
+      "signature": "TEXTAFTER(text,delimiter,[instance_num],[match_mode],[match_end],[if_not_found])",
+      "args": [
+        "text",
+        "delimiter",
+        "instance_num",
+        "match_mode",
+        "match_end",
+        "if_not_found"
+      ],
+      "descriptionZh": "返回指定分隔字符之后出现的文本。"
+    },
+    {
+      "name": "TEXTBEFORE",
+      "category": "文本函数",
+      "signature": "TEXTBEFORE(text,delimiter,[instance_num],[match_mode],[match_end],[if_not_found])",
+      "args": [
+        "text",
+        "delimiter",
+        "instance_num",
+        "match_mode",
+        "match_end",
+        "if_not_found"
+      ],
+      "descriptionZh": "返回指定分隔字符之前出现的文本。"
+    },
+    {
+      "name": "TEXTJOIN",
+      "category": "文本函数",
+      "signature": "TEXTJOIN(delimiter,ignore_empty,text1,[text2],...)",
+      "args": [
+        "delimiter",
+        "ignore_empty",
+        "text1",
+        "text2"
+      ],
+      "descriptionZh": "使用分隔符组合多个区域或字符串的文本，可选择忽略空单元格。"
+    },
+    {
+      "name": "TEXTREF",
+      "category": "文本函数",
+      "signature": "TEXTREF(text, a1)",
+      "args": [
+        "text",
+        "a1"
+      ],
+      "descriptionZh": "【文本函数】REFTEXT(reference, a1)"
+    },
+    {
+      "name": "TEXTSPLIT",
+      "category": "文本函数",
+      "signature": "TEXTSPLIT(text,col_delimiter,[row_delimiter],[ignore_empty],[match_mode],[pad_with])",
+      "args": [
+        "text",
+        "col_delimiter",
+        "row_delimiter",
+        "ignore_empty",
+        "match_mode",
+        "pad_with"
+      ],
+      "descriptionZh": "使用列分隔符和行分隔符将文本拆分为多行或多列。"
+    },
+    {
+      "name": "TIME",
+      "category": "日期与时间函数",
+      "signature": "TIME(hour,minute,second)",
+      "args": [
+        "hour",
+        "minute",
+        "second"
+      ],
+      "descriptionZh": "返回代表特定时间的十进制数值或时间文本。"
+    },
+    {
+      "name": "TIMEVALUE",
+      "category": "日期与时间函数",
+      "signature": "TIMEVALUE(time_text)",
+      "args": [
+        "time_text"
+      ],
+      "descriptionZh": "【日期与时间函数】Converts a text time to an the spreadsheet serial number for a time."
+    },
+    {
+      "name": "TINV",
+      "category": "统计函数",
+      "signature": "TINV(probability,degrees_freedom)",
+      "args": [
+        "probability",
+        "degrees_freedom"
+      ],
+      "descriptionZh": "返回作为概率和自由度函数的学生 t 分布的 t 值。"
+    },
+    {
+      "name": "TOCOL",
+      "category": "数学与三角函数",
+      "signature": "TOCOL(array, [ignore], [scan_by_column])",
+      "args": [
+        "array",
+        "ignore",
+        "scan_by_column"
+      ],
+      "descriptionZh": "【数学与三角函数】Convert a two-dimensional array into a single column."
+    },
+    {
+      "name": "TODAY",
+      "category": "日期与时间函数",
+      "signature": "TODAY()",
+      "args": [],
+      "descriptionZh": "返回日期格式的当前日期。"
+    },
+    {
+      "name": "TOROW",
+      "category": "数学与三角函数",
+      "signature": "TOROW(array, [ignore], [scan_by_column])",
+      "args": [
+        "array",
+        "ignore",
+        "scan_by_column"
+      ],
+      "descriptionZh": "【数学与三角函数】Convert a two-dimensional array into a single row."
+    },
+    {
+      "name": "TRANSPOSE",
+      "category": "查找与引用函数",
+      "signature": "TRANSPOSE(array)",
+      "args": [
+        "array"
+      ],
+      "descriptionZh": "返回转置单元格区域，即将一行单元格区域转置成一列单元格区域，反之亦然。"
+    },
+    {
+      "name": "TREND",
+      "category": "统计函数",
+      "signature": "TREND(known_y's,known_x's,new_x's,const)",
+      "args": [
+        "known_y's",
+        "known_x's",
+        "new_x's",
+        "const"
+      ],
+      "descriptionZh": "【统计函数】Predicts the linear increasing amount based on the current data."
+    },
+    {
+      "name": "TRIM",
+      "category": "文本函数",
+      "signature": "TRIM(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "除了单词之间的单个空格外，清除文本中所有的空格。"
+    },
+    {
+      "name": "TRIMMEAN",
+      "category": "统计函数",
+      "signature": "TRIMMEAN(array,percent)",
+      "args": [
+        "array",
+        "percent"
+      ],
+      "descriptionZh": "【统计函数】Returns the mean of the interior of a data set."
+    },
+    {
+      "name": "TRIMRANGE",
+      "category": "查找与引用函数",
+      "signature": "TRIMRANGE(range,[trim_rows],[trim_cols])",
+      "args": [
+        "range",
+        "trim_rows",
+        "trim_cols"
+      ],
+      "descriptionZh": "将区域剪裁为任何方向上最后使用的单元格。"
+    },
+    {
+      "name": "TRUE",
+      "category": "逻辑函数",
+      "signature": "TRUE()",
+      "args": [],
+      "descriptionZh": "返回逻辑值 TRUE。"
+    },
+    {
+      "name": "TRUNC",
+      "category": "数学与三角函数",
+      "signature": "TRUNC(number,num_digits)",
+      "args": [
+        "number",
+        "num_digits"
+      ],
+      "descriptionZh": "将数字的小数部分截去，返回整数。"
+    },
+    {
+      "name": "TTEST",
+      "category": "统计函数",
+      "signature": "TTEST(array1,array2,tails,type)",
+      "args": [
+        "array1",
+        "array2",
+        "tails",
+        "type"
+      ],
+      "descriptionZh": "返回与学生 t 检验相关的概率。可以使用函数 TTEST 判断两个样本是否可能来自两个具有相同平均值的总体。"
+    },
+    {
+      "name": "TYPE",
+      "category": "信息函数",
+      "signature": "TYPE(value)",
+      "args": [
+        "value"
+      ],
+      "descriptionZh": "【信息函数】Returns a number representing the data type of a value."
+    },
+    {
+      "name": "UNICHAR",
+      "category": "数学与三角函数",
+      "signature": "UNICHAR(number)",
+      "args": [
+        "number"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns the Unicode character that is referenced by the given numeric value."
+    },
+    {
+      "name": "UNICODE",
+      "category": "数学与三角函数",
+      "signature": "UNICODE(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "返回对应于文本的第一个字符的数字（代码点）。"
+    },
+    {
+      "name": "UNIQUE",
+      "category": "查找与引用函数",
+      "signature": "UNIQUE(array,[by_col],[exactly_once])",
+      "args": [
+        "array",
+        "by_col",
+        "exactly_once"
+      ],
+      "descriptionZh": "返回列表或区域中的唯一值列表。"
+    },
+    {
+      "name": "UNREGISTER",
+      "category": "数学与三角函数",
+      "signature": "UNREGISTER(register_id)",
+      "args": [
+        "register_id"
+      ],
+      "descriptionZh": "【数学与三角函数】GET.DOCUMENT(type_num, name_text)"
+    },
+    {
+      "name": "UPPER",
+      "category": "文本函数",
+      "signature": "UPPER(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "将文本字符串转换成字母全部大写形式。"
+    },
+    {
+      "name": "VALUE",
+      "category": "文本函数",
+      "signature": "VALUE(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "将一个代表数值的文本字符串转换成数值。"
+    },
+    {
+      "name": "VAR",
+      "category": "统计函数",
+      "signature": "VAR(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "基于样本估算方差（忽略样本中的逻辑值和文本）。"
+    },
+    {
+      "name": "VAR.P",
+      "category": "统计函数",
+      "signature": "VAR.P(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "表格统计函数 VAR.P。"
+    },
+    {
+      "name": "VAR.S",
+      "category": "统计函数",
+      "signature": "VAR.S(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "表格统计函数 VAR.S。"
+    },
+    {
+      "name": "VARA",
+      "category": "统计函数",
+      "signature": "VARA(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】Calculates variance based on a sample(doesn't ignore logical values and text in the sample)."
+    },
+    {
+      "name": "VARDOTP",
+      "category": "统计函数",
+      "signature": "VAR.P(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】Calculates variance  based on the entire population(ignores logical values and text in the population)."
+    },
+    {
+      "name": "VARDOTS",
+      "category": "统计函数",
+      "signature": "VAR.S(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】Estimates variance based on a sample(ignores logical values and text in the sample)."
+    },
+    {
+      "name": "VARP",
+      "category": "统计函数",
+      "signature": "VARP(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】Calculates variance based on the entire population(ignores logical values and text in the population)."
+    },
+    {
+      "name": "VARPA",
+      "category": "统计函数",
+      "signature": "VARPA(number1,number2,...)",
+      "args": [
+        "number1",
+        "number2"
+      ],
+      "descriptionZh": "【统计函数】Calculates variance based on the entire population(includes logical values and text in the population)."
+    },
+    {
+      "name": "VDB",
+      "category": "财务函数",
+      "signature": "VDB(cost,salvage,life,start_period,end_period,factor,no_switch)",
+      "args": [
+        "cost",
+        "salvage",
+        "life",
+        "start_period",
+        "end_period",
+        "factor",
+        "no_switch"
+      ],
+      "descriptionZh": "【财务函数】Returns the depreciation of an asset for a given period or partial period using the double-declining balance method or some other method you specify."
+    },
+    {
+      "name": "VLOOKUP",
+      "category": "查找与引用函数",
+      "signature": "VLOOKUP(lookup_value,table_array,col_index_num,range_lookup)",
+      "args": [
+        "lookup_value",
+        "table_array",
+        "col_index_num",
+        "range_lookup"
+      ],
+      "descriptionZh": "在表格或数值数组的首列查找指定的数值，并由此返回表格或数组当前行中指定列处的数值。"
+    },
+    {
+      "name": "VOLATILE",
+      "category": "数学与三角函数",
+      "signature": "VOLATILE(logical)",
+      "args": [
+        "logical"
+      ],
+      "descriptionZh": "【数学与三角函数】FILES(directory_text)"
+    },
+    {
+      "name": "VSTACK",
+      "category": "数学与三角函数",
+      "signature": "VSTACK(array1,[array2], ...)",
+      "args": [
+        "array1",
+        "array2"
+      ],
+      "descriptionZh": "【数学与三角函数】Returns the array formed by appeneding each of the array arguments in a row-wise fashion."
+    },
+    {
+      "name": "WEEKDAY",
+      "category": "日期与时间函数",
+      "signature": "WEEKDAY(serial_number,return_type)",
+      "args": [
+        "serial_number",
+        "return_type"
+      ],
+      "descriptionZh": "返回代表一周中第几天的数值（1 到 7 之间的整数）。"
+    },
+    {
+      "name": "WEEKNUM",
+      "category": "日期与时间函数",
+      "signature": "WEEKNUM(serial_num,return_type)",
+      "args": [
+        "serial_num",
+        "return_type"
+      ],
+      "descriptionZh": "返回一个数字，该数字代表一年中的第几周。"
+    },
+    {
+      "name": "WEIBULL",
+      "category": "统计函数",
+      "signature": "WEIBULL(x,alpha,beta,cumulative)",
+      "args": [
+        "x",
+        "alpha",
+        "beta",
+        "cumulative"
+      ],
+      "descriptionZh": "返回韦伯分布。使用此函数可以进行可靠性分析，比如计算设备的平均故障时间。"
+    },
+    {
+      "name": "WHILE",
+      "category": "数学与三角函数",
+      "signature": "WHILE(logical_test)",
+      "args": [
+        "logical_test"
+      ],
+      "descriptionZh": "请在“帮助”中查看有关该函数及其参数的详细信息。"
+    },
+    {
+      "name": "WIDECHAR",
+      "category": "文本函数",
+      "signature": "DBCS(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "将单字节字符串转换成双字节字符串。与双字节字符集(DBCS)一起使用"
+    },
+    {
+      "name": "WINDOW.TITLE",
+      "category": "数学与三角函数",
+      "signature": "WINDOW.TITLE(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "表格数学与三角函数 WINDOW.TITLE。"
+    },
+    {
+      "name": "WINDOWS",
+      "category": "数学与三角函数",
+      "signature": "WINDOWS(type_num, match_text)",
+      "args": [
+        "type_num",
+        "match_text"
+      ],
+      "descriptionZh": "【数学与三角函数】FORMULA.CONVERT(formula_text, from_a1, to_a1, to_ref_type, rel_to_ref)"
+    },
+    {
+      "name": "WINDOWTITLE",
+      "category": "数学与三角函数",
+      "signature": "WINDOW.TITLE(text)",
+      "args": [
+        "text"
+      ],
+      "descriptionZh": "【数学与三角函数】ACTIVE.CELL()"
+    },
+    {
+      "name": "WORKBOOKINSERT",
+      "category": "数学与三角函数",
+      "signature": "WORKBOOKINSERT(type_num)",
+      "args": [
+        "type_num"
+      ],
+      "descriptionZh": "表格数学与三角函数 WORKBOOKINSERT。"
+    },
+    {
+      "name": "WORKDAY",
+      "category": "日期与时间函数",
+      "signature": "WORKDAY(start_date,days,holidays)",
+      "args": [
+        "start_date",
+        "days",
+        "holidays"
+      ],
+      "descriptionZh": "返回在某日期（起始日期）之前或之后、与该日期相隔指定工作日的某一日期。"
+    },
+    {
+      "name": "WORKDAY.INTL",
+      "category": "日期与时间函数",
+      "signature": "WORKDAY.INTL(start_date,days,weekend,holidays)",
+      "args": [
+        "start_date",
+        "days",
+        "weekend",
+        "holidays"
+      ],
+      "descriptionZh": "表格日期与时间函数 WORKDAY.INTL。"
+    },
+    {
+      "name": "WORKDAYDOTINTL",
+      "category": "日期与时间函数",
+      "signature": "WORKDAY.INTL(start_date,days,weekend,holidays)",
+      "args": [
+        "start_date",
+        "days",
+        "weekend",
+        "holidays"
+      ],
+      "descriptionZh": "【日期与时间函数】Returns the serial number of the date before or after a specified number of workdays with custom weekend parameters."
+    },
+    {
+      "name": "WRAPCOLS",
+      "category": "数学与三角函数",
+      "signature": "WRAPCOLS(vector, wrap_count, [pad_with])",
+      "args": [
+        "vector",
+        "wrap_count",
+        "pad_with"
+      ],
+      "descriptionZh": "【数学与三角函数】Wraps the provided row or column of values by columns after a specified number of elements to form a new array."
+    },
+    {
+      "name": "WRAPROWS",
+      "category": "数学与三角函数",
+      "signature": "WRAPROWS(vector, wrap_count, [pad_with])",
+      "args": [
+        "vector",
+        "wrap_count",
+        "pad_with"
+      ],
+      "descriptionZh": "【数学与三角函数】Wraps the provided row or column of values by rows after a specified number of elements to form a new array."
+    },
+    {
+      "name": "XIRR",
+      "category": "财务函数",
+      "signature": "XIRR(values, dates, [guess])",
+      "args": [
+        "values",
+        "dates",
+        "guess"
+      ],
+      "descriptionZh": "【财务函数】Returns the internal rate of return for a schedule of crash flows."
+    },
+    {
+      "name": "XLOOKUP",
+      "category": "查找与引用函数",
+      "signature": "XLOOKUP(lookup_value,lookup_array,return_array,[if_not_found],[match_mode],[search_mode])",
+      "args": [
+        "lookup_value",
+        "lookup_array",
+        "return_array",
+        "if_not_found",
+        "match_mode",
+        "search_mode"
+      ],
+      "descriptionZh": "在区域或数组中搜索匹配项，并从第二个区域或数组中返回对应项（默认精确匹配）。"
+    },
+    {
+      "name": "XMATCH",
+      "category": "查找与引用函数",
+      "signature": "XMATCH(lookup_value,lookup_array,[match_mode],[search_mode])",
+      "args": [
+        "lookup_value",
+        "lookup_array",
+        "match_mode",
+        "search_mode"
+      ],
+      "descriptionZh": "在数组或单元格区域中搜索指定项，并返回该项的相对位置。"
+    },
+    {
+      "name": "XNPV",
+      "category": "财务函数",
+      "signature": "XNPV(rate, values, dates)",
+      "args": [
+        "rate",
+        "values",
+        "dates"
+      ],
+      "descriptionZh": "【财务函数】Returns the net present value for a schedule of crash flows."
+    },
+    {
+      "name": "XOR",
+      "category": "逻辑函数",
+      "signature": "XOR(logical1,logical2,...)",
+      "args": [
+        "logical1",
+        "logical2"
+      ],
+      "descriptionZh": "返回所有参数的逻辑异或值。"
+    },
+    {
+      "name": "YEAR",
+      "category": "日期与时间函数",
+      "signature": "YEAR(serial_number)",
+      "args": [
+        "serial_number"
+      ],
+      "descriptionZh": "返回某日期对应的年份。"
+    },
+    {
+      "name": "YEARFRAC",
+      "category": "日期与时间函数",
+      "signature": "YEARFRAC(start_date,end_date,basis)",
+      "args": [
+        "start_date",
+        "end_date",
+        "basis"
+      ],
+      "descriptionZh": "【日期与时间函数】Returns the percentage of the year represented by the number of whole days between two dates (the start_date and end_date). Use YEARFRAC function to identify the proportion of a whole year's benefits or obligations under some specified condition."
+    },
+    {
+      "name": "YIELD",
+      "category": "财务函数",
+      "signature": "YIELD(settlement, maturity, rate, pr, redemption, frequency, [basis])",
+      "args": [
+        "settlement",
+        "maturity",
+        "rate",
+        "pr",
+        "redemption",
+        "frequency",
+        "basis"
+      ],
+      "descriptionZh": "【财务函数】Returns the yields of regular payment securities."
+    },
+    {
+      "name": "ZOOM",
+      "category": "数学与三角函数",
+      "signature": "ZOOM(magnification)",
+      "args": [
+        "magnification"
+      ],
+      "descriptionZh": "【数学与三角函数】FORMULA.FILL(formula_text, reference)"
+    },
+    {
+      "name": "ZTEST",
+      "category": "统计函数",
+      "signature": "ZTEST(array,μ0,sigma)",
+      "args": [
+        "array",
+        "μ0",
+        "sigma"
+      ],
+      "descriptionZh": "【统计函数】Returns the one-tailed probability-value of a z-test."
+    }
+  ]
+}

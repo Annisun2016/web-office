@@ -1,0 +1,30 @@
+{
+  "_说明": "浏览器离线桌面产品中不需要的硬件驱动、系统窗口、外部录屏客户端、在线商城素材与增值发票服务项直接从界面移除，不采用静态置灰。",
+  "unavailable": {},
+  "excluded": [
+    "InsertPictureFromScanInInsertTab",
+    "InsertPictureFromScanInPictureToolTab",
+    "InsertPictureFromScanInHeaderFooterTab",
+    "insertPagesFromScanT",
+    "ImportFromDevice",
+    "ScreenGrabHide",
+    "ScreenGrabShortcutSetting",
+    "ScreenGrabOcrHide",
+    "ScreenRecorder",
+    "ScreenRecording",
+    "moredesign",
+    "OnlineChart",
+    "kbillmgr_convertab_new",
+    "kbillprintv2_invoicetab",
+    "SpecialFunc_PDFZZ_ElectronicInvoicePrint",
+    "batchprint_invoicetab",
+    "app_invoicecheck_tooltab",
+    "PDFProofreadQuickMenuCmd",
+    "RB_JSAddIns",
+    "RB_JSAddIns_ToolTab",
+    "RB_TemplateAddIns",
+    "RB_AddIns",
+    "LoadMacro_ToolTab",
+    "LoadMacroInDevelopToolTab"
+  ]
+}

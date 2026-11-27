@@ -1,0 +1,94 @@
+{
+  "demo": {
+    "page1Title": "第 1 页 · 功能概览",
+    "page1Heading": "PDF 阅读示例文档 (第 1 页)",
+    "page1Intro": "可以在此页面上试用阅读、批注与签章功能。",
+    "page1Summary": "支持荧光笔高亮、形状框选、随意画墨迹、书法电子签名章，以及把 .pdf 文本提取为 文字/表格。",
+    "page1TipLabel": "批注与电子签章：",
+    "page1TipBody": "在页面右键可打开批注菜单；点击顶栏「PDF 签名 / 图章」可使用书法签名字体加盖电子签章，或一键将 PDF 提取转换为 文字 / 表格。",
+    "colFeature": "功能",
+    "colDesc": "说明",
+    "rowAnnot": "批注",
+    "rowAnnotDesc": "荧光笔、下划线、形状框选与手绘墨迹",
+    "rowSign": "签章",
+    "rowSignDesc": "书法电子签名与图章",
+    "rowConvert": "转换",
+    "rowConvertDesc": "提取页面文字，转换为文字文档或表格",
+    "page2Title": "第 2 页 · 页面操作与签章",
+    "page2Heading": "页面操作与电子签章 (第 2 页)",
+    "page2Summary": "支持页面级顺逆时针旋转、页面插删、FlateDecode 内容流实时提取及手写电子签名。",
+    "page2Intro": "本页演示页面组织与签章功能：",
+    "page2Bullet1": "支持页面旋转、页面逆序与插删页。",
+    "page2Bullet2": "批注工具：形状、涂鸦与文字批注框。",
+    "rowESign": "电子签章",
+    "rowESignDesc": "签名字体与手写笔迹合成",
+    "rowPageOrg": "页面组织",
+    "rowPageOrgDesc": "页面旋转、拆分与流式文本提取"
+  },
+  "header": {
+    "readerWithTool": "PDF 阅读 (工具: {tool})",
+    "pageAndZoom": "第 {current}/{total} 页 · {zoom}%",
+    "toggleRawView": "切换原文件视图",
+    "backToAnnotView": "返回可批注/签章解析视图"
+  },
+  "sidebar": {
+    "strokeCount": "批注/签章: {count} 个",
+    "tabThumbs": "缩略图",
+    "tabBookmarks": "书签/大纲"
+  },
+  "page": {
+    "newBlankTitle": "第 {page} 页 · 新建空白页",
+    "newBlankHeading": "新建 PDF 页面 #{page}",
+    "newBlankDesc": "可使用批注栏或电子签名工具在此落款盖章。"
+  },
+  "signature": {
+    "defaultText": "核准签章",
+    "fallbackText": "电子签章",
+    "modalTitle": "PDF 电子签名设置",
+    "confirmBtn": "确定并点击 PDF 页面落款签名"
+  },
+  "annot": {
+    "verifyStamp": "核验章",
+    "reviewedStamp": "电子已审章",
+    "noteFallback": "PDF 批注签条",
+    "noteWithTime": "批注 ({time})"
+  },
+  "toast": {
+    "highlightActive": "已激活 PDF 荧光笔高亮：在页面上横向拖选即可涂抹",
+    "shapeActive": "已激活 PDF 形状批注 (CT_ShapeStyle)",
+    "graffitiActive": "已激活随意画墨迹 (CT_Graffiti)",
+    "signatureReady": "已就绪电子签名「{text}」：点击页面落款",
+    "stampActive": "已激活 PDF 电子核验红章：点击页面盖章",
+    "noteActive": "已激活文字批注签条 (CT_TextCommentBox)",
+    "commandExecuted": "PDF 引擎已响应命令: {command}"
+  },
+  "genre": {
+    "invoice": "发票与财税票据",
+    "contract": "商业合同协议",
+    "resume": "个人求职简历",
+    "paper": "学术与技术论文",
+    "financial_report": "财务经营报表",
+    "meeting": "会议纪要与待办",
+    "notice": "行政通知公文",
+    "policy": "规章制度与办法",
+    "plan": "项目规划方案",
+    "report": "工作总结汇报",
+    "bid": "招投标工程书",
+    "legal": "法律文书卷宗",
+    "manual": "产品技术说明书",
+    "form": "业务登记表单",
+    "general_office": "综合办公技术文档"
+  },
+  "recognize": {
+    "loadFailed": "加载 recognizeContent 模型失败 ({url}): HTTP {status}",
+    "fallbackWarn": "recognizeContent 模型回退为空配置: {detail}"
+  },
+  "stream": {
+    "skipFlateDebug": "跳过非标准 PDF Flate 流 ({bytes}B): {reason}",
+    "extractedPageTitle": "{fileName} · 第 {page} 页",
+    "scannedPreviewTitle": "{fileName} · 第 1 页 (扫描/图像流预览)",
+    "binaryLoadedDesc": "已加载二进制 PDF 文件：{fileName} ({bytes} 字节)",
+    "colFileName": "文件名",
+    "colByteSize": "字节大小"
+  }
+}

@@ -1,0 +1,236 @@
+import type { PdfEncryptDictionaryInfo } from "./PdfFrontierSecurityColorOcrEngine";
+import type { SmartArtLayoutKind } from "./WppFrontierAnimationAndMediaEngine";
+
+export interface PivotCalculatedFieldSpec {
+  readonly name: string;
+  readonly formula: string;
+}
+
+export interface WppPathAndMediaConfig {
+  readonly motionPath: string;
+  readonly triggerShapeId: string;
+  readonly trimStartMs: number;
+  readonly trimEndMs: number;
+}
+
+/** U2-01: 打开加密 PDF 时的交互式密码输入解锁弹窗。 */
+export function openPdfPasswordUnlockModal(
+  encryptInfo: PdfEncryptDictionaryInfo,
+  onSubmitPassword: (password: string) => void
+): HTMLElement {
+  document.getElementById("wo-pdf-password-modal")?.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "wo-pdf-password-modal";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:10000;";
+  overlay.innerHTML =
+    `<div style="background:#fff;border-radius:10px;padding:18px;width:400px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:13px;">` +
+    `<h3 style="margin:0 0 8px;font-size:15px;">受密码保护的 PDF 文档 (${encryptInfo.algorithm})</h3>` +
+    `<p style="margin:0 0 10px;color:#475569;">检测到加密密钥长度 ${encryptInfo.keyLengthBits} 位，请输入打开口令解锁内容：</p>` +
+    `<input id="wo-pdf-pwd-input" type="password" placeholder="请输入文档密码" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:12px;"/>` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-pdf-pwd-cancel" type="button">取消</button>` +
+    `<button id="wo-pdf-pwd-ok" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:4px;">解锁</button></div></div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector("#wo-pdf-pwd-cancel")?.addEventListener("click", () => overlay.remove());
+  overlay.querySelector("#wo-pdf-pwd-ok")?.addEventListener("click", () => {
+    const pwd = overlay.querySelector<HTMLInputElement>("#wo-pdf-pwd-input")?.value ?? "";
+    onSubmitPassword(pwd);
+    overlay.remove();
+  });
+  return overlay;
+}
+
+/** U2-01: PDF 编辑模式段落级图文重排与原位字体替换面板。 */
+export function openPdfParagraphReflowEditorModal(
+  initialText: string,
+  onCommit: (payload: { text: string; fontFamily: string; fontSizePt: number }) => void
+): HTMLElement {
+  document.getElementById("wo-pdf-reflow-modal")?.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "wo-pdf-reflow-modal";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:10000;";
+  overlay.innerHTML =
+    `<div style="background:#fff;border-radius:10px;padding:18px;width:460px;font-size:13px;">` +
+    `<h3 style="margin:0 0 10px;font-size:15px;">PDF 段落图文重排编辑</h3>` +
+    `<div style="display:flex;gap:8px;margin-bottom:8px;">` +
+    `<select id="wo-pdf-reflow-font" style="flex:1;padding:5px;"><option value="SimSun">宋体 (SimSun)</option><option value="Microsoft YaHei">微软雅黑</option><option value="SimHei">黑体</option></select>` +
+    `<input id="wo-pdf-reflow-size" type="number" value="11" min="6" max="72" style="width:76px;padding:5px;"/></div>` +
+    `<textarea id="wo-pdf-reflow-text" rows="5" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:10px;"></textarea>` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-pdf-reflow-cancel" type="button">取消</button>` +
+    `<button id="wo-pdf-reflow-ok" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:4px;">应用重排</button></div></div>`;
+  document.body.appendChild(overlay);
+  const textArea = overlay.querySelector<HTMLTextAreaElement>("#wo-pdf-reflow-text");
+  if (textArea) textArea.value = initialText;
+  overlay.querySelector("#wo-pdf-reflow-cancel")?.addEventListener("click", () => overlay.remove());
+  overlay.querySelector("#wo-pdf-reflow-ok")?.addEventListener("click", () => {
+    const fontFamily = overlay.querySelector<HTMLSelectElement>("#wo-pdf-reflow-font")?.value ?? "SimSun";
+    const fontSizePt = Number.parseFloat(overlay.querySelector<HTMLInputElement>("#wo-pdf-reflow-size")?.value ?? "11") || 11;
+    onCommit({ text: textArea?.value ?? "", fontFamily, fontSizePt });
+    overlay.remove();
+  });
+  return overlay;
+}
+
+/** U2-02: 电子表格画布可视化多选切片器筛选卡片。 */
+export function mountEtSlicerFloatingCard(
+  container: HTMLElement,
+  fieldName: string,
+  options: readonly string[],
+  onSelectionChange: (selectedValues: string[]) => void
+): HTMLElement {
+  const card = document.createElement("div");
+  card.setAttribute("data-wo-slicer-card", fieldName);
+  card.style.cssText = "border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:10px;width:200px;box-shadow:0 4px 12px rgba(0,0,0,.08);font-size:12px;";
+  const titleEl = document.createElement("div");
+  titleEl.style.cssText = "font-weight:600;margin-bottom:8px;color:#0f172a;";
+  titleEl.textContent = `切片器：${fieldName}`;
+  card.appendChild(titleEl);
+  const selected = new Set<string>();
+  for (const opt of options) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("data-wo-slicer-opt", opt);
+    btn.textContent = opt;
+    btn.style.cssText = "display:block;width:100%;text-align:left;padding:5px 8px;margin-bottom:4px;border:1px solid #e2e8f0;border-radius:4px;background:#f8fafc;cursor:pointer;";
+    btn.addEventListener("click", () => {
+      if (selected.has(opt)) { selected.delete(opt); btn.style.background = "#f8fafc"; }
+      else { selected.add(opt); btn.style.background = "#dbeafe"; }
+      onSelectionChange(Array.from(selected));
+    });
+    card.appendChild(btn);
+  }
+  container.appendChild(card);
+  return card;
+}
+
+/** U2-02: 数据透视表自定义计算字段求值（支持基本四则表达式，如 "=利润/营收"）。 */
+export function evaluatePivotCalculatedField(
+  record: Readonly<Record<string, number>>,
+  formula: string
+): number {
+  const clean = formula.trim().replace(/^=/, "");
+  const replaced = clean.replace(/[A-Za-z_\u4e00-\u9fff][A-Za-z0-9_\u4e00-\u9fff]*/g, (token) => {
+    const val = record[token];
+    return Number.isFinite(val) ? String(val) : "0";
+  });
+  if (!/^[\d.+\-*/()\s]+$/.test(replaced)) return Number.NaN;
+  const computed = Number(new Function(`"use strict"; return (${replaced});`)());
+  return Number.isFinite(computed) ? computed : Number.NaN;
+}
+
+/** U2-02: 数据透视表自定义计算字段弹窗。 */
+export function openEtPivotCalculatedFieldModal(onCreateField: (spec: PivotCalculatedFieldSpec) => void): HTMLElement {
+  document.getElementById("wo-pivot-calc-field-modal")?.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "wo-pivot-calc-field-modal";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:10000;";
+  overlay.innerHTML =
+    `<div style="background:#fff;border-radius:10px;padding:18px;width:400px;font-size:13px;">` +
+    `<h3 style="margin:0 0 10px;font-size:15px;">插入数据透视表计算字段</h3>` +
+    `<input id="wo-pcf-name" value="利润率" style="width:100%;padding:6px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:4px;"/>` +
+    `<input id="wo-pcf-formula" value="=利润/营收" style="width:100%;padding:6px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:4px;"/>` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-pcf-cancel" type="button">取消</button>` +
+    `<button id="wo-pcf-ok" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:4px;">确定</button></div></div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector("#wo-pcf-cancel")?.addEventListener("click", () => overlay.remove());
+  overlay.querySelector("#wo-pcf-ok")?.addEventListener("click", () => {
+    const name = overlay.querySelector<HTMLInputElement>("#wo-pcf-name")?.value.trim() ?? "";
+    const formula = overlay.querySelector<HTMLInputElement>("#wo-pcf-formula")?.value.trim() ?? "";
+    if (name && formula) onCreateField({ name, formula });
+    overlay.remove();
+  });
+  return overlay;
+}
+
+/** U2-03: 演示文稿 SmartArt 画布节点增删与布局切换悬浮工具栏。 */
+export function mountWppSmartArtFloatingToolbar(
+  container: HTMLElement,
+  initialItems: readonly string[],
+  initialKind: SmartArtLayoutKind,
+  onMutate: (nextItems: string[], nextKind: SmartArtLayoutKind) => void
+): HTMLElement {
+  const items = [...initialItems];
+  let kind: SmartArtLayoutKind = initialKind;
+  const bar = document.createElement("div");
+  bar.setAttribute("data-wo-smartart-toolbar", "1");
+  bar.innerHTML =
+    `<button data-sa-act="add" type="button">+ 添加节点</button>` +
+    `<button data-sa-act="remove" type="button">- 删除末节点</button>` +
+    `<select data-sa-layout="1"><option value="list">列表</option><option value="process">流程</option><option value="cycle">循环</option><option value="hierarchy">层次</option><option value="matrix">矩阵</option></select>`;
+  const layoutSel = bar.querySelector<HTMLSelectElement>("[data-sa-layout]");
+  if (layoutSel) layoutSel.value = kind;
+  bar.querySelector('[data-sa-act="add"]')?.addEventListener("click", () => { items.push(`节点${items.length + 1}`); onMutate([...items], kind); });
+  bar.querySelector('[data-sa-act="remove"]')?.addEventListener("click", () => { if (items.length > 1) { items.pop(); onMutate([...items], kind); } });
+  layoutSel?.addEventListener("change", () => { kind = layoutSel.value as SmartArtLayoutKind; onMutate([...items], kind); });
+  container.appendChild(bar);
+  return bar;
+}
+
+/** U2-03: 演示文稿动作路径、触发器与音视频裁剪时间轴面板。 */
+export function openWppAnimationPathAndMediaModal(onApply: (cfg: WppPathAndMediaConfig) => void): HTMLElement {
+  document.getElementById("wo-wpp-anim-media-modal")?.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "wo-wpp-anim-media-modal";
+  overlay.innerHTML =
+    `<div><input id="wo-anim-path" value="M 0 0 C 0.3 0.6 0.7 0.6 1 0 E"/>` +
+    `<input id="wo-anim-trigger" value="shape-btn-1"/>` +
+    `<input id="wo-media-start" type="number" value="500"/>` +
+    `<input id="wo-media-end" type="number" value="5000"/>` +
+    `<button id="wo-anim-apply" type="button">应用</button></div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector("#wo-anim-apply")?.addEventListener("click", () => {
+    onApply({
+      motionPath: overlay.querySelector<HTMLInputElement>("#wo-anim-path")?.value ?? "M 0 0 L 1 0 E",
+      triggerShapeId: overlay.querySelector<HTMLInputElement>("#wo-anim-trigger")?.value ?? "",
+      trimStartMs: Number(overlay.querySelector<HTMLInputElement>("#wo-media-start")?.value ?? "0") || 0,
+      trimEndMs: Number(overlay.querySelector<HTMLInputElement>("#wo-media-end")?.value ?? "0") || 0
+    });
+    overlay.remove();
+  });
+  return overlay;
+}
+
+/** U2-04: 文字可视化宏录制器面板（记录操作并生成可执行 JS 宏代码）。 */
+export function createWriterMacroRecorderPanel(
+  container: HTMLElement,
+  onGenerateCode: (generatedJsCode: string) => void
+): { element: HTMLElement; recordAction: (jsLine: string) => void } {
+  let isRecording = false;
+  const recorded: string[] = [];
+  const panel = document.createElement("div");
+  panel.setAttribute("data-wo-macro-recorder", "1");
+  panel.innerHTML = `<button data-rec="start" type="button">开始录制</button><button data-rec="stop" type="button">停止并生成</button>`;
+  panel.querySelector('[data-rec="start"]')?.addEventListener("click", () => { isRecording = true; recorded.length = 0; });
+  panel.querySelector('[data-rec="stop"]')?.addEventListener("click", () => { isRecording = false; onGenerateCode(recorded.join("\n")); });
+  container.appendChild(panel);
+  return {
+    element: panel,
+    recordAction: (jsLine: string): void => { if (isRecording && jsLine.trim()) recorded.push(jsLine.trim()); }
+  };
+}
+
+/** U2-04: 邮件合并外部数据源字段图形化映射向导。 */
+export function openWriterMailMergeMappingModal(
+  sourceHeaders: readonly string[],
+  templatePlaceholders: readonly string[],
+  onApplyMapping: (mapping: Record<string, string>) => void
+): HTMLElement {
+  document.getElementById("wo-mailmerge-map-modal")?.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "wo-mailmerge-map-modal";
+  const rowsHtml = templatePlaceholders.map((ph) => {
+    const opts = sourceHeaders.map((hdr) => `<option value="${hdr}"${hdr === ph ? " selected" : ""}>${hdr}</option>`).join("");
+    return `<label style="display:block;margin-bottom:6px;">${ph} → <select data-mm-field="${ph}">${opts}</select></label>`;
+  }).join("");
+  overlay.innerHTML = `<div>${rowsHtml}<button id="wo-mm-ok" type="button">应用映射</button></div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector("#wo-mm-ok")?.addEventListener("click", () => {
+    const mapping: Record<string, string> = {};
+    overlay.querySelectorAll<HTMLSelectElement>("select[data-mm-field]").forEach((sel) => {
+      const key = sel.getAttribute("data-mm-field") ?? "";
+      if (key) mapping[key] = sel.value;
+    });
+    onApplyMapping(mapping);
+    overlay.remove();
+  });
+  return overlay;
+}

@@ -1,0 +1,23 @@
+# 忽略版本控制、密钥文件、依赖与本地开发临时产物
+.git/
+.github/
+.backup/
+.env
+.env.*
+!.env.example
+key.txt
+Fonts/
+node_modules/
+dist/web/
+server/bin/
+server/data/
+server/**/*.test
+coverage/
+
+# reverse/ 仅放行前端构建期打包所需的随包字体与被引用矢量图标目录
+reverse/*
+!reverse/03_rcc_unpacked_resources/
+!reverse/06_embedded_qrc_in_macho/
+!reverse/08_engine_data_themes_fonts_dicts/
+reverse/08_engine_data_themes_fonts_dicts/*
+!reverse/08_engine_data_themes_fonts_dicts/fonts/

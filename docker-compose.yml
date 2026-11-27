@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: ${DOCSPACE_PG_IMAGE:-postgres:17-alpine}
+    container_name: weboffice-docspace-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-docspace}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docspace_dev_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-docspace}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${DOCSPACE_PG_PORT:-5432}:5432"
+    volumes:
+      - docspace_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-docspace} -d ${POSTGRES_DB:-docspace}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  docspace-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: weboffice-docspace-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DOCSPACE_ENV: "${DOCSPACE_ENV:-development}"
+      DOCSPACE_HTTP_ADDR: "0.0.0.0:8080"
+      DOCSPACE_DATABASE_URL: "postgres://${POSTGRES_USER:-docspace}:${POSTGRES_PASSWORD:-docspace_dev_secret}@postgres:5432/${POSTGRES_DB:-docspace}?sslmode=${POSTGRES_SSLMODE:-disable}"
+      DOCSPACE_JWT_SECRET: "${DOCSPACE_JWT_SECRET:-weboffice-docspace-production-jwt-hmac-secret-32b}"
+      DOCSPACE_SECURE_COOKIE: "${DOCSPACE_SECURE_COOKIE:-false}"
+      DOCSPACE_STORAGE_DIR: "/srv/docspace/data/blobs"
+      DOCSPACE_WEB_DIST_DIR: "/srv/docspace/web"
+      TZ: "${TZ:-Asia/Shanghai}"
+    ports:
+      - "${DOCSPACE_HTTP_PORT:-8080}:8080"
+    volumes:
+      - docspace_blobs:/srv/docspace/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/api/v1/health || exit 1"]
+      interval: 15s
+      timeout: 4s
+      start_period: 10s
+      retries: 3
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+volumes:
+  docspace_pgdata:
+  docspace_blobs:

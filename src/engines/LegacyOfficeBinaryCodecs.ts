@@ -1,0 +1,335 @@
+import { buildCfbfArchive, isCfbfSignature, parseCfbfArchive } from "./Ole2CfbfCodec";
+import {
+  convertLegacyDocRawTextToHtml,
+  decodeBiff8RkNumber,
+  decompileBiff8FormulaRpn,
+  scanEmbeddedImagesFromStream,
+  type ExtractedBinaryImage
+} from "./LegacyOfficeDeepRecordHelpers";
+
+export interface LegacyDocParseResult {
+  readonly paragraphs: readonly string[];
+  readonly html: string;
+  readonly embeddedImages: readonly ExtractedBinaryImage[];
+}
+
+export interface LegacyXlsSheetResult {
+  readonly sheetName: string;
+  readonly cells: Readonly<Record<string, string>>;
+  readonly merges: readonly string[];
+  readonly colWidths?: Readonly<Record<number, number>>;
+  readonly freezeRow?: number;
+  readonly freezeCol?: number;
+}
+
+export interface LegacyPptSlideResult {
+  readonly slideIndex: number;
+  readonly texts: readonly string[];
+  readonly notes?: string;
+  readonly embeddedImages?: readonly ExtractedBinaryImage[];
+}
+
+function readU16(bytes: Uint8Array, off: number): number {
+  return bytes[off] | (bytes[off + 1] << 8);
+}
+
+function readU32(bytes: Uint8Array, off: number): number {
+  return (bytes[off] | (bytes[off + 1] << 8) | (bytes[off + 2] << 16) | (bytes[off + 3] << 24)) >>> 0;
+}
+
+function parsePieceTableText(wordDoc: Uint8Array, tableStream: Uint8Array, fcClx: number, lcbClx: number): string {
+  let pos = fcClx;
+  const end = Math.min(tableStream.length, fcClx + lcbClx);
+  while (pos < end && tableStream[pos] === 0x01) {
+    const grpLen = readU16(tableStream, pos + 1);
+    pos += 3 + grpLen;
+  }
+  if (pos >= end || tableStream[pos] !== 0x02) return "";
+  const pcdtLen = readU32(tableStream, pos + 1);
+  const plcStart = pos + 5;
+  const pieceCount = Math.floor((pcdtLen - 4) / 12);
+  if (pieceCount <= 0) return "";
+  const cpArray: number[] = [];
+  for (let i = 0; i <= pieceCount; i += 1) cpArray.push(readU32(tableStream, plcStart + i * 4));
+  const pcdBase = plcStart + (pieceCount + 1) * 4;
+  let out = "";
+  for (let i = 0; i < pieceCount; i += 1) {
+    const charCount = Math.max(0, cpArray[i + 1] - cpArray[i]);
+    const fcRaw = readU32(tableStream, pcdBase + i * 8 + 2);
+    const isCompressedAnsi = (fcRaw & 0x40000000) !== 0;
+    const byteOffset = isCompressedAnsi ? (fcRaw & 0x3fffffff) >>> 1 : (fcRaw & 0x3fffffff);
+    if (isCompressedAnsi) {
+      for (let k = 0; k < charCount && byteOffset + k < wordDoc.length; k += 1) {
+        out += String.fromCharCode(wordDoc[byteOffset + k]);
+      }
+    } else {
+      for (let k = 0; k < charCount && byteOffset + k * 2 + 1 < wordDoc.length; k += 1) {
+        out += String.fromCharCode(readU16(wordDoc, byteOffset + k * 2));
+      }
+    }
+  }
+  return out;
+}
+
+/** B-02: 解析旧版 Word 97-2003 (.doc) FIB + Clx Piece Table 文本段落。 */
+export function parseLegacyDocBytes(bytes: Uint8Array): LegacyDocParseResult {
+  if (!isCfbfSignature(bytes)) throw new Error(".doc 解析失败：非有效 OLE2 复合文档");
+  const archive = parseCfbfArchive(bytes);
+  const wordDoc = archive.streams.get("WordDocument");
+  if (!wordDoc || wordDoc.length < 0x1aa) throw new Error(".doc 解析失败：缺少 WordDocument 流或 FIB 截断");
+  const flags = readU16(wordDoc, 0x000a);
+  const tableName = (flags & 0x0200) !== 0 ? "1Table" : "0Table";
+  const tableStream = archive.streams.get(tableName) ?? new Uint8Array(0);
+  const fcClx = readU32(wordDoc, 0x01a2);
+  const lcbClx = readU32(wordDoc, 0x01a6);
+  const rawText = parsePieceTableText(wordDoc, tableStream, fcClx, lcbClx);
+  const { paragraphs, html } = convertLegacyDocRawTextToHtml(rawText);
+  const dataStream = archive.streams.get("Data");
+  const embeddedImages = dataStream ? scanEmbeddedImagesFromStream(dataStream) : [];
+  return { paragraphs, html, embeddedImages };
+}
+
+function colIdxToRef(col: number, row: number): string {
+  let n = col + 1;
+  let letters = "";
+  while (n > 0) {
+    const r = (n - 1) % 26;
+    letters = String.fromCharCode(65 + r) + letters;
+    n = Math.floor((n - 1) / 26);
+  }
+  return `${letters}${row + 1}`;
+}
+
+function parseBiff8SstRecord(payload: Uint8Array): string[] {
+  if (payload.length < 8) return [];
+  const uniqueCount = readU32(payload, 4);
+  const strings: string[] = [];
+  let off = 8;
+  for (let i = 0; i < uniqueCount && off + 3 <= payload.length; i += 1) {
+    const charCount = readU16(payload, off);
+    const flags = payload[off + 2];
+    off += 3;
+    const isUtf16 = (flags & 0x01) !== 0;
+    let str = "";
+    if (isUtf16) {
+      for (let k = 0; k < charCount && off + 1 < payload.length; k += 1, off += 2) str += String.fromCharCode(readU16(payload, off));
+    } else {
+      for (let k = 0; k < charCount && off < payload.length; k += 1, off += 1) str += String.fromCharCode(payload[off]);
+    }
+    strings.push(str);
+  }
+  return strings;
+}
+
+function applyExtendedBiff8Record(
+  recId: number,
+  payload: Uint8Array,
+  curSheet: { sheetName: string; cells: Record<string, string>; merges: string[]; colWidths: Record<number, number>; freezeRow?: number; freezeCol?: number }
+): void {
+  if (recId === 0x027e && payload.length >= 10) {
+    curSheet.cells[colIdxToRef(readU16(payload, 2), readU16(payload, 0))] = String(decodeBiff8RkNumber(readU32(payload, 6)));
+  } else if (recId === 0x00bd && payload.length >= 6) {
+    const row = readU16(payload, 0);
+    const firstCol = readU16(payload, 2);
+    const count = Math.floor((payload.length - 6) / 6);
+    for (let i = 0; i < count; i += 1) {
+      curSheet.cells[colIdxToRef(firstCol + i, row)] = String(decodeBiff8RkNumber(readU32(payload, 4 + i * 6 + 2)));
+    }
+  } else if (recId === 0x0006 && payload.length >= 22) {
+    const rpnLen = readU16(payload, 20);
+    const formula = decompileBiff8FormulaRpn(payload.subarray(22, Math.min(payload.length, 22 + rpnLen)));
+    if (formula) curSheet.cells[colIdxToRef(readU16(payload, 2), readU16(payload, 0))] = formula;
+  } else if (recId === 0x007d && payload.length >= 6) {
+    const firstCol = readU16(payload, 0); const lastCol = readU16(payload, 2);
+    const widthPx = Math.round((readU16(payload, 4) / 256) * 8);
+    for (let c = firstCol; c <= Math.min(lastCol, firstCol + 64); c += 1) curSheet.colWidths[c] = widthPx;
+  } else if (recId === 0x0041 && payload.length >= 4) {
+    curSheet.freezeCol = readU16(payload, 0);
+    curSheet.freezeRow = readU16(payload, 2);
+  }
+}
+
+function readBiff8BoundSheetName(payload: Uint8Array, fallbackIndex: number): string {
+  const len = payload[6];
+  const isUtf16 = (payload[7] & 0x01) !== 0;
+  let sheetName = "";
+  for (let k = 0; k < len; k += 1) {
+    sheetName += String.fromCharCode(isUtf16 ? readU16(payload, 8 + k * 2) : payload[8 + k]);
+  }
+  return sheetName || `Sheet${fallbackIndex}`;
+}
+
+/** B-03 / P1-02: 解析旧版 Excel 97-2003 (.xls) BIFF8 记录流（含 RK/MULRK/FORMULA RPN/COLINFO/PANE）。 */
+export function parseLegacyXlsBiff8Bytes(bytes: Uint8Array): LegacyXlsSheetResult[] {
+  if (!isCfbfSignature(bytes)) throw new Error(".xls 解析失败：非有效 OLE2 复合文档");
+  const archive = parseCfbfArchive(bytes);
+  const wb = archive.streams.get("Workbook") ?? archive.streams.get("Book");
+  if (!wb) throw new Error(".xls 解析失败：缺少 Workbook 流");
+  const sheetNames: string[] = [];
+  let sst: string[] = [];
+  const sheets: Array<{ sheetName: string; cells: Record<string, string>; merges: string[]; colWidths: Record<number, number>; freezeRow?: number; freezeCol?: number }> = [];
+  let curSheet: typeof sheets[number] | null = null;
+  const view = new DataView(wb.buffer, wb.byteOffset, wb.byteLength);
+  let pos = 0;
+  while (pos + 4 <= wb.length) {
+    const recId = readU16(wb, pos);
+    const recLen = readU16(wb, pos + 2);
+    const payload = wb.subarray(pos + 4, Math.min(wb.length, pos + 4 + recLen));
+    pos += 4 + recLen;
+    if (recId === 0x0085 && payload.length >= 8) {
+      sheetNames.push(readBiff8BoundSheetName(payload, sheetNames.length + 1));
+    } else if (recId === 0x00fc) {
+      sst = parseBiff8SstRecord(payload);
+    } else if (recId === 0x0809 && payload.length >= 4 && readU16(payload, 2) === 0x0010) {
+      curSheet = { sheetName: sheetNames[sheets.length] ?? `Sheet${sheets.length + 1}`, cells: {}, merges: [], colWidths: {} };
+      sheets.push(curSheet);
+    } else if (curSheet && recId === 0x00fd && payload.length >= 10) {
+      curSheet.cells[colIdxToRef(readU16(payload, 2), readU16(payload, 0))] = sst[readU32(payload, 6)] ?? "";
+    } else if (curSheet && recId === 0x0203 && payload.length >= 14) {
+      curSheet.cells[colIdxToRef(readU16(payload, 2), readU16(payload, 0))] = String(view.getFloat64(payload.byteOffset - wb.byteOffset + 6, true));
+    } else if (curSheet && recId === 0x00e5 && payload.length >= 2) {
+      const cnt = readU16(payload, 0);
+      for (let i = 0; i < cnt && 2 + (i + 1) * 8 <= payload.length; i += 1) {
+        const base = 2 + i * 8;
+        curSheet.merges.push(`${colIdxToRef(readU16(payload, base + 4), readU16(payload, base))}:${colIdxToRef(readU16(payload, base + 6), readU16(payload, base + 2))}`);
+      }
+    } else if (curSheet) {
+      applyExtendedBiff8Record(recId, payload, curSheet);
+    }
+  }
+  return sheets;
+}
+
+function makeBiff8Record(recId: number, payload: Uint8Array): Uint8Array {
+  const out = new Uint8Array(4 + payload.length);
+  out[0] = recId & 0xff;
+  out[1] = (recId >>> 8) & 0xff;
+  out[2] = payload.length & 0xff;
+  out[3] = (payload.length >>> 8) & 0xff;
+  out.set(payload, 4);
+  return out;
+}
+
+function parseA1Coord(ref: string): { row: number; col: number } | null {
+  const m = ref.trim().toUpperCase().match(/^([A-Z]+)(\d+)$/);
+  if (!m) return null;
+  let col = 0;
+  for (let i = 0; i < m[1].length; i += 1) col = col * 26 + (m[1].charCodeAt(i) - 64);
+  return { row: Number.parseInt(m[2], 10) - 1, col: col - 1 };
+}
+
+function buildBiff8SstTable(cells: Readonly<Record<string, string>>): {
+  sstRecord: Uint8Array;
+  strIndex: Map<string, number>;
+} {
+  const strList: string[] = [];
+  const strIndex = new Map<string, number>();
+  for (const val of Object.values(cells)) {
+    if (val !== "" && Number.isNaN(Number(val)) && !strIndex.has(val)) {
+      strIndex.set(val, strList.length);
+      strList.push(val);
+    }
+  }
+  const sstChunks: number[] = [strList.length & 0xff, (strList.length >>> 8) & 0xff, 0, 0, strList.length & 0xff, (strList.length >>> 8) & 0xff, 0, 0];
+  for (const s of strList) {
+    sstChunks.push(s.length & 0xff, (s.length >>> 8) & 0xff, 1);
+    for (let i = 0; i < s.length; i += 1) { const code = s.charCodeAt(i); sstChunks.push(code & 0xff, (code >>> 8) & 0xff); }
+  }
+  return { sstRecord: makeBiff8Record(0x00fc, Uint8Array.from(sstChunks)), strIndex };
+}
+
+/** B-03: 构建标准 BIFF8 (.xls) CFBF 二进制工作簿（支持文本与数值无损往返）。 */
+export function buildLegacyXlsBiff8Bytes(sheetName: string, cells: Readonly<Record<string, string>>): Uint8Array {
+  const recs: Uint8Array[] = [];
+  const wbBof = new Uint8Array(16);
+  wbBof[1] = 0x06; wbBof[2] = 0x05;
+  recs.push(makeBiff8Record(0x0809, wbBof));
+  const nmBytes = Array.from(sheetName).map((ch) => ch.charCodeAt(0) & 0xff);
+  const bsPayload = new Uint8Array(8 + nmBytes.length);
+  bsPayload[6] = nmBytes.length;
+  bsPayload.set(nmBytes, 8);
+  recs.push(makeBiff8Record(0x0085, bsPayload));
+  const { sstRecord, strIndex } = buildBiff8SstTable(cells);
+  recs.push(sstRecord, makeBiff8Record(0x000a, new Uint8Array(0)));
+  const shBof = new Uint8Array(16);
+  shBof[1] = 0x06; shBof[2] = 0x10;
+  recs.push(makeBiff8Record(0x0809, shBof));
+  for (const [ref, val] of Object.entries(cells)) {
+    const pos = parseA1Coord(ref);
+    if (!pos) continue;
+    const numVal = Number(val);
+    if (val !== "" && Number.isFinite(numVal)) {
+      const p = new Uint8Array(14);
+      const dv = new DataView(p.buffer);
+      dv.setUint16(0, pos.row, true); dv.setUint16(2, pos.col, true); dv.setFloat64(6, numVal, true);
+      recs.push(makeBiff8Record(0x0203, p));
+    } else if (strIndex.has(val)) {
+      const p = new Uint8Array(10);
+      const dv = new DataView(p.buffer);
+      dv.setUint16(0, pos.row, true); dv.setUint16(2, pos.col, true); dv.setUint32(6, strIndex.get(val)!, true);
+      recs.push(makeBiff8Record(0x00fd, p));
+    }
+  }
+  recs.push(makeBiff8Record(0x000a, new Uint8Array(0)));
+  const wbStream = new Uint8Array(recs.reduce((acc, r) => acc + r.length, 0));
+  let off = 0;
+  for (const r of recs) { wbStream.set(r, off); off += r.length; }
+  return buildCfbfArchive([{ name: "Workbook", content: wbStream }]);
+}
+
+function collectPptTextsInRange(stream: Uint8Array, start: number, end: number, out: string[]): void {
+  let pos = start;
+  while (pos + 8 <= end) {
+    const verInst = readU16(stream, pos);
+    const recVer = verInst & 0x0f;
+    const recType = readU16(stream, pos + 2);
+    const recLen = readU32(stream, pos + 4);
+    const bodyStart = pos + 8;
+    const bodyEnd = Math.min(end, bodyStart + recLen);
+    pos = bodyEnd;
+    if (recVer === 0x0f) {
+      collectPptTextsInRange(stream, bodyStart, bodyEnd, out);
+    } else if (recType === 0x0fa0) {
+      let s = "";
+      for (let p = bodyStart; p + 1 < bodyEnd; p += 2) s += String.fromCharCode(readU16(stream, p));
+      if (s.trim()) out.push(s.trim());
+    } else if (recType === 0x0fa8) {
+      let s = "";
+      for (let p = bodyStart; p < bodyEnd; p += 1) s += String.fromCharCode(stream[p]);
+      if (s.trim()) out.push(s.trim());
+    }
+  }
+}
+
+/** B-04 / P1-03: 解析旧版 PowerPoint 97-2003 (.ppt) 幻灯片文本、演讲者备注(Notes)与 Pictures 内嵌图。 */
+export function parseLegacyPptBytes(bytes: Uint8Array): LegacyPptSlideResult[] {
+  if (!isCfbfSignature(bytes)) throw new Error(".ppt 解析失败：非有效 OLE2 复合文档");
+  const archive = parseCfbfArchive(bytes);
+  const pptStream = archive.streams.get("PowerPoint Document");
+  if (!pptStream) throw new Error(".ppt 解析失败：缺少 PowerPoint Document 流");
+  const picStream = archive.streams.get("Pictures");
+  const embeddedImages = picStream ? scanEmbeddedImagesFromStream(picStream) : [];
+  const slides: Array<{ slideIndex: number; texts: string[]; notes?: string; embeddedImages?: readonly ExtractedBinaryImage[] }> = [];
+  const notesList: string[] = [];
+  let pos = 0;
+  while (pos + 8 <= pptStream.length) {
+    const recType = readU16(pptStream, pos + 2);
+    const recLen = readU32(pptStream, pos + 4);
+    const bodyStart = pos + 8;
+    const bodyEnd = Math.min(pptStream.length, bodyStart + recLen);
+    pos = bodyEnd;
+    if (recType === 0x03ee) {
+      const texts: string[] = [];
+      collectPptTextsInRange(pptStream, bodyStart, bodyEnd, texts);
+      slides.push({ slideIndex: slides.length, texts, ...(slides.length === 0 && embeddedImages.length > 0 ? { embeddedImages } : {}) });
+    } else if (recType === 0x03f0) {
+      const noteTexts: string[] = [];
+      collectPptTextsInRange(pptStream, bodyStart, bodyEnd, noteTexts);
+      notesList.push(noteTexts.join("\n"));
+    }
+  }
+  for (let i = 0; i < Math.min(slides.length, notesList.length); i += 1) {
+    if (notesList[i]) slides[i].notes = notesList[i];
+  }
+  return slides;
+}
