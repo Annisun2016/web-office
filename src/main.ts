@@ -3167,9 +3167,50 @@ function dispatchGlobalPdfShortcut(ev: KeyboardEvent, state: AppRuntimeState): b
 function bindGlobalOfficeKeyboardShortcuts(getState: () => AppRuntimeState): void {
   if (isGlobalShortcutsBound) return;
   isGlobalShortcutsBound = true;
+  window.addEventListener("beforeunload", (ev) => {
+    if (hasActiveDocSpaceEditorSession()) return;
+    const state = getState();
+    if (state.docTabs.some((tab) => tab.isModified)) {
+      ev.preventDefault();
+      ev.returnValue = "";
+    }
+  });
   window.addEventListener("keydown", (ev) => {
     if (shouldIsolateUnderlyingEditorGlobalEvents(ev.target)) return;
     const state = getState();
+    if ((ev.metaKey || ev.ctrlKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === "k") {
+      ev.preventDefault();
+      const activeKind = getActiveComponentKind(state);
+      void import("./components/OfficeCommandPalette").then(({ openOfficeCommandPaletteModal }) => {
+        openOfficeCommandPaletteModal(activeKind, (picked) => {
+          if (picked.id === "FileSaveAs") {
+            openSaveAsDialogModal(state);
+            return;
+          }
+          handleRibbonCommandExecution(
+            state,
+            {
+              id: picked.id,
+              xmlTag: "button",
+              nativeCmd: picked.id,
+              idMso: picked.id,
+              controlType: "button",
+              label: picked.label,
+              rawText: picked.label,
+              iconName: "",
+              iconUrl: "",
+              rbHotKey: "",
+              shortcutHint: "",
+              fontSizeList: [],
+              targetModule: activeKind,
+              subItems: []
+            },
+            picked.payload
+          );
+        });
+      });
+      return;
+    }
     if (ev.key === "F5" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && getActiveComponentKind(state) === "wpp") {
       if (!ev.defaultPrevented && !document.getElementById("wo-wpp-presenter-overlay")) {
         ev.preventDefault();

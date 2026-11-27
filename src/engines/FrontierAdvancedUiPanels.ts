@@ -142,6 +142,22 @@ export function openEtPivotCalculatedFieldModal(onCreateField: (spec: PivotCalcu
   return overlay;
 }
 
+function attachModalDismissGuards(overlay: HTMLElement): void {
+  const onKeyDown = (ev: KeyboardEvent): void => {
+    if (ev.key === "Escape") {
+      overlay.remove();
+      document.removeEventListener("keydown", onKeyDown);
+    }
+  };
+  document.addEventListener("keydown", onKeyDown);
+  overlay.addEventListener("click", (ev) => {
+    if (ev.target === overlay) {
+      overlay.remove();
+      document.removeEventListener("keydown", onKeyDown);
+    }
+  });
+}
+
 /** U2-03: 演示文稿 SmartArt 画布节点增删与布局切换悬浮工具栏。 */
 export function mountWppSmartArtFloatingToolbar(
   container: HTMLElement,
@@ -149,18 +165,23 @@ export function mountWppSmartArtFloatingToolbar(
   initialKind: SmartArtLayoutKind,
   onMutate: (nextItems: string[], nextKind: SmartArtLayoutKind) => void
 ): HTMLElement {
+  container.querySelector('[data-wo-smartart-toolbar="1"]')?.remove();
   const items = [...initialItems];
   let kind: SmartArtLayoutKind = initialKind;
   const bar = document.createElement("div");
   bar.setAttribute("data-wo-smartart-toolbar", "1");
+  bar.style.cssText = "position:fixed;right:24px;bottom:52px;z-index:9990;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.14);font-size:12px;";
   bar.innerHTML =
-    `<button data-sa-act="add" type="button">+ 添加节点</button>` +
-    `<button data-sa-act="remove" type="button">- 删除末节点</button>` +
-    `<select data-sa-layout="1"><option value="list">列表</option><option value="process">流程</option><option value="cycle">循环</option><option value="hierarchy">层次</option><option value="matrix">矩阵</option></select>`;
+    `<span style="font-weight:600;color:#0f172a;">SmartArt</span>` +
+    `<button data-sa-act="add" type="button" style="padding:4px 9px;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc;cursor:pointer;">+ 添加节点</button>` +
+    `<button data-sa-act="remove" type="button" style="padding:4px 9px;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc;cursor:pointer;">- 删除末节点</button>` +
+    `<select data-sa-layout="1" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;"><option value="list">列表</option><option value="process">流程</option><option value="cycle">循环</option><option value="hierarchy">层次</option><option value="matrix">矩阵</option><option value="pyramid">金字塔</option><option value="funnel">漏斗</option><option value="timeline">时间轴</option><option value="radial">放射</option></select>` +
+    `<button data-sa-act="close" type="button" aria-label="关闭" style="border:none;background:transparent;color:#64748b;cursor:pointer;font-size:14px;padding:0 4px;">×</button>`;
   const layoutSel = bar.querySelector<HTMLSelectElement>("[data-sa-layout]");
   if (layoutSel) layoutSel.value = kind;
   bar.querySelector('[data-sa-act="add"]')?.addEventListener("click", () => { items.push(`节点${items.length + 1}`); onMutate([...items], kind); });
   bar.querySelector('[data-sa-act="remove"]')?.addEventListener("click", () => { if (items.length > 1) { items.pop(); onMutate([...items], kind); } });
+  bar.querySelector('[data-sa-act="close"]')?.addEventListener("click", () => bar.remove());
   layoutSel?.addEventListener("change", () => { kind = layoutSel.value as SmartArtLayoutKind; onMutate([...items], kind); });
   container.appendChild(bar);
   return bar;
@@ -171,13 +192,20 @@ export function openWppAnimationPathAndMediaModal(onApply: (cfg: WppPathAndMedia
   document.getElementById("wo-wpp-anim-media-modal")?.remove();
   const overlay = document.createElement("div");
   overlay.id = "wo-wpp-anim-media-modal";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10000;";
   overlay.innerHTML =
-    `<div><input id="wo-anim-path" value="M 0 0 C 0.3 0.6 0.7 0.6 1 0 E"/>` +
-    `<input id="wo-anim-trigger" value="shape-btn-1"/>` +
-    `<input id="wo-media-start" type="number" value="500"/>` +
-    `<input id="wo-media-end" type="number" value="5000"/>` +
-    `<button id="wo-anim-apply" type="button">应用</button></div>`;
+    `<div style="background:#fff;border-radius:12px;padding:20px;width:440px;box-shadow:0 16px 40px rgba(15,23,42,.22);font-size:13px;">` +
+    `<h3 style="margin:0 0 12px;font-size:15px;color:#0f172a;">动作路径与音视频裁剪</h3>` +
+    `<label style="display:block;margin-bottom:8px;color:#334155;">动作路径 (OOXML Path)<input id="wo-anim-path" value="M 0 0 C 0.3 0.6 0.7 0.6 1 0 E" style="width:100%;margin-top:4px;padding:7px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"/></label>` +
+    `<label style="display:block;margin-bottom:8px;color:#334155;">交互触发器形状 ID<input id="wo-anim-trigger" value="shape-btn-1" style="width:100%;margin-top:4px;padding:7px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"/></label>` +
+    `<div style="display:flex;gap:10px;margin-bottom:14px;">` +
+    `<label style="flex:1;color:#334155;">起始裁剪 (ms)<input id="wo-media-start" type="number" value="500" style="width:100%;margin-top:4px;padding:7px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"/></label>` +
+    `<label style="flex:1;color:#334155;">结束裁剪 (ms)<input id="wo-media-end" type="number" value="5000" style="width:100%;margin-top:4px;padding:7px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"/></label></div>` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-anim-cancel" type="button" style="padding:6px 14px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">取消</button>` +
+    `<button id="wo-anim-apply" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 16px;border-radius:6px;cursor:pointer;">应用</button></div></div>`;
   document.body.appendChild(overlay);
+  attachModalDismissGuards(overlay);
+  overlay.querySelector("#wo-anim-cancel")?.addEventListener("click", () => overlay.remove());
   overlay.querySelector("#wo-anim-apply")?.addEventListener("click", () => {
     onApply({
       motionPath: overlay.querySelector<HTMLInputElement>("#wo-anim-path")?.value ?? "M 0 0 L 1 0 E",
@@ -195,13 +223,29 @@ export function createWriterMacroRecorderPanel(
   container: HTMLElement,
   onGenerateCode: (generatedJsCode: string) => void
 ): { element: HTMLElement; recordAction: (jsLine: string) => void } {
+  container.querySelector('[data-wo-macro-recorder="1"]')?.remove();
   let isRecording = false;
   const recorded: string[] = [];
   const panel = document.createElement("div");
   panel.setAttribute("data-wo-macro-recorder", "1");
-  panel.innerHTML = `<button data-rec="start" type="button">开始录制</button><button data-rec="stop" type="button">停止并生成</button>`;
-  panel.querySelector('[data-rec="start"]')?.addEventListener("click", () => { isRecording = true; recorded.length = 0; });
-  panel.querySelector('[data-rec="stop"]')?.addEventListener("click", () => { isRecording = false; onGenerateCode(recorded.join("\n")); });
+  panel.style.cssText = "position:fixed;right:24px;bottom:52px;z-index:9990;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.14);font-size:12px;";
+  panel.innerHTML =
+    `<span data-rec-badge="1" style="font-weight:600;color:#0f172a;">宏录制器</span>` +
+    `<button data-rec="start" type="button" style="padding:4px 10px;border:none;border-radius:5px;background:#dc2626;color:#fff;cursor:pointer;">开始录制</button>` +
+    `<button data-rec="stop" type="button" style="padding:4px 10px;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc;cursor:pointer;">停止并生成</button>` +
+    `<button data-rec="close" type="button" aria-label="关闭" style="border:none;background:transparent;color:#64748b;cursor:pointer;font-size:14px;padding:0 4px;">×</button>`;
+  const badge = panel.querySelector<HTMLElement>('[data-rec-badge="1"]');
+  panel.querySelector('[data-rec="start"]')?.addEventListener("click", () => {
+    isRecording = true;
+    recorded.length = 0;
+    if (badge) { badge.textContent = "● 录制中"; badge.style.color = "#dc2626"; }
+  });
+  panel.querySelector('[data-rec="stop"]')?.addEventListener("click", () => {
+    isRecording = false;
+    if (badge) { badge.textContent = "宏录制器"; badge.style.color = "#0f172a"; }
+    onGenerateCode(recorded.join("\n"));
+  });
+  panel.querySelector('[data-rec="close"]')?.addEventListener("click", () => panel.remove());
   container.appendChild(panel);
   return {
     element: panel,
@@ -218,12 +262,19 @@ export function openWriterMailMergeMappingModal(
   document.getElementById("wo-mailmerge-map-modal")?.remove();
   const overlay = document.createElement("div");
   overlay.id = "wo-mailmerge-map-modal";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10000;";
   const rowsHtml = templatePlaceholders.map((ph) => {
     const opts = sourceHeaders.map((hdr) => `<option value="${hdr}"${hdr === ph ? " selected" : ""}>${hdr}</option>`).join("");
-    return `<label style="display:block;margin-bottom:6px;">${ph} → <select data-mm-field="${ph}">${opts}</select></label>`;
+    return `<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;color:#334155;"><span>${ph}</span><select data-mm-field="${ph}" style="flex:1;max-width:220px;padding:6px;border:1px solid #cbd5e1;border-radius:6px;">${opts}</select></label>`;
   }).join("");
-  overlay.innerHTML = `<div>${rowsHtml}<button id="wo-mm-ok" type="button">应用映射</button></div>`;
+  overlay.innerHTML =
+    `<div style="background:#fff;border-radius:12px;padding:20px;width:420px;box-shadow:0 16px 40px rgba(15,23,42,.22);font-size:13px;">` +
+    `<h3 style="margin:0 0 12px;font-size:15px;color:#0f172a;">邮件合并字段映射向导</h3>${rowsHtml}` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;"><button id="wo-mm-cancel" type="button" style="padding:6px 14px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">取消</button>` +
+    `<button id="wo-mm-ok" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 16px;border-radius:6px;cursor:pointer;">应用映射</button></div></div>`;
   document.body.appendChild(overlay);
+  attachModalDismissGuards(overlay);
+  overlay.querySelector("#wo-mm-cancel")?.addEventListener("click", () => overlay.remove());
   overlay.querySelector("#wo-mm-ok")?.addEventListener("click", () => {
     const mapping: Record<string, string> = {};
     overlay.querySelectorAll<HTMLSelectElement>("select[data-mm-field]").forEach((sel) => {

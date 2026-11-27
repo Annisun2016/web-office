@@ -25,6 +25,7 @@ import {
   RealtimeCollabSessionClient,
   type CollabRealtimeWireEnvelope
 } from "../RealtimeCollabPresenceOverlay";
+import { filterQuickCommands } from "../../components/OfficeCommandPalette";
 
 const ENC = new TextEncoder();
 
@@ -152,5 +153,12 @@ describe("E1..E5 扩展格式、CRDT 协同、PDF 版面重建、文档瘦身与
     expect(clientB.textCrdt.toText()).toBe("你好");
     expect(clientA.sheetCrdt.snapshotCells().B2).toBe("99");
     expect(clientA.presence.listActivePeers().some((p) => p.displayName === "李四")).toBe(true);
+  });
+
+  it("E7: 全局快捷命令面板按组件作用域与中英文关键词精确检索", () => {
+    expect(filterQuickCommands("ocr", "pdf").some((c) => c.id === "pdfocr")).toBe(true);
+    expect(filterQuickCommands("ocr", "et").some((c) => c.id === "pdfocr")).toBe(false);
+    expect(filterQuickCommands("规划求解", "et").some((c) => c.id === "whatif" && c.payload === "solver")).toBe(true);
+    expect(filterQuickCommands("另存为", "wpp").some((c) => c.id === "FileSaveAs")).toBe(true);
   });
 });
