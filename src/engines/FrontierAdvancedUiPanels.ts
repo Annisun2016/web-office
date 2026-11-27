@@ -1,5 +1,6 @@
 import type { PdfEncryptDictionaryInfo } from "./PdfFrontierSecurityColorOcrEngine";
 import type { SmartArtLayoutKind } from "./WppFrontierAnimationAndMediaEngine";
+import { runBatchDocumentJobs, slimOfficeZipDocumentImages } from "./DocumentSlimAndBatchToolsEngine";
 
 export interface PivotCalculatedFieldSpec {
   readonly name: string;
@@ -231,6 +232,47 @@ export function openWriterMailMergeMappingModal(
     });
     onApplyMapping(mapping);
     overlay.remove();
+  });
+  return overlay;
+}
+
+/** 极致优化: 文档瘦身与批量处理可视化交互弹窗。 */
+export function openDocumentSlimAndBatchModal(
+  onDownloadSlimmed?: (fileName: string, bytes: Uint8Array) => void
+): HTMLElement {
+  document.getElementById("wo-doc-slim-batch-modal")?.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "wo-doc-slim-batch-modal";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:10000;";
+  overlay.innerHTML =
+    `<div style="background:#fff;border-radius:10px;padding:18px;width:460px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:13px;">` +
+    `<h3 style="margin:0 0 8px;font-size:15px;">文档瘦身与批量处理工具箱</h3>` +
+    `<p style="margin:0 0 10px;color:#475569;">支持对多份 .docx / .xlsx / .pptx 执行内嵌媒体压缩瘦身与批量导出。</p>` +
+    `<input id="wo-slim-files" type="file" multiple accept=".docx,.xlsx,.pptx" style="width:100%;margin-bottom:10px;"/>` +
+    `<div id="wo-slim-status" style="min-height:22px;color:#15803d;margin-bottom:12px;">请选择待处理文档</div>` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-slim-close" type="button">关闭</button>` +
+    `<button id="wo-slim-run" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:4px;">开始批量瘦身</button></div></div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector("#wo-slim-close")?.addEventListener("click", () => overlay.remove());
+  overlay.querySelector("#wo-slim-run")?.addEventListener("click", () => {
+    const fileInput = overlay.querySelector<HTMLInputElement>("#wo-slim-files");
+    const statusEl = overlay.querySelector<HTMLElement>("#wo-slim-status");
+    const files = Array.from(fileInput?.files ?? []);
+    if (files.length === 0) {
+      if (statusEl) statusEl.textContent = "请先选择至少一个文档文件";
+      return;
+    }
+    void Promise.all(files.map(async (f, i) => ({ id: String(i), fileName: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })))
+      .then((inputs) => runBatchDocumentJobs(
+        inputs,
+        async (item) => (await slimOfficeZipDocumentImages(item.bytes)).outputBytes,
+        (done, total) => { if (statusEl) statusEl.textContent = `正在处理 (${done}/${total})...`; }
+      ))
+      .then((results) => {
+        const okItems = results.filter((r) => r.ok && r.outputBytes);
+        for (const ok of okItems) onDownloadSlimmed?.(ok.fileName, ok.outputBytes!);
+        if (statusEl) statusEl.textContent = `批量瘦身完成：成功 ${okItems.length}/${results.length} 个文件`;
+      });
   });
   return overlay;
 }

@@ -5,6 +5,7 @@
 import { showCommandExecutionToast } from "../components/RibbonPopupMenu";
 import {
   createWriterMacroRecorderPanel,
+  openDocumentSlimAndBatchModal,
   openWriterMailMergeMappingModal
 } from "./FrontierAdvancedUiPanels";
 import { isEnglishLocale } from "../i18n";
@@ -115,6 +116,14 @@ function dispatchMathOleAndMacro(host: DeepParityDispatchHost): boolean {
       openWriterMailMergeMappingModal(["姓名", "部门", "日期"], ["姓名", "部门"], (mapping) => {
         showCommandExecutionToast(isEn ? "Mail merge mapping applied" : `邮件合并映射已应用 (${Object.keys(mapping).length} 项)`);
         onCommitMutation?.();
+      });
+    }
+    return true;
+  }
+  if (norm === "docslimbatch") {
+    if (typeof document !== "undefined") {
+      openDocumentSlimAndBatchModal((fileName) => {
+        showCommandExecutionToast(isEn ? `Slimmed ${fileName}` : `已完成瘦身处理：${fileName}`);
       });
     }
     return true;

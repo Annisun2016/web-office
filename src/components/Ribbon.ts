@@ -1093,7 +1093,8 @@ function buildFrontierAdvancedToolsGroup(compKind: WoComponentKind, activeTabId:
   const controlsByComp: Record<WoComponentKind, UiRibbonControl[]> = {
     writer: [
       makeRibbonActionControl("macrorecorderpanel", isEn ? "Macro Recorder" : "宏录制器", "writer"),
-      makeRibbonActionControl("mailmergemapping", isEn ? "Mail Merge Map" : "邮件合并映射", "writer")
+      makeRibbonActionControl("mailmergemapping", isEn ? "Mail Merge Map" : "邮件合并映射", "writer"),
+      makeRibbonActionControl("docslimbatch", isEn ? "Slim & Batch" : "文档瘦身批处理", "writer")
     ],
     et: [
       makeRibbonActionControl("slicerfloatingcard", isEn ? "Slicer Card" : "切片器卡片", "et"),

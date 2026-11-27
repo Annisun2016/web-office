@@ -21,6 +21,10 @@ import {
   computePinchZoomPercent,
   computeStylusPressureStrokeWidth
 } from "../TouchGestureAndPrintStyleEngine";
+import {
+  RealtimeCollabSessionClient,
+  type CollabRealtimeWireEnvelope
+} from "../RealtimeCollabPresenceOverlay";
 
 const ENC = new TextEncoder();
 
@@ -129,5 +133,24 @@ describe("E1..E5 扩展格式、CRDT 协同、PDF 版面重建、文档瘦身与
     expect(computeStylusPressureStrokeWidth(4, 0.2, "mouse")).toBe(4);
     expect(computePinchZoomPercent(100, 150, 100)).toBe(150);
     expect(computePinchZoomPercent(100, 10, 100)).toBe(25);
+  });
+
+  it("E6: 实时协作会话客户端通过 collab:op 与 collab:cursor 协议双端同步收敛", () => {
+    const wireFromA: CollabRealtimeWireEnvelope[] = [];
+    const wireFromB: CollabRealtimeWireEnvelope[] = [];
+    const clientA = new RealtimeCollabSessionClient("site-A", (msg) => wireFromA.push(msg));
+    const clientB = new RealtimeCollabSessionClient("site-B", (msg) => wireFromB.push(msg));
+
+    clientA.broadcastTextInsert(0, "你");
+    clientA.broadcastTextInsert(1, "好");
+    clientB.broadcastCellUpdate({ coord: "B2", value: "99", timestamp: 500, siteId: "site-B" });
+    clientB.broadcastCursor({ userId: "u-b", displayName: "李四", colorHex: "#16a34a", anchorOffset: 2, focusOffset: 2, updatedAtMs: Date.now() });
+
+    for (const msg of wireFromA) clientB.receiveWireEnvelope(msg);
+    for (const msg of wireFromB) clientA.receiveWireEnvelope(msg);
+
+    expect(clientB.textCrdt.toText()).toBe("你好");
+    expect(clientA.sheetCrdt.snapshotCells().B2).toBe("99");
+    expect(clientA.presence.listActivePeers().some((p) => p.displayName === "李四")).toBe(true);
   });
 });

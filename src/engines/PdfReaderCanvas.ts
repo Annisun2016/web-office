@@ -7,6 +7,7 @@ import {
   convertCmykToSrgb,
   convertSeparationTintToSrgb
 } from "./PdfFrontierSecurityColorOcrEngine";
+import { reconstructPdfGeometricLayout } from "./PdfLayoutReconstructionEngine";
 import {
   canActiveEditorDownload,
   canActiveEditorPrint,
@@ -876,7 +877,15 @@ export function exportActivePdfPagesToWriterHtml(): string {
   ensurePdfPagesReady();
   return pdfPagesStore
     .map((pg) => {
-      const pTags = pg.plainParagraphs.map((txt) => `<p>${escapePdfHtml(txt)}</p>`).join("");
+      const spans = pg.plainParagraphs.map((txt, idx) => ({
+        text: txt,
+        x: 40,
+        y: 80 + idx * 20,
+        width: Math.min(500, txt.length * 10),
+        height: 14,
+        fontSize: idx === 0 && txt.length < 30 ? 15 : 11
+      }));
+      const reconstructed = spans.length > 0 ? reconstructPdfGeometricLayout(spans, 595).reconstructedHtml : "";
       const tblRows = pg.tableRows
         .filter((rowCells) => rowCells.length >= 2)
         .map(
@@ -885,7 +894,7 @@ export function exportActivePdfPagesToWriterHtml(): string {
         )
         .join("");
       const tblBlock = tblRows ? `<table style="width:100%;border-collapse:collapse;margin:12px 0;">${tblRows}</table>` : "";
-      return `<h2>${escapePdfHtml(pg.pageTitle)}</h2>${pTags}${tblBlock}`;
+      return `<h2>${escapePdfHtml(pg.pageTitle)}</h2>${reconstructed}${tblBlock}`;
     })
     .join("<hr/>");
 }
