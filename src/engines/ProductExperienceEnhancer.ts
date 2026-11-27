@@ -166,24 +166,31 @@ export function openLocalSnapshotTimelineModal(
   onRestoreHtml: (restoredHtml: string, label: string) => void
 ): HTMLElement {
   document.getElementById("wo-snapshot-timeline-modal")?.remove();
+  const isDark = document.documentElement.dataset.dsTheme === "dark";
+  const cardBg = isDark ? "#1e293b" : "#ffffff";
+  const subBg = isDark ? "#0f172a" : "#ffffff";
+  const borderClr = isDark ? "#334155" : "#e2e8f0";
+  const textClr = isDark ? "#f1f5f9" : "#0f172a";
+  const mutedClr = isDark ? "#94a3b8" : "#64748b";
   const overlay = document.createElement("div");
   overlay.id = "wo-snapshot-timeline-modal";
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10050;";
+  overlay.className = "wo-modal-backdrop";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10050;";
   const renderModal = (): void => {
     const snaps = listLocalDocSnapshots(docKey);
     const itemsHtml = snaps.length === 0
-      ? `<div style="padding:20px;text-align:center;color:#94a3b8;">暂无本地快照，点击上方按钮立即创建一个快照</div>`
+      ? `<div style="padding:20px;text-align:center;color:${mutedClr};">暂无本地快照，点击上方按钮立即创建一个快照</div>`
       : snaps.map((s) =>
-          `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px;">` +
-          `<div><div style="font-weight:600;color:#0f172a;">${s.label}</div><div style="font-size:11px;color:#64748b;">${s.createdAtIso.slice(0, 19).replace("T", " ")} · ${s.charCount} 字</div></div>` +
-          `<button data-restore-id="${s.id}" type="button" style="padding:4px 10px;border:1px solid #2563eb;border-radius:5px;background:#eff6ff;color:#1d4ed8;cursor:pointer;">恢复</button></div>`
+          `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid ${borderClr};border-radius:8px;margin-bottom:6px;background:${subBg};">` +
+          `<div><div style="font-weight:600;color:${textClr};">${s.label}</div><div style="font-size:11px;color:${mutedClr};">${s.createdAtIso.slice(0, 19).replace("T", " ")} · ${s.charCount} 字</div></div>` +
+          `<button data-restore-id="${s.id}" type="button" style="padding:4px 10px;border:1px solid #2563eb;border-radius:5px;background:${isDark ? "rgba(37,99,235,0.22)" : "#eff6ff"};color:${isDark ? "#93c5fd" : "#1d4ed8"};cursor:pointer;">恢复</button></div>`
         ).join("");
     overlay.innerHTML =
-      `<div style="background:#fff;border-radius:12px;padding:20px;width:480px;max-width:92vw;box-shadow:0 20px 50px rgba(15,23,42,.24);font-size:13px;">` +
-      `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="margin:0;font-size:15px;">本地版本快照时光机</h3>` +
+      `<div style="background:${cardBg};border:1px solid ${borderClr};border-radius:12px;padding:20px;width:480px;max-width:92vw;box-shadow:0 20px 50px rgba(15,23,42,.36);font-size:13px;color:${textClr};">` +
+      `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="margin:0;font-size:15px;color:${textClr};">本地版本快照时光机</h3>` +
       `<button id="wo-snap-create" type="button" style="background:#2563eb;color:#fff;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;">+ 立即拍快照</button></div>` +
       `<div style="max-height:300px;overflow-y:auto;margin-bottom:12px;">${itemsHtml}</div>` +
-      `<div style="display:flex;justify-content:flex-end;"><button id="wo-snap-close" type="button" style="padding:6px 14px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">关闭</button></div></div>`;
+      `<div style="display:flex;justify-content:flex-end;"><button id="wo-snap-close" type="button" style="padding:6px 14px;border:1px solid ${borderClr};border-radius:6px;background:${subBg};color:${textClr};cursor:pointer;">关闭</button></div></div>`;
     overlay.querySelector("#wo-snap-close")?.addEventListener("click", () => overlay.remove());
     overlay.querySelector("#wo-snap-create")?.addEventListener("click", () => {
       saveLocalDocSnapshot(docKey, currentHtml);
@@ -206,19 +213,27 @@ export function openDocumentTemplateGalleryModal(
   onPickTemplate: (tpl: BuiltinOfficeTemplate) => void
 ): HTMLElement {
   document.getElementById("wo-template-gallery-modal")?.remove();
+  const isDark = document.documentElement.dataset.dsTheme === "dark";
+  const cardBg = isDark ? "#1e293b" : "#ffffff";
+  const tileBg = isDark ? "#0f172a" : "#f8fafc";
+  const borderClr = isDark ? "#334155" : "#e2e8f0";
+  const textClr = isDark ? "#f1f5f9" : "#0f172a";
+  const mutedClr = isDark ? "#94a3b8" : "#64748b";
+  const accentClr = isDark ? "#60a5fa" : "#2563eb";
   const overlay = document.createElement("div");
   overlay.id = "wo-template-gallery-modal";
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10050;";
+  overlay.className = "wo-modal-backdrop";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10050;";
   const cardsHtml = BUILTIN_OFFICE_TEMPLATES.map((tpl) =>
-    `<button data-tpl-id="${tpl.id}" type="button" style="text-align:left;padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;cursor:pointer;">` +
-    `<div style="font-size:11px;color:#2563eb;font-weight:600;margin-bottom:4px;">${tpl.category}</div>` +
-    `<div style="font-weight:600;color:#0f172a;margin-bottom:4px;">${tpl.title}</div>` +
-    `<div style="font-size:11px;color:#64748b;line-height:1.4;">${tpl.description}</div></button>`
+    `<button data-tpl-id="${tpl.id}" type="button" style="text-align:left;padding:12px;border:1px solid ${borderClr};border-radius:10px;background:${tileBg};cursor:pointer;">` +
+    `<div style="font-size:11px;color:${accentClr};font-weight:600;margin-bottom:4px;">${tpl.category}</div>` +
+    `<div style="font-weight:600;color:${textClr};margin-bottom:4px;">${tpl.title}</div>` +
+    `<div style="font-size:11px;color:${mutedClr};line-height:1.4;">${tpl.description}</div></button>`
   ).join("");
   overlay.innerHTML =
-    `<div style="background:#fff;border-radius:12px;padding:20px;width:580px;max-width:94vw;box-shadow:0 20px 50px rgba(15,23,42,.24);font-size:13px;">` +
-    `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h3 style="margin:0;font-size:15px;">精选办公模板中心</h3>` +
-    `<button id="wo-tpl-close" type="button" style="border:none;background:transparent;color:#64748b;cursor:pointer;font-size:16px;">×</button></div>` +
+    `<div style="background:${cardBg};border:1px solid ${borderClr};border-radius:12px;padding:20px;width:580px;max-width:94vw;box-shadow:0 20px 50px rgba(15,23,42,.36);font-size:13px;color:${textClr};">` +
+    `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h3 style="margin:0;font-size:15px;color:${textClr};">精选办公模板中心</h3>` +
+    `<button id="wo-tpl-close" type="button" style="border:none;background:transparent;color:${mutedClr};cursor:pointer;font-size:16px;">×</button></div>` +
     `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">${cardsHtml}</div></div>`;
   document.body.appendChild(overlay);
   overlay.querySelector("#wo-tpl-close")?.addEventListener("click", () => overlay.remove());
@@ -238,24 +253,31 @@ export function openSheetQualityProfilerModal(
   onJumpToCoord?: (coord: string) => void
 ): HTMLElement {
   document.getElementById("wo-sheet-profiler-modal")?.remove();
+  const isDark = document.documentElement.dataset.dsTheme === "dark";
+  const cardBg = isDark ? "#1e293b" : "#ffffff";
+  const tileBg = isDark ? "#0f172a" : "#f8fafc";
+  const borderClr = isDark ? "#334155" : "#e2e8f0";
+  const textClr = isDark ? "#f1f5f9" : "#0f172a";
+  const mutedClr = isDark ? "#94a3b8" : "#475569";
   const profile = profileSpreadsheetQuality(cells);
   const overlay = document.createElement("div");
   overlay.id = "wo-sheet-profiler-modal";
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10050;";
+  overlay.className = "wo-modal-backdrop";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10050;";
   const errBadges = profile.formulaErrorCoords.length === 0
-    ? `<span style="color:#15803d;">未发现公式错误</span>`
+    ? `<span style="color:${isDark ? "#4ade80" : "#15803d"};">未发现公式错误</span>`
     : profile.formulaErrorCoords.map((c) =>
-        `<button data-jump-coord="${c}" type="button" style="padding:3px 8px;margin:2px;border:1px solid #fca5a5;background:#fef2f2;color:#b91c1c;border-radius:4px;cursor:pointer;">${c}</button>`
+        `<button data-jump-coord="${c}" type="button" style="padding:3px 8px;margin:2px;border:1px solid #fca5a5;background:${isDark ? "rgba(185,28,28,0.2)" : "#fef2f2"};color:${isDark ? "#fca5a5" : "#b91c1c"};border-radius:4px;cursor:pointer;">${c}</button>`
       ).join("");
   overlay.innerHTML =
-    `<div style="background:#fff;border-radius:12px;padding:20px;width:440px;box-shadow:0 20px 50px rgba(15,23,42,.24);font-size:13px;">` +
-    `<h3 style="margin:0 0 12px;font-size:15px;">工作表数据诊断 — ${sheetName}</h3>` +
+    `<div style="background:${cardBg};border:1px solid ${borderClr};border-radius:12px;padding:20px;width:440px;box-shadow:0 20px 50px rgba(15,23,42,.36);font-size:13px;color:${textClr};">` +
+    `<h3 style="margin:0 0 12px;font-size:15px;color:${textClr};">工作表数据诊断 — ${sheetName}</h3>` +
     `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">` +
-    `<div style="padding:8px;background:#f8fafc;border-radius:6px;">非空单元格：<strong>${profile.nonEmptyCells}</strong></div>` +
-    `<div style="padding:8px;background:#f8fafc;border-radius:6px;">数值均值：<strong>${profile.mean}</strong></div>` +
-    `<div style="padding:8px;background:#f8fafc;border-radius:6px;">数值单元格：<strong>${profile.numericCount}</strong></div>` +
-    `<div style="padding:8px;background:#f8fafc;border-radius:6px;">重复值数量：<strong>${profile.duplicateCount}</strong></div></div>` +
-    `<div style="margin-bottom:14px;"><div style="font-size:12px;color:#475569;margin-bottom:6px;">公式异常定位（点击直达）：</div><div>${errBadges}</div></div>` +
+    `<div style="padding:8px;background:${tileBg};border-radius:6px;">非空单元格：<strong>${profile.nonEmptyCells}</strong></div>` +
+    `<div style="padding:8px;background:${tileBg};border-radius:6px;">数值均值：<strong>${profile.mean}</strong></div>` +
+    `<div style="padding:8px;background:${tileBg};border-radius:6px;">数值单元格：<strong>${profile.numericCount}</strong></div>` +
+    `<div style="padding:8px;background:${tileBg};border-radius:6px;">重复值数量：<strong>${profile.duplicateCount}</strong></div></div>` +
+    `<div style="margin-bottom:14px;"><div style="font-size:12px;color:${mutedClr};margin-bottom:6px;">公式异常定位（点击直达）：</div><div>${errBadges}</div></div>` +
     `<div style="display:flex;justify-content:flex-end;"><button id="wo-sp-close" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;">关闭</button></div></div>`;
   document.body.appendChild(overlay);
   overlay.querySelector("#wo-sp-close")?.addEventListener("click", () => overlay.remove());

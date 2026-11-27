@@ -289,7 +289,7 @@ html.wo-touch-ui-mode .wo-popup-item { padding: 8px 14px; min-height: 34px; }
   z-index: 9999;
   min-width: 176px;
   max-width: 280px;
-  max-height: 380px;
+  max-height: min(560px, 78vh);
   overflow-y: auto;
   background: #ffffff;
   border: 1px solid #cfd6e2;
@@ -4042,6 +4042,32 @@ html[data-ds-theme="dark"] .et-nav-node-btn.is-active {
 
 html[data-ds-theme="dark"] .ribbon-ctrl-btn svg {
   color: #e2e8f0;
+}
+
+html[data-ds-theme="dark"] .ribbon-ctrl-btn img {
+  filter: brightness(0) invert(0.92);
+}
+
+.ribbon-pdf-zoom-input {
+  border-radius: 4px 0 0 4px !important;
+  border-right: none !important;
+}
+
+.ribbon-pdf-zoom-select {
+  width: 20px !important;
+  min-width: 20px !important;
+  padding: 0 2px !important;
+  border-radius: 0 4px 4px 0 !important;
+  color: transparent !important;
+}
+
+.ribbon-pdf-zoom-select option {
+  color: #1f2329;
+}
+
+html[data-ds-theme="dark"] .ribbon-pdf-zoom-select option {
+  color: #f1f5f9;
+  background: #1e293b;
 }
 
 html[data-ds-theme="dark"] .wo-modal-dialog input,

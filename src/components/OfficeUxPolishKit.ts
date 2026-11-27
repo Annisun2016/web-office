@@ -112,24 +112,33 @@ export const OFFICE_SHORTCUT_CHEATSHEET_GROUPS: readonly ShortcutCheatsheetGroup
 
 export function openOfficeShortcutsCheatsheetModal(): HTMLElement {
   document.getElementById("wo-shortcuts-cheatsheet-modal")?.remove();
+  const isDark = document.documentElement.dataset.dsTheme === "dark";
+  const cardBg = isDark ? "#1e293b" : "#ffffff";
+  const borderClr = isDark ? "#334155" : "#f1f5f9";
+  const textClr = isDark ? "#f1f5f9" : "#0f172a";
+  const descClr = isDark ? "#cbd5e1" : "#334155";
+  const kbdBg = isDark ? "#0f172a" : "#f8fafc";
+  const kbdBorder = isDark ? "#475569" : "#cbd5e1";
+  const accentClr = isDark ? "#60a5fa" : "#1d4ed8";
   const overlay = document.createElement("div");
   overlay.id = "wo-shortcuts-cheatsheet-modal";
+  overlay.className = "wo-modal-backdrop";
   overlay.style.cssText =
-    "position:fixed;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(2px);" +
+    "position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);" +
     "display:flex;align-items:center;justify-content:center;z-index:10050;";
   const groupsHtml = OFFICE_SHORTCUT_CHEATSHEET_GROUPS.map((grp) => {
     const rows = grp.items.map(([k, desc]) =>
-      `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9;">` +
-      `<span style="color:#334155;">${desc}</span>` +
-      `<kbd style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:5px;padding:2px 7px;font-size:11px;color:#0f172a;">${k}</kbd></div>`
+      `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid ${borderClr};">` +
+      `<span style="color:${descClr};">${desc}</span>` +
+      `<kbd style="background:${kbdBg};border:1px solid ${kbdBorder};border-radius:5px;padding:2px 7px;font-size:11px;color:${textClr};">${k}</kbd></div>`
     ).join("");
-    return `<div style="margin-bottom:12px;"><div style="font-weight:600;color:#1d4ed8;margin-bottom:6px;font-size:12px;">${grp.title}</div>${rows}</div>`;
+    return `<div style="margin-bottom:12px;"><div style="font-weight:600;color:${accentClr};margin-bottom:6px;font-size:12px;">${grp.title}</div>${rows}</div>`;
   }).join("");
   overlay.innerHTML =
-    `<div style="background:#fff;border-radius:12px;padding:20px;width:460px;max-width:92vw;box-shadow:0 20px 50px rgba(15,23,42,.24);font-size:13px;">` +
+    `<div style="background:${cardBg};border:1px solid ${kbdBorder};border-radius:12px;padding:20px;width:460px;max-width:92vw;box-shadow:0 20px 50px rgba(15,23,42,.36);font-size:13px;color:${textClr};">` +
     `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">` +
-    `<h3 style="margin:0;font-size:15px;color:#0f172a;">办公快捷键速查</h3>` +
-    `<button id="wo-sc-close" type="button" style="border:none;background:transparent;color:#64748b;cursor:pointer;font-size:16px;">×</button></div>` +
+    `<h3 style="margin:0;font-size:15px;color:${textClr};">办公快捷键速查</h3>` +
+    `<button id="wo-sc-close" type="button" style="border:none;background:transparent;color:#94a3b8;cursor:pointer;font-size:16px;">×</button></div>` +
     `${groupsHtml}</div>`;
   document.body.appendChild(overlay);
   const close = (): void => { overlay.remove(); document.removeEventListener("keydown", onKey); };

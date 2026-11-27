@@ -116,6 +116,9 @@ const SPLIT_ACTION_CONTROL_IDS = new Set([
   "sp_Find",
   "m_Find_Select",
   "WppFind",
+  "NewSlide",
+  "NewSlideMenu",
+  "InsertNewSlideMenu",
   "sp_AutoSum_Home",
   "sp_AutoSum_01",
   "sp_Merge",
@@ -500,7 +503,7 @@ function createPdfZoomInlineWidget(
   wrap.className = "ribbon-inline-pdf-zoom";
   wrap.dataset.woCtrlId = ctrl.id;
   wrap.title = t("shell.ribbon.pdfZoomTitle");
-  wrap.style.cssText = "display:inline-flex;align-items:center;gap:2px;height:24px;";
+  wrap.style.cssText = "display:inline-flex;align-items:center;gap:0;height:24px;";
   const curText = `${getLastRenderedPdfZoom()}%`;
   const input = Object.assign(document.createElement("input"), {
     type: "text",
