@@ -78,6 +78,7 @@ import {
   decryptPdfBytesByPasswordLazy,
   inspectZipVbaAndActiveXAssetsLazy
 } from "./engines/OfficeBinaryImportExportBridge";
+import { ensureHybridMediaPrintStylesInjected } from "./engines/TouchGestureAndPrintStyleEngine";
 import {
   clearTabHistory,
   getTabHistoryCounts,
@@ -1224,6 +1225,52 @@ async function importPdfBinaryDocument(state: AppRuntimeState, file: File): Prom
   }
 }
 
+async function importExtendedFormatDocument(
+  state: AppRuntimeState,
+  file: File,
+  lowerName: string
+): Promise<boolean> {
+  if (!lowerName.endsWith(".ofd") && !lowerName.endsWith(".rtf") && !lowerName.endsWith(".odt") && !lowerName.endsWith(".ods") && !lowerName.endsWith(".odp")) {
+    return false;
+  }
+  const codec = await import("./engines/ExtendedOfficeFormatsCodec");
+  if (lowerName.endsWith(".rtf")) {
+    const parsed = codec.parseRtfTextToHtml(await file.text());
+    const rec = createAndSwitchToNewTab(state, "writer", file.name);
+    rec.writerHtml = parsed.html;
+    recordRecentDocumentEntry(file.name, "writer");
+    return true;
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (lowerName.endsWith(".ofd")) {
+    const parsed = await codec.parseOfdArchiveBytes(bytes);
+    const rec = createAndSwitchToNewTab(state, "writer", file.name);
+    rec.writerHtml = parsed.fullHtml;
+    recordRecentDocumentEntry(file.name, "writer");
+    return true;
+  }
+  if (lowerName.endsWith(".odt")) {
+    const parsed = await codec.parseOdtArchiveBytes(bytes);
+    const rec = createAndSwitchToNewTab(state, "writer", file.name);
+    rec.writerHtml = parsed.html;
+    recordRecentDocumentEntry(file.name, "writer");
+    return true;
+  }
+  if (lowerName.endsWith(".ods")) {
+    const parsed = await codec.parseOdsArchiveBytes(bytes);
+    const rec = createAndSwitchToNewTab(state, "et", file.name);
+    rec.etState = { selectedCoord: "A1", selectionEndCoord: "A1", activeSheetIndex: 0, sheets: [{ sheetName: parsed.sheetName, cells: parsed.cells, styles: {}, merges: {} }] };
+    recordRecentDocumentEntry(file.name, "et");
+    return true;
+  }
+  const slides = await codec.parseOdpArchiveBytes(bytes);
+  const rec = createAndSwitchToNewTab(state, "wpp", file.name);
+  rec.wppSlides = slides.map((s, idx) => ({ slideId: `odp-${idx + 1}`, headline: s.texts[0] ?? `Slide ${idx + 1}`, subtitle: s.texts[1] ?? "", bullets: s.texts.slice(2), speakerNotes: "" }));
+  rec.activeSlideIndex = 0;
+  recordRecentDocumentEntry(file.name, "wpp");
+  return true;
+}
+
 async function processImportedBinaryFile(state: AppRuntimeState, file: File): Promise<void> {
   const lowerName = file.name.toLowerCase();
   if (lowerName.endsWith(".pdf")) {
@@ -1234,8 +1281,17 @@ async function processImportedBinaryFile(state: AppRuntimeState, file: File): Pr
     renderApp(state);
     return;
   }
+  if (await importExtendedFormatDocument(state, file, lowerName)) {
+    renderApp(state);
+    return;
+  }
   if (await importOfficeZipDocument(state, file, lowerName)) {
-    recordRecentDocumentEntry(file.name, lowerName.endsWith(".xlsx") ? "et" : lowerName.endsWith(".pptx") ? "wpp" : "writer");
+    const recentKind = lowerName.endsWith(".xlsx") || lowerName.endsWith(".xlsm")
+      ? "et"
+      : lowerName.endsWith(".pptx") || lowerName.endsWith(".pptm")
+        ? "wpp"
+        : "writer";
+    recordRecentDocumentEntry(file.name, recentKind);
     renderApp(state);
     return;
   }
@@ -1266,7 +1322,7 @@ function triggerLocalFileImport(state: AppRuntimeState): void {
   input.id = "wo-hidden-local-file-input";
   input.type = "file";
   input.style.display = "none";
-  input.accept = ".docx,.doc,.xlsx,.xls,.pptx,.ppt,.pdf,.csv,.tsv,.html,.htm,.txt,.md";
+  input.accept = ".docx,.docm,.doc,.xlsx,.xlsm,.xls,.pptx,.pptm,.ppt,.pdf,.ofd,.rtf,.odt,.ods,.odp,.csv,.tsv,.html,.htm,.txt,.md";
   document.body.appendChild(input);
   input.addEventListener("change", () => {
     const file = input.files?.[0];
@@ -3590,6 +3646,7 @@ export interface BootstrapWoOptions {
 }
 
 export async function bootstrapWoApplication(options?: BootstrapWoOptions): Promise<void> {
+  ensureHybridMediaPrintStylesInjected();
   const response = await fetch(BUNDLE_ENDPOINT);
   if (!response.ok) {
     throw new Error(t("shell.status.bundleLoadError", { endpoint: BUNDLE_ENDPOINT, status: response.status }));
