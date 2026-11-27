@@ -16,7 +16,19 @@ export interface InteractiveTriggerSequence {
   readonly effectName: string;
 }
 
-export type SmartArtLayoutKind = "list" | "process" | "cycle" | "hierarchy" | "matrix";
+export type SmartArtLayoutKind =
+  | "list"
+  | "process"
+  | "cycle"
+  | "hierarchy"
+  | "matrix"
+  | "pyramid"
+  | "funnel"
+  | "relationship"
+  | "timeline"
+  | "orgchart"
+  | "comparison"
+  | "radial";
 
 export interface SmartArtNodeBox {
   readonly id: string;
@@ -159,7 +171,49 @@ export function layoutSmartArtNodes(
       height: cellH - 12
     }));
   }
-  if (kind === "hierarchy" && items.length > 1) {
+  if (kind === "pyramid" || kind === "funnel") {
+    const rowH = Math.floor((canvasHeight - 40) / count);
+    return items.map((text, idx) => {
+      const ratio = kind === "pyramid" ? (idx + 1) / count : (count - idx) / count;
+      const w = Math.max(90, Math.round((canvasWidth - 60) * ratio));
+      return { id: `sa-${idx}`, text, x: Math.round((canvasWidth - w) / 2), y: 20 + idx * rowH, width: w, height: Math.max(24, rowH - 8) };
+    });
+  }
+  if (kind === "timeline") {
+    const stepW = Math.floor((canvasWidth - 40) / count);
+    return items.map((text, idx) => ({
+      id: `sa-${idx}`,
+      text,
+      x: 20 + idx * stepW,
+      y: idx % 2 === 0 ? 60 : Math.round(canvasHeight * 0.56),
+      width: Math.max(70, stepW - 12),
+      height: 54
+    }));
+  }
+  if (kind === "radial" && items.length > 1) {
+    const cx = canvasWidth / 2;
+    const cy = canvasHeight / 2;
+    const radius = Math.min(canvasWidth, canvasHeight) * 0.35;
+    return items.map((text, idx) => {
+      if (idx === 0) return { id: "sa-0", text, x: Math.round(cx - 56), y: Math.round(cy - 24), width: 112, height: 48 };
+      const angle = ((idx - 1) / (items.length - 1)) * Math.PI * 2 - Math.PI / 2;
+      return { id: `sa-${idx}`, text, x: Math.round(cx + Math.cos(angle) * radius - 48), y: Math.round(cy + Math.sin(angle) * radius - 20), width: 96, height: 40 };
+    });
+  }
+  if (kind === "comparison" || kind === "relationship") {
+    const halfW = Math.floor((canvasWidth - 60) / 2);
+    const rowsPerCol = Math.max(1, Math.ceil(count / 2));
+    const rowH = Math.floor((canvasHeight - 40) / rowsPerCol);
+    return items.map((text, idx) => ({
+      id: `sa-${idx}`,
+      text,
+      x: idx % 2 === 0 ? 20 : 40 + halfW,
+      y: 20 + Math.floor(idx / 2) * rowH,
+      width: halfW,
+      height: Math.max(28, rowH - 10)
+    }));
+  }
+  if ((kind === "hierarchy" || kind === "orgchart") && items.length > 1) {
     const childrenCount = items.length - 1;
     const childW = Math.floor((canvasWidth - 40) / childrenCount);
     return items.map((text, idx) => idx === 0
@@ -172,6 +226,77 @@ export function layoutSmartArtNodes(
     ? { id: `sa-${idx}`, text, x: 20 + idx * Math.floor((canvasWidth - 40) / count), y: Math.round(canvasHeight / 2 - 30), width: Math.floor((canvasWidth - 40) / count) - 16, height: 60 }
     : { id: `sa-${idx}`, text, x: 30, y: 20 + idx * Math.floor((canvasHeight - 40) / count), width: canvasWidth - 60, height: Math.floor((canvasHeight - 40) / count) - 10 }
   );
+}
+
+export interface WppTimelineTrackItem {
+  readonly id: string;
+  readonly label: string;
+  readonly trigger: "onClick" | "withPrevious" | "afterPrevious";
+  readonly delayMs: number;
+  readonly durationMs: number;
+}
+
+/** P4-02: 可视化动画时间轴轨道编辑面板（支持触发方式、延迟与时长编排）。 */
+export function openWppAnimationTimelineModal(
+  initialTracks: readonly WppTimelineTrackItem[],
+  onApply: (tracks: WppTimelineTrackItem[]) => void
+): HTMLElement {
+  document.getElementById("wo-wpp-timeline-modal")?.remove();
+  const tracks: WppTimelineTrackItem[] = initialTracks.map((t) => ({ ...t }));
+  const overlay = document.createElement("div");
+  overlay.id = "wo-wpp-timeline-modal";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:10000;";
+  const rowsHtml = tracks.map((tr, i) =>
+    `<div data-tl-row="${i}" style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">` +
+    `<span style="width:90px;">${tr.label}</span>` +
+    `<select data-tl-trig="${i}"><option value="onClick"${tr.trigger === "onClick" ? " selected" : ""}>单击</option><option value="withPrevious"${tr.trigger === "withPrevious" ? " selected" : ""}>同时</option><option value="afterPrevious"${tr.trigger === "afterPrevious" ? " selected" : ""}>之后</option></select>` +
+    `<input data-tl-delay="${i}" type="number" value="${tr.delayMs}" style="width:70px;"/>ms` +
+    `<input data-tl-dur="${i}" type="number" value="${tr.durationMs}" style="width:70px;"/>ms</div>`
+  ).join("");
+  overlay.innerHTML = `<div style="background:#fff;border-radius:10px;padding:18px;width:480px;font-size:13px;"><h3 style="margin:0 0 10px;font-size:15px;">动画时间轴轨道编辑</h3>${rowsHtml}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;"><button id="wo-tl-cancel" type="button">取消</button><button id="wo-tl-ok" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:4px;">应用时间轴</button></div></div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector("#wo-tl-cancel")?.addEventListener("click", () => overlay.remove());
+  overlay.querySelector("#wo-tl-ok")?.addEventListener("click", () => {
+    const next = tracks.map((tr, i) => ({
+      ...tr,
+      trigger: (overlay.querySelector<HTMLSelectElement>(`[data-tl-trig="${i}"]`)?.value ?? tr.trigger) as WppTimelineTrackItem["trigger"],
+      delayMs: Number(overlay.querySelector<HTMLInputElement>(`[data-tl-delay="${i}"]`)?.value ?? tr.delayMs) || 0,
+      durationMs: Number(overlay.querySelector<HTMLInputElement>(`[data-tl-dur="${i}"]`)?.value ?? tr.durationMs) || 300
+    }));
+    onApply(next);
+    overlay.remove();
+  });
+  return overlay;
+}
+
+export interface PresenterSyncPayload {
+  readonly slideIndex: number;
+  readonly totalSlides: number;
+  readonly headline: string;
+  readonly speakerNotes: string;
+  readonly elapsedSec: number;
+}
+
+/** P4-02: 基于 BroadcastChannel 的演讲者双屏备注视图同步器。 */
+export function createPresenterDualScreenSync(
+  channelName = "wo-presenter-dual-screen",
+  onSync?: (payload: PresenterSyncPayload) => void
+): { broadcast: (payload: PresenterSyncPayload) => void; close: () => void } {
+  const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(channelName) : null;
+  if (channel && onSync) {
+    channel.onmessage = (ev: MessageEvent<PresenterSyncPayload>) => {
+      if (ev.data && typeof ev.data.slideIndex === "number") onSync(ev.data);
+    };
+  }
+  return {
+    broadcast: (payload: PresenterSyncPayload): void => {
+      channel?.postMessage(payload);
+      if (!channel) onSync?.(payload);
+    },
+    close: (): void => {
+      channel?.close();
+    }
+  };
 }
 
 /** A-04: 平滑切换（Morph）同名元素帧插值计算。 */

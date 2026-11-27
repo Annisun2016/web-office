@@ -25,6 +25,7 @@ import {
   type SectionMarginsOverrideTw,
   type SubRowSliceSpec
 } from "./TypoSectionAndFootnoteLayout";
+import { computeNestedTablePageSplitRows, type NestedTablePageSlice } from "../LegacyOfficeLongtailCodec";
 import { TYPO_EPSILON_TW } from "./TypoUnits";
 import { isVerticalSectionDirection } from "./TypoVerticalRenderer";
 import { formatNoteSequenceMarker } from "../FieldNumberFormat";
@@ -724,6 +725,11 @@ function resolveSlicePlan(
   const maxNoteCapTw = Math.floor(bodyTw * 0.65);
   const minRows = isFirstChunk && metrics.headerRowCount > 0 ? Math.min(metrics.rowHeightsTw.length, metrics.headerRowCount + 1) : 1;
   let fitRows = countFittingTableRowsWithNotes(metrics.rowHeightsTw, rowCursor, availForRowsTw, sourceEl, existingNotes, bodyWidthTw, maxNoteCapTw);
+  if (sourceEl?.querySelector("table") && rowCursor === 0 && fitRows > 1) {
+    const nestedSlices = computeNestedTablePageSplitRows(metrics.rowHeightsTw, availForRowsTw, metrics.headerRowCount > 0);
+    const firstSliceRows = nestedSlices[0]?.rowIndices.length ?? 0;
+    if (firstSliceRows >= minRows && firstSliceRows < fitRows) fitRows = firstSliceRows;
+  }
   if (fitRows < minRows) {
     const firstRowH = metrics.rowHeightsTw[rowCursor] ?? 240;
     if (!metrics.cantSplitRows?.[rowCursor] && firstRowH > bodyTw - overheadTw + TYPO_EPSILON_TW) {
@@ -735,6 +741,14 @@ function resolveSlicePlan(
   const rawRowsTw = sumRowHeights(metrics.rowHeightsTw, rowCursor, rowCursor + fitRows);
   const clampedRowsTw = !pageHasContent ? Math.min(rawRowsTw, Math.max(240, availForRowsTw)) : rawRowsTw;
   return { sliceHeightTw: overheadTw + clampedRowsTw, fitRows, repeatCount };
+}
+
+export function planNestedTableContinuationSlices(
+  rowHeightsTw: readonly number[],
+  bodyTw: number,
+  hasHeaderRow: boolean
+): NestedTablePageSlice[] {
+  return computeNestedTablePageSplitRows(rowHeightsTw, bodyTw, hasHeaderRow);
 }
 
 function appendOpaqueFootnotesToPage(

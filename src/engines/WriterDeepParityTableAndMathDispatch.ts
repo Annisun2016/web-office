@@ -3,6 +3,10 @@
  */
 
 import { showCommandExecutionToast } from "../components/RibbonPopupMenu";
+import {
+  createWriterMacroRecorderPanel,
+  openWriterMailMergeMappingModal
+} from "./FrontierAdvancedUiPanels";
 import { isEnglishLocale } from "../i18n";
 import { DeepParityDispatchHost } from "./WriterDeepParityDispatch";
 import { WriterChineseCurrencyEngine } from "./WriterChineseCurrencyEngine";
@@ -96,6 +100,23 @@ function dispatchMathOleAndMacro(host: DeepParityDispatchHost): boolean {
   }
   if (norm === "runjsmacro") {
     executeRealOfficeJsMacro(page, payloadValue, onCommitMutation);
+    return true;
+  }
+  if (norm === "macrorecorderpanel" || norm === "recordmacropanel") {
+    if (typeof document !== "undefined") {
+      createWriterMacroRecorderPanel(document.body, (jsCode) => {
+        if (jsCode.trim()) executeRealOfficeJsMacro(page, jsCode, onCommitMutation);
+      });
+    }
+    return true;
+  }
+  if (norm === "mailmergemapping" || norm === "mailmergewizard") {
+    if (typeof document !== "undefined") {
+      openWriterMailMergeMappingModal(["姓名", "部门", "日期"], ["姓名", "部门"], (mapping) => {
+        showCommandExecutionToast(isEn ? "Mail merge mapping applied" : `邮件合并映射已应用 (${Object.keys(mapping).length} 项)`);
+        onCommitMutation?.();
+      });
+    }
     return true;
   }
   return false;

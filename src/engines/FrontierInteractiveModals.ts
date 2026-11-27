@@ -1,4 +1,5 @@
 import { solveLinearProgramSimplex, type LinearConstraint, type SimplexSolveResult } from "./EtFrontierAnalyticsAndSolverEngine";
+import { buildOfflineCjkCanvasFeatureIndex, recognizeCjkOfflineOcrFromRgba, recognizeHybridVisionOrOfflineOcr } from "./OfflineCjkOcrModelEngine";
 import { recognizeOfflineOcrFromRgba, type OfflineOcrImageInput, type OfflineOcrRecognitionResult } from "./OfflineLocalOcrEngine";
 
 export interface EtLinearSolverModalCallbacks {
@@ -70,11 +71,12 @@ export function openPdfOfflineOcrModal(callbacks: PdfOfflineOcrModalCallbacks): 
   overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:9999;";
   overlay.innerHTML =
     `<div style="background:#fff;border-radius:10px;padding:18px;width:460px;box-shadow:0 12px 32px rgba(0,0,0,.2);font-size:13px;">` +
-    `<h3 style="margin:0 0 10px;font-size:15px;">PDF 离线本地 OCR 识别</h3>` +
-    `<p style="margin:0 0 10px;color:#475569;">纯本地离线识别扫描页像素图像，生成可检索透明文本层与 PDF 双层流。</p>` +
+    `<h3 style="margin:0 0 10px;font-size:15px;">PDF 智能 OCR 识别（视觉模型 + 本地离线兜底）</h3>` +
+    `<p style="margin:0 0 8px;color:#475569;">支持优先调用已配置视觉模型高精度识别，未配置或离线时自动降级本地离线引擎。</p>` +
+    `<label style="display:flex;align-items:center;gap:6px;margin-bottom:8px;"><input id="wo-ocr-use-vision" type="checkbox"/>优先使用已配置的视觉模型（离线自动降级）</label>` +
     `<textarea id="wo-ocr-preview" rows="5" readonly style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:8px;"></textarea>` +
     `<div id="wo-ocr-meta" style="min-height:18px;color:#15803d;margin-bottom:10px;"></div>` +
-    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-ocr-close" type="button">关闭</button><button id="wo-ocr-run" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:4px;">开始离线识别并叠加</button></div>` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-ocr-close" type="button">关闭</button><button id="wo-ocr-run" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:4px;">开始识别并叠加</button></div>` +
     `</div>`;
   document.body.appendChild(overlay);
   overlay.querySelector("#wo-ocr-close")?.addEventListener("click", () => overlay.remove());
@@ -82,11 +84,26 @@ export function openPdfOfflineOcrModal(callbacks: PdfOfflineOcrModalCallbacks): 
     const img = callbacks.captureCurrentPageImage();
     const metaEl = overlay.querySelector<HTMLElement>("#wo-ocr-meta");
     const previewEl = overlay.querySelector<HTMLTextAreaElement>("#wo-ocr-preview");
+    const useVision = overlay.querySelector<HTMLInputElement>("#wo-ocr-use-vision")?.checked ?? false;
     if (!img) {
       if (metaEl) metaEl.textContent = "当前页面无可识别像素图像";
       return;
     }
-    const ocrResult = recognizeOfflineOcrFromRgba(img);
+    if (useVision) {
+      if (metaEl) metaEl.textContent = "正在通过视觉模型识别（失败将自动降级离线引擎）...";
+      void recognizeHybridVisionOrOfflineOcr(img, { preferVisionModel: true }).then((hybridRes) => {
+        if (previewEl) previewEl.value = hybridRes.fullText;
+        if (metaEl) metaEl.textContent = `识别完成 [${hybridRes.engineUsed}]：共 ${hybridRes.words.length} 行，置信度 ${(hybridRes.averageConfidence * 100).toFixed(1)}%`;
+        callbacks.onMountOverlayHtml(hybridRes);
+      });
+      return;
+    }
+    const baseResult = recognizeOfflineOcrFromRgba(img);
+    const cjkPrototypes = typeof document !== "undefined" ? buildOfflineCjkCanvasFeatureIndex() : [];
+    const cjkResult = cjkPrototypes.length > 0 ? recognizeCjkOfflineOcrFromRgba(img, cjkPrototypes) : null;
+    const ocrResult = cjkResult && cjkResult.averageConfidence > baseResult.averageConfidence + 0.08
+      ? cjkResult
+      : baseResult;
     if (previewEl) previewEl.value = ocrResult.fullText;
     if (metaEl) metaEl.textContent = `识别完成：共 ${ocrResult.words.length} 行，平均置信度 ${(ocrResult.averageConfidence * 100).toFixed(1)}%`;
     callbacks.onMountOverlayHtml(ocrResult);

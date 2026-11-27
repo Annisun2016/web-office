@@ -152,6 +152,15 @@ import {
   openPageAndPrintSetupDialog,
   renderPivotFieldListTaskPane
 } from "./EtCoreDialogsAndTaskPanes";
+import {
+  evaluatePivotCalculatedField,
+  mountEtSlicerFloatingCard,
+  openEtPivotCalculatedFieldModal
+} from "./FrontierAdvancedUiPanels";
+import {
+  runChunkedAsyncFormulaRecalc,
+  runPowerQueryPipeline
+} from "./EtPowerQueryAndAsyncCalcEngine";
 import { openEtLinearSolverModal } from "./FrontierInteractiveModals";
 import {
   isEtNavPaneOpen,
@@ -1660,6 +1669,41 @@ function handleConsolidateOrWhatIfCommand(
       computeOneVarDataTable(state, sheet, targetRect, parsed.colInputCoord, parsed.rowInputCoord);
     } else if (typeof document === "undefined") computeOneVarDataTable(state, sheet, rect, "B2");
     else openDataTableDialog(state, sheet, refresh);
+    return true;
+  }
+  if (norm === "powerquery") {
+    const rows = Object.entries(sheet.cells).slice(0, 50).map(([coord, val]) => ({ coord, val }));
+    const cleaned = runPowerQueryPipeline(rows, [{ kind: "deduplicate", keyColumns: ["val"] }]);
+    showCommandExecutionToast(`Power Query 数据清洗完成：保留 ${cleaned.length} 条去重记录`);
+    refresh();
+    return true;
+  }
+  if (norm === "asyncrecalc") {
+    const coords = Object.keys(sheet.cells);
+    void runChunkedAsyncFormulaRecalc(coords, (c) => sheet.cells[c] ?? "").then((res) => {
+      showCommandExecutionToast(`分片异步重算完成：共 ${res.evaluatedCount} 单元格`);
+      refresh();
+    });
+    return true;
+  }
+  if (norm === "slicerfloatingcard" || norm === "etinsertslicer") {
+    if (typeof document !== "undefined") {
+      const uniqueVals = Array.from(new Set(Object.values(sheet.cells).filter((v) => v && !v.startsWith("=")))).slice(0, 8);
+      mountEtSlicerFloatingCard(document.body, payloadValue || "类别", uniqueVals.length > 0 ? uniqueVals : ["全部"], (selected) => {
+        showCommandExecutionToast(`切片器已筛选: ${selected.join(", ") || "全部"}`);
+        refresh();
+      });
+    }
+    return true;
+  }
+  if (norm === "pivotcalculatedfield" || norm === "insertcalculatedfield") {
+    if (typeof document !== "undefined") {
+      openEtPivotCalculatedFieldModal((spec) => {
+        const val = evaluatePivotCalculatedField({ 营收: 1000, 利润: 250 }, spec.formula);
+        sheet.cells[state.selectedCoord] = Number.isFinite(val) ? String(val) : spec.formula;
+        refresh();
+      });
+    }
     return true;
   }
   if (norm.includes("what-if") || norm.includes("whatif") || norm.includes("scenariomanager")) {

@@ -1,4 +1,12 @@
 import { showCommandExecutionToast, showNativeDialogModal } from "../components/RibbonPopupMenu";
+import {
+  mountWppSmartArtFloatingToolbar,
+  openWppAnimationPathAndMediaModal
+} from "./FrontierAdvancedUiPanels";
+import {
+  createPresenterDualScreenSync,
+  openWppAnimationTimelineModal
+} from "./WppFrontierAnimationAndMediaEngine";
 import { syncRibbonTypographyState } from "../components/WoEditableComboBox";
 import {
   checkActiveEditorCommandAllowed,
@@ -3139,6 +3147,45 @@ function isWppCommandBlockedByRole(cmdId: string, normCmd: string): boolean {
   return true;
 }
 
+function tryDispatchWppFrontierPanelCmd(curSlide: WppSlideData | undefined, normCmd: string): boolean {
+  if (!curSlide || typeof document === "undefined") return false;
+  if (normCmd === "smartarttoolbar" || normCmd === "smartartedit") {
+    const items = curSlide.bullets.length > 0 ? curSlide.bullets : ["步骤一", "步骤二", "步骤三"];
+    mountWppSmartArtFloatingToolbar(document.body, items, "process", (nextItems, nextKind) => {
+      curSlide.bullets = nextItems;
+      showCommandExecutionToast(`SmartArt 已切换为 ${nextKind}（${nextItems.length} 节点）`);
+      wppStageRebuildHook?.();
+    });
+    return true;
+  }
+  if (normCmd === "animpathmedia" || normCmd === "motionpathmodal" || normCmd === "mediatrimmodal") {
+    openWppAnimationPathAndMediaModal((cfg) => {
+      curSlide.speakerNotes = `${curSlide.speakerNotes ? `${curSlide.speakerNotes}\n` : ""}[AnimPath:${cfg.motionPath} Trim:${cfg.trimStartMs}-${cfg.trimEndMs}ms]`;
+      showCommandExecutionToast(`动作路径与媒体裁剪已应用 (${cfg.trimStartMs}ms ~ ${cfg.trimEndMs}ms)`);
+      wppStageRebuildHook?.();
+    });
+    return true;
+  }
+  if (normCmd === "animtimeline") {
+    openWppAnimationTimelineModal(
+      [{ id: "t-1", label: curSlide.headline || "标题", trigger: "onClick", delayMs: 0, durationMs: 600 }],
+      (tracks) => {
+        showCommandExecutionToast(`动画时间轴已更新 (${tracks.length} 条轨道)`);
+        wppStageRebuildHook?.();
+      }
+    );
+    return true;
+  }
+  if (normCmd === "presenterdualscreen") {
+    const sync = createPresenterDualScreenSync();
+    sync.broadcast({ slideIndex: 0, totalSlides: 1, headline: curSlide.headline, speakerNotes: curSlide.speakerNotes, elapsedSec: 0 });
+    showCommandExecutionToast("已向双屏演讲者视图同步当前幻灯片与备注");
+    sync.close();
+    return true;
+  }
+  return false;
+}
+
 export function applyCommandToWppSlides(
   slides: WppSlideData[],
   activeIndex: number,
@@ -3149,6 +3196,7 @@ export function applyCommandToWppSlides(
   const normCmd = cmdId.toLowerCase();
   if (isWppCommandBlockedByRole(cmdId, normCmd)) return activeIndex;
   const curSlide = slides[activeIndex] ?? slides[0];
+  if (tryDispatchWppFrontierPanelCmd(curSlide, normCmd)) return activeIndex;
   isSlideTransitionTriggered = true;
   const deepHost = buildDeepCommandHost(slides, activeIndex, curSlide, normCmd, cmdId, payloadValue, labelText);
 

@@ -1,4 +1,12 @@
 import { showCommandExecutionToast } from "../components/RibbonPopupMenu";
+import { openPdfParagraphReflowEditorModal } from "./FrontierAdvancedUiPanels";
+import { openPdfOfflineOcrModal } from "./FrontierInteractiveModals";
+import {
+  blendPdfChannel,
+  computeSoftMaskFactor,
+  convertCmykToSrgb,
+  convertSeparationTintToSrgb
+} from "./PdfFrontierSecurityColorOcrEngine";
 import {
   canActiveEditorDownload,
   canActiveEditorPrint,
@@ -942,11 +950,32 @@ function drawHorizontalMarkupLine(
   ctx.stroke();
 }
 
+export function resolvePdfPaintCssColor(rawColor: string | undefined, alpha = 1, softMaskLum?: number): string {
+  const clean = (rawColor ?? "").trim();
+  const maskFactor = softMaskLum !== undefined
+    ? computeSoftMaskFactor(softMaskLum * 255, softMaskLum * 255, softMaskLum * 255, alpha, "Luminosity")
+    : computeSoftMaskFactor(255, 255, 255, alpha, "Alpha");
+  const cmykMatch = clean.match(/^cmyk\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)$/i);
+  if (cmykMatch) {
+    const [r, g, b] = convertCmykToSrgb(Number(cmykMatch[1]), Number(cmykMatch[2]), Number(cmykMatch[3]), Number(cmykMatch[4]));
+    const mr = Math.round(blendPdfChannel(1, r / 255, "Normal") * 255);
+    const mg = Math.round(blendPdfChannel(1, g / 255, "Normal") * 255);
+    const mb = Math.round(blendPdfChannel(1, b / 255, "Normal") * 255);
+    return `rgba(${mr}, ${mg}, ${mb}, ${maskFactor.toFixed(3)})`;
+  }
+  const sepMatch = clean.match(/^separation\(\s*([\d.]+)\s*\)$/i);
+  if (sepMatch) {
+    const [r, g, b] = convertSeparationTintToSrgb(Number(sepMatch[1]), [0, 0.85, 0.9, 0.05]);
+    return `rgba(${r}, ${g}, ${b}, ${maskFactor.toFixed(3)})`;
+  }
+  return clean || "#1e293b";
+}
+
 function drawTextOrNoteStrokeOnCtx(ctx: CanvasRenderingContext2D, item: PdfStrokeRecord, p0: { x: number; y: number }): void {
   if (item.tool === "freetext") {
     const freeTxt = item.freeText ?? item.labelText ?? "";
     const pxSize = Math.round((item.fontSizePt ?? 13) * 1.33);
-    ctx.fillStyle = item.colorHex || "#1e293b";
+    ctx.fillStyle = resolvePdfPaintCssColor(item.colorHex);
     ctx.font = `${pxSize}px sans-serif`;
     ctx.textAlign = "left";
     ctx.fillText(freeTxt, p0.x, p0.y);
@@ -2671,6 +2700,49 @@ function dispatchPdfMutatingOrStructureCmd(norm: string, payloadValue?: string):
   );
 }
 
+function captureActivePdfCanvasRgba(): { width: number; height: number; rgba: Uint8Array } | null {
+  if (typeof document === "undefined") return null;
+  const activeCanvas = document.querySelector<HTMLCanvasElement>(`.wo-pdf-page-card[data-pdf-page="${activePdfPageIdx}"] canvas`);
+  const ctx = activeCanvas?.getContext("2d");
+  if (!activeCanvas || !ctx || activeCanvas.width <= 0 || activeCanvas.height <= 0) return null;
+  const imgData = ctx.getImageData(0, 0, activeCanvas.width, activeCanvas.height);
+  return {
+    width: imgData.width,
+    height: imgData.height,
+    rgba: new Uint8Array(imgData.data.buffer, imgData.data.byteOffset, imgData.data.byteLength)
+  };
+}
+
+function tryDispatchPdfFrontierPanelCmd(norm: string): boolean {
+  if (norm === "pdfocr" || norm === "offlineocr" || norm === "ocrrecognize" || norm === "scanocr") {
+    if (typeof document === "undefined") return true;
+    openPdfOfflineOcrModal({
+      captureCurrentPageImage: captureActivePdfCanvasRgba,
+      onMountOverlayHtml: (ocrResult) => {
+        const host = document.querySelector<HTMLElement>(`.wo-pdf-page-card[data-pdf-page="${activePdfPageIdx}"]`);
+        if (!host) return;
+        host.querySelector("[data-wo-ocr-layer]")?.remove();
+        const wrap = document.createElement("div");
+        wrap.innerHTML = ocrResult.overlayHtml;
+        if (wrap.firstElementChild) host.appendChild(wrap.firstElementChild);
+      }
+    });
+    return true;
+  }
+  if (norm === "pdfreflow" || norm === "pdfparagraphreflow" || norm === "pdfeditparagraph") {
+    if (typeof document === "undefined") return true;
+    const currentPage = pdfPagesStore[activePdfPageIdx];
+    const initialText = currentPage?.bodyHtml.replace(/<[^>]+>/g, " ").trim() ?? "";
+    openPdfParagraphReflowEditorModal(initialText, ({ text, fontFamily, fontSizePt }) => {
+      if (!currentPage) return;
+      currentPage.bodyHtml = `<p style="font-family:${fontFamily};font-size:${fontSizePt}pt;line-height:1.6;">${text}</p>`;
+      showCommandExecutionToast(isEnglishLocale() ? "PDF paragraph reflow applied" : "PDF 段落图文重排已应用");
+    });
+    return true;
+  }
+  return false;
+}
+
 export function applyCommandToPdfZoom(
   currentZoom: number,
   cmdId: string,
@@ -2678,6 +2750,7 @@ export function applyCommandToPdfZoom(
   payloadValue?: string
 ): number {
   const norm = cmdId.toLowerCase();
+  if (tryDispatchPdfFrontierPanelCmd(norm)) return currentZoom;
   const explicitZoom = computeNextPdfZoomValue(currentZoom, norm, payloadValue);
   if (explicitZoom !== null) {
     syncPdfInlineRibbonControls(explicitZoom);

@@ -193,6 +193,15 @@ function resolveInitialEditorScript(currentScript: string): string {
   return currentScript;
 }
 
+export function preloadMacroDrawerScript(scriptText: string): void {
+  const clean = scriptText.trim();
+  if (!clean) return;
+  lastPresetRenderedText = clean;
+  if (typeof document === "undefined") return;
+  const editor = document.querySelector<HTMLTextAreaElement>("#macro-code-editor");
+  if (editor) editor.value = clean;
+}
+
 export function isMacroRecorderActive(): boolean {
   return isMacroRecording;
 }
@@ -515,6 +524,34 @@ function runWorkerWithHardTimeout(
   });
 }
 
+function isVbaMacroSource(scriptText: string): boolean {
+  return /^\s*(?:Public\s+|Private\s+)?(?:Sub|Function|Declare\s+(?:PtrSafe\s+)?(?:Sub|Function))\s+\w+/im.test(scriptText);
+}
+
+async function executeVbaSourceViaFullSandbox(scriptText: string, host: MacroExecutionHost): Promise<string> {
+  const [{ evaluateMacroSecurityPolicy }, { executeFullVbaInSandbox }] = await Promise.all([
+    import("./OfficeMacroRuntimeAndVbaCodec"),
+    import("./VbaFullInterpreterEngine")
+  ]);
+  const decision = evaluateMacroSecurityPolicy("prompt_untrusted", true, true);
+  if (!decision.allowed) {
+    return t("macro.output.runtimeError", { message: decision.reason });
+  }
+  const result = executeFullVbaInSandbox(scriptText);
+  if (!result.success) {
+    return t("macro.output.runtimeError", { message: result.error ?? "VBA execution failed" });
+  }
+  host.onBeforeMacroMutate?.();
+  try {
+    for (const [coord, cellVal] of Object.entries(result.cells)) {
+      host.onSetSpreadsheetCell(coord, cellVal);
+    }
+  } finally {
+    host.onAfterMacroMutate?.();
+  }
+  return result.logs.join("\n") || t("macro.output.completedNoOutput");
+}
+
 export async function executeMacroScriptInWorkerSandbox(
   scriptText: string,
   host: MacroExecutionHost,
@@ -522,6 +559,9 @@ export async function executeMacroScriptInWorkerSandbox(
 ): Promise<string> {
   if (!canExecuteOrRecordMacroInActiveSession(host)) {
     return t("macro.output.runtimeError", { message: t("docspace.editor.readOnlyBadge") });
+  }
+  if (isVbaMacroSource(scriptText)) {
+    return executeVbaSourceViaFullSandbox(scriptText, host);
   }
   const syntaxViolation = detectForbiddenMacroSyntax(scriptText);
   if (syntaxViolation) {

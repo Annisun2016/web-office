@@ -66,10 +66,18 @@ import {
   parseLegacyXlsBiff8Bytes
 } from "./engines/LegacyOfficeBinaryCodecs";
 import {
+  computePdfByteRangeSha256Hex,
   extractPdfDigitalSignatures,
-  parsePdfEncryptDict
+  parsePdfEncryptDict,
+  validatePdfACompliance
 } from "./engines/PdfFrontierSecurityColorOcrEngine";
-import { openPdfPasswordUnlockModal } from "./engines/FrontierAdvancedUiPanels";
+import {
+  buildLegacyDocFromHtmlLazy,
+  buildLegacyPptFromSlidesLazy,
+  buildLegacyXlsFromCellsLazy,
+  decryptPdfBytesByPasswordLazy,
+  inspectZipVbaAndActiveXAssetsLazy
+} from "./engines/OfficeBinaryImportExportBridge";
 import {
   clearTabHistory,
   getTabHistoryCounts,
@@ -209,6 +217,7 @@ import {
   canExecuteOrRecordMacroInActiveSession,
   clampMacroTableDimensions,
   isMacroRecorderActive,
+  preloadMacroDrawerScript,
   renderMacroDrawer,
   toggleMacroRecording,
   type MacroCommandScope,
@@ -859,9 +868,31 @@ function executeSaveAsByFormat(state: AppRuntimeState, activeTab: DocumentTabIte
     activeTab.title = `${customBase}.${chosenFmt}`;
   }
   if (chosenFmt === "docx") exportActiveOrPrimaryDocx(state, customBase);
-  else if (chosenFmt === "xlsx") exportActiveOrPrimaryXlsx(state, customBase);
-  else if (chosenFmt === "pptx") exportActiveOrPrimaryPptx(state, customBase);
-  else if (chosenFmt === "pdf") void exportActiveWriterPdf(state, customBase);
+  else if (chosenFmt === "doc") {
+    const html = getActiveTabRecord(state).writerHtml ?? "";
+    void buildLegacyDocFromHtmlLazy(html).then((bytes) => {
+      downloadBinaryAsFile(bytes, "application/msword", `${customBase}.doc`);
+      recordRecentDocumentEntry(`${customBase}.doc`, "writer");
+      renderApp(state);
+    });
+  } else if (chosenFmt === "xlsx") exportActiveOrPrimaryXlsx(state, customBase);
+  else if (chosenFmt === "xls") {
+    const etState = getActiveTabRecord(state).etState ?? ensureTabRecord(state, "doc-et-1", "et").etState!;
+    const activeSheet = etState.sheets[etState.activeSheetIndex] ?? etState.sheets[0];
+    void buildLegacyXlsFromCellsLazy(activeSheet?.sheetName ?? "Sheet1", activeSheet?.cells ?? {}).then((bytes) => {
+      downloadBinaryAsFile(bytes, "application/vnd.ms-excel", `${customBase}.xls`);
+      recordRecentDocumentEntry(`${customBase}.xls`, "et");
+      renderApp(state);
+    });
+  } else if (chosenFmt === "pptx") exportActiveOrPrimaryPptx(state, customBase);
+  else if (chosenFmt === "ppt") {
+    const slides = getActiveTabRecord(state).wppSlides ?? [];
+    void buildLegacyPptFromSlidesLazy(slides).then((bytes) => {
+      downloadBinaryAsFile(bytes, "application/vnd.ms-powerpoint", `${customBase}.ppt`);
+      recordRecentDocumentEntry(`${customBase}.ppt`, "wpp");
+      renderApp(state);
+    });
+  } else if (chosenFmt === "pdf") void exportActiveWriterPdf(state, customBase);
   else if (chosenFmt === "csv") {
     const etState = getActiveTabRecord(state).etState ?? ensureTabRecord(state, "doc-et-1", "et").etState!;
     downloadBinaryAsFile(exportActiveWorksheetToCsv(etState), "text/csv;charset=utf-8", `${customBase}.csv`);
@@ -884,8 +915,12 @@ function openSaveAsDialogModal(state: AppRuntimeState): void {
   const fmtSelect = Object.assign(document.createElement("select"), { id: "wo-save-as-format" });
   fmtSelect.style.cssText = "height:28px;border:1px solid #cbd5e1;border-radius:4px;";
   const fmts: ReadonlyArray<readonly [string, string]> = activeTab.kind === "et"
-    ? [["xlsx", ".xlsx (Excel Workbook)"], ["csv", ".csv (CSV UTF-8)"], ["pdf", ".pdf (Vector PDF)"]]
-    : activeTab.kind === "wpp" ? [["pptx", ".pptx (PowerPoint Presentation)"], ["pdf", ".pdf (Vector PDF)"]] : activeTab.kind === "pdf" ? [["pdf", ".pdf (Annotated Vector PDF)"]] : [["docx", ".docx (Word Document)"], ["pdf", ".pdf (Vector PDF)"]];
+    ? [["xlsx", ".xlsx (Excel Workbook)"], ["xls", ".xls (Excel 97-2003)"], ["csv", ".csv (CSV UTF-8)"], ["pdf", ".pdf (Vector PDF)"]]
+    : activeTab.kind === "wpp"
+      ? [["pptx", ".pptx (PowerPoint Presentation)"], ["ppt", ".ppt (PowerPoint 97-2003)"], ["pdf", ".pdf (Vector PDF)"]]
+      : activeTab.kind === "pdf"
+        ? [["pdf", ".pdf (Annotated Vector PDF)"]]
+        : [["docx", ".docx (Word Document)"], ["doc", ".doc (Word 97-2003)"], ["pdf", ".pdf (Vector PDF)"]];
   for (const [fVal, fLbl] of fmts) fmtSelect.appendChild(Object.assign(document.createElement("option"), { value: fVal, textContent: fLbl }));
   const footer = document.createElement("div");
   footer.style.cssText = "display:flex;justify-content:flex-end;gap:8px;margin-top:6px;";
@@ -1024,24 +1059,36 @@ function handleFileMenuAction(state: AppRuntimeState, actionId: string, label: s
   }
 }
 
+async function inspectZipVbaAndActiveXAssets(zipBytes: Uint8Array): Promise<{ vbaCount: number; activeXHtml: string }> {
+  return inspectZipVbaAndActiveXAssetsLazy(zipBytes, preloadMacroDrawerScript);
+}
+
 async function importOfficeZipDocument(
   state: AppRuntimeState,
   file: File,
   lowerName: string
 ): Promise<boolean> {
-  if (lowerName.endsWith(".docx")) {
-    const imported = await importDocxBytesToWriterDoc(new Uint8Array(await file.arrayBuffer()));
+  if (lowerName.endsWith(".docx") || lowerName.endsWith(".docm")) {
+    const docBytes = new Uint8Array(await file.arrayBuffer());
+    const [imported, extra] = await Promise.all([
+      importDocxBytesToWriterDoc(docBytes),
+      inspectZipVbaAndActiveXAssets(docBytes)
+    ]);
     const rec = createAndSwitchToNewTab(state, "writer", file.name);
     applyImportedDocxSetup(imported);
-    rec.writerHtml = imported.html;
+    rec.writerHtml = extra.activeXHtml ? `${imported.html}<div data-wo-activex-group="1">${extra.activeXHtml}</div>` : imported.html;
     rec.writerSetup = captureActiveWriterTabSetup();
     rec.writerUiExtra = captureWriterUiExtraState();
-    state.lastCommandStatus = t("shell.importExport.importedDocx", { name: file.name });
+    const macroTag = extra.vbaCount > 0 ? ` [VBA:${extra.vbaCount}]` : "";
+    state.lastCommandStatus = `${t("shell.importExport.importedDocx", { name: file.name })}${macroTag}`;
     return true;
   }
-  if (lowerName.endsWith(".xlsx")) {
+  if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".xlsm")) {
     const xlsxBytes = new Uint8Array(await file.arrayBuffer());
-    const workbook = await importXlsxWorkbookFromBytes(xlsxBytes);
+    const [workbook, extra] = await Promise.all([
+      importXlsxWorkbookFromBytes(xlsxBytes),
+      inspectZipVbaAndActiveXAssets(xlsxBytes)
+    ]);
     const rec = createAndSwitchToNewTab(state, "et", file.name);
     rec.etState = {
       selectedCoord: "A1",
@@ -1052,18 +1099,23 @@ async function importOfficeZipDocument(
       isBookProtected: workbook.isBookProtected || undefined,
       workbookProtection: workbook.workbookProtection
     };
-    state.lastCommandStatus = t("shell.importExport.importedXlsx", { name: file.name, count: workbook.sheets.length });
+    const macroTag = extra.vbaCount > 0 ? ` [VBA:${extra.vbaCount}]` : "";
+    state.lastCommandStatus = `${t("shell.importExport.importedXlsx", { name: file.name, count: workbook.sheets.length })}${macroTag}`;
     return true;
   }
-  if (lowerName.endsWith(".pptx")) {
+  if (lowerName.endsWith(".pptx") || lowerName.endsWith(".pptm")) {
     const pptxBytes = new Uint8Array(await file.arrayBuffer());
     const rec = createAndSwitchToNewTab(state, "wpp", file.name);
-    const slides = await importPptxBytesToWppSlides(pptxBytes);
+    const [slides, extra] = await Promise.all([
+      importPptxBytesToWppSlides(pptxBytes),
+      inspectZipVbaAndActiveXAssets(pptxBytes)
+    ]);
     rec.wppSlides = slides;
     rec.activeSlideIndex = 0;
     rec.wppMasterJson = JSON.stringify(getWppSlideMasterConfig());
     scheduleWorkspaceAutosave(state);
-    state.lastCommandStatus = t("shell.importExport.importedPptx", { name: file.name, count: slides.length });
+    const macroTag = extra.vbaCount > 0 ? ` [VBA:${extra.vbaCount}]` : "";
+    state.lastCommandStatus = `${t("shell.importExport.importedPptx", { name: file.name, count: slides.length })}${macroTag}`;
     return true;
   }
   return false;
@@ -1124,6 +1176,26 @@ async function importLegacyBinaryDocument(
   return true;
 }
 
+async function unlockEncryptedPdfWithPassword(
+  state: AppRuntimeState,
+  fileName: string,
+  pdfBytes: Uint8Array,
+  algorithm: string,
+  password: string
+): Promise<void> {
+  if (!password) return;
+  try {
+    const decrypted = await decryptPdfBytesByPasswordLazy(pdfBytes, algorithm, password);
+    const unlockedPages = await extractRealPdfPagesFromBinary(decrypted.length > 0 ? decrypted : pdfBytes, fileName);
+    if (unlockedPages.length > 0) loadExtractedPdfPagesIntoStore(unlockedPages);
+    state.lastCommandStatus = `${fileName} 已完成逐对象密钥派生与密码解锁 (${algorithm})`;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    state.lastCommandStatus = `${fileName} 解密校验提示 (${algorithm}): ${msg}`;
+  }
+  renderApp(state);
+}
+
 async function importPdfBinaryDocument(state: AppRuntimeState, file: File): Promise<void> {
   const pdfBytes = new Uint8Array(await file.arrayBuffer());
   const encInfo = parsePdfEncryptDict(new TextDecoder("latin1").decode(pdfBytes));
@@ -1135,12 +1207,19 @@ async function importPdfBinaryDocument(state: AppRuntimeState, file: File): Prom
   loadExtractedPdfPagesIntoStore(extracted);
   rec.pdfState = capturePdfTabSnapshot(blobUrl);
   recordRecentDocumentEntry(file.name, "pdf");
-  const secBadge = encInfo.isEncrypted ? ` [${encInfo.algorithm}]` : sigs.length > 0 ? ` [Signed:${sigs.length}]` : "";
+  const sigHashSuffix = sigs.length > 0 && sigs[0]?.byteRange
+    ? await computePdfByteRangeSha256Hex(pdfBytes, sigs[0].byteRange).then((hex) => ` [SHA256:${hex.slice(0, 8)}]`).catch(() => "")
+    : "";
+  const pdfAReport = validatePdfACompliance(pdfBytes, "PDF/A-1b");
+  const pdfATag = pdfAReport.isCompliant ? " [PDF/A]" : "";
+  const secBadge = encInfo.isEncrypted ? ` [${encInfo.algorithm}]` : sigs.length > 0 ? ` [Signed:${sigs.length}${sigHashSuffix}]` : pdfATag;
   state.lastCommandStatus = `${t("shell.importExport.importedPdf", { count: extracted.length, name: file.name })}${secBadge}`;
   renderApp(state);
   if (encInfo.isEncrypted && typeof document !== "undefined") {
-    openPdfPasswordUnlockModal(encInfo, (pwd) => {
-      state.lastCommandStatus = pwd ? `${file.name} 已提交密码解锁 (${encInfo.algorithm})` : state.lastCommandStatus;
+    void import("./engines/FrontierAdvancedUiPanels").then(({ openPdfPasswordUnlockModal }) => {
+      openPdfPasswordUnlockModal(encInfo, (pwd) => {
+        void unlockEncryptedPdfWithPassword(state, file.name, pdfBytes, encInfo.algorithm, pwd);
+      });
     });
   }
 }

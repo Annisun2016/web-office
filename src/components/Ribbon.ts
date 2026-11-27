@@ -1,4 +1,4 @@
-import { t, tRibbonControl, tRibbonGroup, tRibbonTab } from "../i18n";
+import { isEnglishLocale, t, tRibbonControl, tRibbonGroup, tRibbonTab } from "../i18n";
 import type {
   ComponentRibbonShell,
   UiRibbonControl,
@@ -1067,6 +1067,62 @@ function buildToolsModelGroup(allTabs: UiRibbonTab[]): UiRibbonGroup | null {
   };
 }
 
+function makeRibbonActionControl(id: string, label: string, targetModule: string): UiRibbonControl {
+  return {
+    id,
+    xmlTag: "button",
+    nativeCmd: id,
+    idMso: id,
+    controlType: "button",
+    label,
+    rawText: label,
+    iconName: "",
+    iconUrl: "",
+    rbHotKey: "",
+    shortcutHint: "",
+    fontSizeList: [],
+    targetModule,
+    subItems: []
+  };
+}
+
+function buildFrontierAdvancedToolsGroup(compKind: WoComponentKind, activeTabId: string): UiRibbonGroup | null {
+  const isTargetTab = activeTabId === "CT_Tools" || activeTabId === "CT_DevelopTools" || activeTabId === "CT_Home" || activeTabId === "CT_Start";
+  if (!isTargetTab) return null;
+  const isEn = isEnglishLocale();
+  const controlsByComp: Record<WoComponentKind, UiRibbonControl[]> = {
+    writer: [
+      makeRibbonActionControl("macrorecorderpanel", isEn ? "Macro Recorder" : "宏录制器", "writer"),
+      makeRibbonActionControl("mailmergemapping", isEn ? "Mail Merge Map" : "邮件合并映射", "writer")
+    ],
+    et: [
+      makeRibbonActionControl("slicerfloatingcard", isEn ? "Slicer Card" : "切片器卡片", "et"),
+      makeRibbonActionControl("pivotcalculatedfield", isEn ? "Calc Field" : "透视计算字段", "et"),
+      makeRibbonActionControl("powerquery", isEn ? "Power Query" : "数据清洗管道", "et")
+    ],
+    wpp: [
+      makeRibbonActionControl("smartarttoolbar", isEn ? "SmartArt Bar" : "SmartArt 工具栏", "wpp"),
+      makeRibbonActionControl("animpathmedia", isEn ? "Path & Media" : "路径与媒体裁剪", "wpp"),
+      makeRibbonActionControl("animtimeline", isEn ? "Anim Timeline" : "动画时间轴", "wpp"),
+      makeRibbonActionControl("presenterdualscreen", isEn ? "Presenter View" : "双屏演讲者视图", "wpp")
+    ],
+    pdf: [
+      makeRibbonActionControl("pdfocr", isEn ? "Offline OCR" : "离线 OCR", "pdf"),
+      makeRibbonActionControl("pdfreflow", isEn ? "Paragraph Reflow" : "段落图文重排", "pdf")
+    ]
+  };
+  const controls = controlsByComp[compKind];
+  if (!controls || controls.length === 0) return null;
+  return {
+    id: `RB_FrontierTools_${compKind}`,
+    xmlTag: "group",
+    title: isEn ? "Advanced Tools" : "高阶工具",
+    rawTitle: isEn ? "Advanced Tools" : "高阶工具",
+    iconUrl: "",
+    controls
+  };
+}
+
 export function renderRibbon(
   shell: ComponentRibbonShell,
   activeRibbonTabId: string,
@@ -1093,7 +1149,12 @@ export function renderRibbon(
   if (isRibbonBodyCollapsed) groupsBand.style.display = "none";
   if (activeTab) {
     const extraGroup = activeTab.id === "CT_Tools" ? buildToolsModelGroup(shell.ribbonTabs) : null;
-    const allGroups = extraGroup ? [...activeTab.groups, extraGroup] : activeTab.groups;
+    const frontierGroup = buildFrontierAdvancedToolsGroup(compKind, activeTab.id);
+    const allGroups = [
+      ...activeTab.groups,
+      ...(extraGroup ? [extraGroup] : []),
+      ...(frontierGroup ? [frontierGroup] : [])
+    ];
     for (const grp of allGroups) {
       const grpNode = createRibbonGroupElement(activeTab.id, grp, callbacks.onExecuteCommand);
       if (grpNode) groupsBand.appendChild(grpNode);

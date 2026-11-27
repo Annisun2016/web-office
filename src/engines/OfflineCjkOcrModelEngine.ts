@@ -1,6 +1,8 @@
+import { visionCompletion } from "../ai/ModelGateway";
 import {
   binarizeGrayscaleImage,
   convertRgbaToGrayscale,
+  recognizeOfflineOcrFromRgba,
   type OfflineOcrImageInput,
   type OfflineOcrRecognitionResult
 } from "./OfflineLocalOcrEngine";
@@ -205,4 +207,80 @@ export function recognizeCjkOfflineOcrFromRgba(
     overlayHtml: buildOcrOverlayLayerHtml(words),
     pdfInvisibleTextStream: buildPdfInvisibleOcrTextStream(words)
   };
+}
+
+export interface HybridOcrResult extends OfflineOcrRecognitionResult {
+  readonly engineUsed: "vision-model" | "offline-cjk" | "offline-basic";
+  readonly fallbackReason?: string;
+}
+
+function encodeRgbaToPngDataUrl(input: OfflineOcrImageInput): string | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = input.width;
+  canvas.height = input.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const imgData = ctx.createImageData(input.width, input.height);
+  imgData.data.set(input.rgba);
+  ctx.putImageData(imgData, 0, 0);
+  return canvas.toDataURL("image/png");
+}
+
+function buildWordsFromVisionLines(rawText: string): OcrWordBox[] {
+  const lines = rawText.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  const stepPct = lines.length > 0 ? Math.min(8, 84 / lines.length) : 6;
+  return lines.map((text, idx) => ({
+    text,
+    xPct: 6,
+    yPct: Number((6 + idx * stepPct).toFixed(2)),
+    widthPct: 88,
+    heightPct: Number((stepPct * 0.85).toFixed(2)),
+    fontSizePt: 11
+  }));
+}
+
+/** P1-01/02: 视觉模型优先 + 纯离线 OCR 自动降级双轨识别引擎。 */
+export async function recognizeHybridVisionOrOfflineOcr(
+  input: OfflineOcrImageInput,
+  options: {
+    preferVisionModel?: boolean;
+    imageDataUrl?: string;
+    customVisionFn?: (imageDataUrl: string) => Promise<string>;
+  } = {}
+): Promise<HybridOcrResult> {
+  let fallbackReason: string | undefined;
+  if (options.preferVisionModel) {
+    const dataUrl = options.imageDataUrl ?? encodeRgbaToPngDataUrl(input);
+    if (dataUrl) {
+      try {
+        const recognized = options.customVisionFn
+          ? await options.customVisionFn(dataUrl)
+          : await visionCompletion({
+              imageDataUrl: dataUrl,
+              prompt: "请逐行精确提取图片中的全部中英文与数字文字，保持原有换行，不要添加任何解释。"
+            });
+        const words = buildWordsFromVisionLines(recognized);
+        if (words.length > 0) {
+          return {
+            words,
+            fullText: words.map((w) => w.text).join("\n"),
+            averageConfidence: 0.98,
+            overlayHtml: buildOcrOverlayLayerHtml(words),
+            pdfInvisibleTextStream: buildPdfInvisibleOcrTextStream(words),
+            engineUsed: "vision-model"
+          };
+        }
+      } catch (err) {
+        fallbackReason = err instanceof Error ? err.message : String(err);
+      }
+    }
+  }
+  const baseResult = recognizeOfflineOcrFromRgba(input);
+  const cjkIndex = typeof document !== "undefined" ? buildOfflineCjkCanvasFeatureIndex() : [];
+  const cjkResult = cjkIndex.length > 0 ? recognizeCjkOfflineOcrFromRgba(input, cjkIndex) : null;
+  if (cjkResult && cjkResult.averageConfidence > baseResult.averageConfidence + 0.08) {
+    return { ...cjkResult, engineUsed: "offline-cjk", fallbackReason };
+  }
+  return { ...baseResult, engineUsed: "offline-basic", fallbackReason };
 }

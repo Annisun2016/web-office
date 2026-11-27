@@ -6,6 +6,11 @@ import {
   scanEmbeddedImagesFromStream,
   type ExtractedBinaryImage
 } from "./LegacyOfficeDeepRecordHelpers";
+import {
+  parseBiff8ArrayAndExternRecords,
+  parseEquation3MtefBytes,
+  parseLegacyWordArtFromEscher
+} from "./LegacyOfficeLongtailCodec";
 
 export interface LegacyDocParseResult {
   readonly paragraphs: readonly string[];
@@ -83,9 +88,15 @@ export function parseLegacyDocBytes(bytes: Uint8Array): LegacyDocParseResult {
   const fcClx = readU32(wordDoc, 0x01a2);
   const lcbClx = readU32(wordDoc, 0x01a6);
   const rawText = parsePieceTableText(wordDoc, tableStream, fcClx, lcbClx);
-  const { paragraphs, html } = convertLegacyDocRawTextToHtml(rawText);
+  const { paragraphs, html: baseHtml } = convertLegacyDocRawTextToHtml(rawText);
   const dataStream = archive.streams.get("Data");
   const embeddedImages = dataStream ? scanEmbeddedImagesFromStream(dataStream) : [];
+  const eqStream = archive.streams.get("Equation Native");
+  const eqHtml = eqStream ? parseEquation3MtefBytes(eqStream).mathMl : "";
+  const wordArtHtml = dataStream
+    ? parseLegacyWordArtFromEscher(dataStream).map((wa) => `<p data-wo-wordart="1">${wa.text}</p>`).join("")
+    : "";
+  const html = `${baseHtml}${eqHtml}${wordArtHtml}`;
   return { paragraphs, html, embeddedImages };
 }
 
@@ -195,6 +206,13 @@ export function parseLegacyXlsBiff8Bytes(bytes: Uint8Array): LegacyXlsSheetResul
       }
     } else if (curSheet) {
       applyExtendedBiff8Record(recId, payload, curSheet);
+    }
+  }
+  if (sheets.length > 0) {
+    const { arrayFormulas } = parseBiff8ArrayAndExternRecords(wb);
+    for (const af of arrayFormulas) {
+      const topLeft = af.rangeRef.split(":")[0];
+      if (topLeft && !sheets[0].cells[topLeft]) sheets[0].cells[topLeft] = af.formula;
     }
   }
   return sheets;
@@ -332,4 +350,76 @@ export function parseLegacyPptBytes(bytes: Uint8Array): LegacyPptSlideResult[] {
     if (notesList[i]) slides[i].notes = notesList[i];
   }
   return slides;
+}
+
+/** P3-01: 构建标准 Word 97-2003 (.doc) OLE2 复合文档（FIB + UTF-16LE + 1Table Clx Piece Table）。 */
+export function buildLegacyDocBytes(paragraphs: readonly string[]): Uint8Array {
+  const fullText = `${paragraphs.join("\r")}\r`;
+  const textOffset = 0x0200;
+  const wordDoc = new Uint8Array(textOffset + fullText.length * 2);
+  const wdv = new DataView(wordDoc.buffer);
+  wdv.setUint16(0x0000, 0xa5ec, true);
+  wdv.setUint16(0x000a, 0x0200, true);
+  const pcdtLen = 4 + 8 + 8;
+  const tableStream = new Uint8Array(1 + 4 + pcdtLen);
+  const tdv = new DataView(tableStream.buffer);
+  tableStream[0] = 0x02;
+  tdv.setUint32(1, pcdtLen, true);
+  tdv.setUint32(5, 0, true);
+  tdv.setUint32(9, fullText.length, true);
+  tdv.setUint32(15, textOffset, true);
+  wdv.setUint32(0x01a2, 0, true);
+  wdv.setUint32(0x01a6, tableStream.length, true);
+  for (let i = 0; i < fullText.length; i += 1) {
+    wdv.setUint16(textOffset + i * 2, fullText.charCodeAt(i), true);
+  }
+  return buildCfbfArchive([
+    { name: "WordDocument", content: wordDoc },
+    { name: "1Table", content: tableStream }
+  ]);
+}
+
+function makePptRecord(recVerInst: number, recType: number, body: Uint8Array): Uint8Array {
+  const out = new Uint8Array(8 + body.length);
+  const dv = new DataView(out.buffer);
+  dv.setUint16(0, recVerInst, true);
+  dv.setUint16(2, recType, true);
+  dv.setUint32(4, body.length, true);
+  out.set(body, 8);
+  return out;
+}
+
+function concatUint8Chunks(chunks: readonly Uint8Array[]): Uint8Array {
+  const total = chunks.reduce((acc, c) => acc + c.length, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { out.set(c, off); off += c.length; }
+  return out;
+}
+
+/** P3-02: 构建标准 PowerPoint 97-2003 (.ppt) OLE2 复合文档（含幻灯片文本与演讲者备注）。 */
+export function buildLegacyPptBytes(
+  slides: ReadonlyArray<{ readonly texts: readonly string[]; readonly notes?: string }>
+): Uint8Array {
+  const docChunks: Uint8Array[] = [];
+  for (const sl of slides) {
+    const textAtoms = sl.texts.map((txt) => {
+      const buf = new Uint8Array(txt.length * 2);
+      const dv = new DataView(buf.buffer);
+      for (let i = 0; i < txt.length; i += 1) dv.setUint16(i * 2, txt.charCodeAt(i), true);
+      return makePptRecord(0x0000, 0x0fa0, buf);
+    });
+    docChunks.push(makePptRecord(0x000f, 0x03ee, concatUint8Chunks(textAtoms)));
+    if (sl.notes) {
+      const nBuf = new Uint8Array(sl.notes.length * 2);
+      const ndv = new DataView(nBuf.buffer);
+      for (let i = 0; i < sl.notes.length; i += 1) ndv.setUint16(i * 2, sl.notes.charCodeAt(i), true);
+      docChunks.push(makePptRecord(0x000f, 0x03f0, makePptRecord(0x0000, 0x0fa0, nBuf)));
+    }
+  }
+  const currentUser = new Uint8Array(32);
+  return buildCfbfArchive([
+    { name: "Current User", content: currentUser },
+    { name: "PowerPoint Document", content: concatUint8Chunks(docChunks) }
+  ]);
 }
