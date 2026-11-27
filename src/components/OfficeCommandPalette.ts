@@ -1,6 +1,7 @@
 /**
  * 全局快捷命令面板（Cmd/Ctrl+K）：支持四大组件全部常用与高阶功能的模糊检索、方向键导航与回车一键直达。
  */
+import { isEnglishLocale } from "../i18n";
 import type { WoComponentKind } from "../types/woBundle";
 
 export interface OfficeQuickCommandItem {
@@ -47,13 +48,76 @@ export const BUILTIN_QUICK_COMMANDS: readonly OfficeQuickCommandItem[] = [
   { id: "pdfreflow", label: "PDF 段落图文重排编辑", keywords: "reflow edit paragraph 段落 重排", scope: "pdf" }
 ];
 
+const COMMAND_ENGLISH_LABELS: Readonly<Record<string, string>> = {
+  FileSaveAs: "Save As / Export (.docx/.doc/.xlsx/.xls/.pptx/.ppt/.pdf)",
+  templategallery: "Office Template Gallery (Minutes / Memo / Budget / Deck)",
+  snapshottimeline: "Open Local Snapshot Timeline (View / Restore)",
+  redactsensitive: "Redact Sensitive Data (Phone / ID / Email)",
+  officialformat: "One-Click Standard Document Formatting",
+  showshortcutcheatsheet: "Open Keyboard Shortcuts (F1)",
+  theme_light: "Appearance: Switch to Light Theme",
+  theme_eyecare: "Appearance: Switch to Eye-Care Green Theme",
+  theme_dark: "Appearance: Switch to Dark Theme",
+  zenfocusmode: "Toggle Focus Writing Mode (Zen Mode)",
+  docinsights: "Document Statistics & Reading Time Insights",
+  localsnapshotsave: "Save Local Version Snapshot",
+  exportmarkdown: "Export Clean Markdown (.md)",
+  exportstandalonehtml: "Export Print-Ready Single HTML (.html)",
+  inserttimestamp: "Insert Current Date & Timestamp",
+  sheetprofiler: "Spreadsheet Data Quality & Formula Diagnostics",
+  wppcyclepalette: "Cycle Presentation Business Color Palette",
+  wppteleprompter: "Export Slide Speaker Teleprompter Script (.md)",
+  cachediagnostics: "Inspect Local Offline Cache & Snapshots",
+  docslimbatch: "Document Slimming & Batch Processing Toolbox",
+  macrorecorderpanel: "Open Visual Macro Recorder",
+  mailmergemapping: "Mail Merge Field Mapping Wizard",
+  slicerfloatingcard: "Insert Visual Slicer Card",
+  pivotcalculatedfield: "Insert PivotTable Calculated Field",
+  whatif: "Linear Programming Solver (Simplex)",
+  powerquery: "Power Query Data Cleaning & Deduplication",
+  asyncrecalc: "Chunked Async Formula Recalculation",
+  smartarttoolbar: "SmartArt Nodes & Layout Toolbar",
+  animpathmedia: "Motion Path & Audio/Video Trim",
+  animtimeline: "Visual Animation Timeline Editor",
+  presenterdualscreen: "Presenter Dual-Screen Notes View",
+  pdfocr: "PDF Smart OCR Recognition (Vision + Offline Fallback)",
+  pdfreflow: "PDF Paragraph & Layout Reflow Editor"
+};
+
 const MRU_STORAGE_KEY = "wo_cmd_palette_mru_v1";
+
+interface PaletteThemeTokens {
+  readonly cardBg: string;
+  readonly borderClr: string;
+  readonly textClr: string;
+  readonly itemTextClr: string;
+  readonly activeBg: string;
+  readonly activeClr: string;
+}
+
+function resolvePaletteThemeTokens(): PaletteThemeTokens {
+  const isDark = document.documentElement.dataset.dsTheme === "dark";
+  return {
+    cardBg: isDark ? "#1e293b" : "#ffffff",
+    borderClr: isDark ? "#334155" : "#e2e8f0",
+    textClr: isDark ? "#f1f5f9" : "#0f172a",
+    itemTextClr: isDark ? "#e2e8f0" : "#1e293b",
+    activeBg: isDark ? "rgba(59,130,246,0.22)" : "#eff6ff",
+    activeClr: isDark ? "#93c5fd" : "#1d4ed8"
+  };
+}
+
+function getLocalizedQuickCommandLabel(item: OfficeQuickCommandItem, isEn: boolean): string {
+  if (!isEn) return item.label;
+  return COMMAND_ENGLISH_LABELS[item.id] ?? item.label;
+}
 
 function loadRecentCommandIds(): string[] {
   try {
     const raw = typeof localStorage !== "undefined" ? localStorage.getItem(MRU_STORAGE_KEY) : null;
     return raw ? (JSON.parse(raw) as string[]).slice(0, 3) : [];
-  } catch {
+  } catch (err: unknown) {
+    console.warn("读取最近命令缓存失败:", err);
     return [];
   }
 }
@@ -63,7 +127,7 @@ export function recordRecentPaletteCommand(cmdId: string): void {
     if (typeof localStorage === "undefined") return;
     const prev = loadRecentCommandIds().filter((id) => id !== cmdId);
     localStorage.setItem(MRU_STORAGE_KEY, JSON.stringify([cmdId, ...prev].slice(0, 3)));
-  } catch (err) {
+  } catch (err: unknown) {
     console.warn("记录最近命令失败:", err);
   }
 }
@@ -73,25 +137,76 @@ export function filterQuickCommands(
   activeKind: WoComponentKind,
   catalog: readonly OfficeQuickCommandItem[] = BUILTIN_QUICK_COMMANDS
 ): OfficeQuickCommandItem[] {
-  const q = query.trim().toLowerCase();
+  const normalizedQuery = query.trim().toLowerCase();
   const scoped = catalog.filter((item) => item.scope === "all" || item.scope === activeKind);
-  if (!q) {
+  if (!normalizedQuery) {
     const mru = loadRecentCommandIds();
     if (mru.length === 0) return scoped;
-    return [...scoped].sort((a, b) => {
-      const ia = mru.indexOf(a.id);
-      const ib = mru.indexOf(b.id);
-      if (ia === -1 && ib === -1) return 0;
-      if (ia === -1) return 1;
-      if (ib === -1) return -1;
-      return ia - ib;
+    return [...scoped].sort((leftItem, rightItem) => {
+      const leftRank = mru.indexOf(leftItem.id);
+      const rightRank = mru.indexOf(rightItem.id);
+      if (leftRank === -1 && rightRank === -1) return 0;
+      if (leftRank === -1) return 1;
+      if (rightRank === -1) return -1;
+      return leftRank - rightRank;
     });
   }
-  return scoped.filter((item) =>
-    item.label.toLowerCase().includes(q) ||
-    item.keywords.toLowerCase().includes(q) ||
-    item.id.toLowerCase().includes(q)
-  );
+  return scoped.filter((item) => {
+    const enLabel = (COMMAND_ENGLISH_LABELS[item.id] ?? "").toLowerCase();
+    return (
+      item.label.toLowerCase().includes(normalizedQuery) ||
+      enLabel.includes(normalizedQuery) ||
+      item.keywords.toLowerCase().includes(normalizedQuery) ||
+      item.id.toLowerCase().includes(normalizedQuery)
+    );
+  });
+}
+
+function renderPaletteCommandList(
+  listEl: HTMLElement,
+  items: readonly OfficeQuickCommandItem[],
+  activeIndex: number,
+  tokens: PaletteThemeTokens,
+  isEn: boolean,
+  onPickItem: (item: OfficeQuickCommandItem) => void
+): void {
+  listEl.innerHTML = "";
+  if (items.length === 0) {
+    const emptyText = isEn ? "No matching commands found" : "未找到匹配命令";
+    listEl.innerHTML = `<div style="padding:16px;text-align:center;color:#94a3b8;">${emptyText}</div>`;
+    return;
+  }
+  items.forEach((item, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("data-cmd-id", item.id);
+    btn.style.cssText =
+      `display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:9px 12px;` +
+      `border:none;border-radius:7px;cursor:pointer;font-size:13px;` +
+      `background:${idx === activeIndex ? tokens.activeBg : "transparent"};color:${idx === activeIndex ? tokens.activeClr : tokens.itemTextClr};`;
+    btn.innerHTML = `<span>${getLocalizedQuickCommandLabel(item, isEn)}</span><span style="font-size:11px;color:#94a3b8;">${item.id}</span>`;
+    btn.addEventListener("click", () => onPickItem(item));
+    listEl.appendChild(btn);
+  });
+}
+
+function createPaletteOverlayShell(tokens: PaletteThemeTokens, isEn: boolean): HTMLElement {
+  const placeholder = isEn
+    ? "Search commands (e.g., OCR, Slim, Solver, Timeline, Save As)..."
+    : "搜索功能命令（如：OCR、瘦身、规划求解、时间轴、另存为）...";
+  const overlay = document.createElement("div");
+  overlay.id = "wo-command-palette-modal";
+  overlay.className = "wo-modal-backdrop";
+  overlay.style.cssText =
+    "position:fixed;inset:0;background:rgba(15,23,42,.38);backdrop-filter:blur(2px);" +
+    "display:flex;align-items:flex-start;justify-content:center;padding-top:11vh;z-index:10050;";
+  overlay.innerHTML =
+    `<div style="background:${tokens.cardBg};border:1px solid ${tokens.borderClr};border-radius:12px;width:520px;max-width:92vw;box-shadow:0 20px 50px rgba(15,23,42,.36);overflow:hidden;font-size:13px;">` +
+    `<div style="padding:12px 14px;border-bottom:1px solid ${tokens.borderClr};display:flex;align-items:center;gap:8px;">` +
+    `<span style="color:#64748b;font-weight:600;">⌘K</span>` +
+    `<input id="wo-cmd-palette-input" type="text" placeholder="${placeholder}" style="flex:1;border:none;outline:none;font-size:14px;background:transparent;color:${tokens.textClr};"/></div>` +
+    `<div id="wo-cmd-palette-list" style="max-height:320px;overflow-y:auto;padding:6px;"></div></div>`;
+  return overlay;
 }
 
 export function openOfficeCommandPaletteModal(
@@ -99,22 +214,9 @@ export function openOfficeCommandPaletteModal(
   onSelectCommand: (item: OfficeQuickCommandItem) => void
 ): HTMLElement {
   document.getElementById("wo-command-palette-modal")?.remove();
-  const overlay = document.createElement("div");
-  overlay.id = "wo-command-palette-modal";
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.38);backdrop-filter:blur(2px);display:flex;align-items:flex-start;justify-content:center;padding-top:11vh;z-index:10050;";
-  const isDark = document.documentElement.dataset.dsTheme === "dark";
-  const cardBg = isDark ? "#1e293b" : "#ffffff";
-  const borderClr = isDark ? "#334155" : "#e2e8f0";
-  const textClr = isDark ? "#f1f5f9" : "#0f172a";
-  const itemTextClr = isDark ? "#e2e8f0" : "#1e293b";
-  const activeBg = isDark ? "rgba(59,130,246,0.22)" : "#eff6ff";
-  const activeClr = isDark ? "#93c5fd" : "#1d4ed8";
-  overlay.innerHTML =
-    `<div style="background:${cardBg};border:1px solid ${borderClr};border-radius:12px;width:520px;max-width:92vw;box-shadow:0 20px 50px rgba(15,23,42,.36);overflow:hidden;font-size:13px;">` +
-    `<div style="padding:12px 14px;border-bottom:1px solid ${borderClr};display:flex;align-items:center;gap:8px;">` +
-    `<span style="color:#64748b;font-weight:600;">⌘K</span>` +
-    `<input id="wo-cmd-palette-input" type="text" placeholder="搜索功能命令（如：OCR、瘦身、规划求解、时间轴、另存为）..." style="flex:1;border:none;outline:none;font-size:14px;background:transparent;color:${textClr};"/></div>` +
-    `<div id="wo-cmd-palette-list" style="max-height:320px;overflow-y:auto;padding:6px;"></div></div>`;
+  const isEn = isEnglishLocale();
+  const tokens = resolvePaletteThemeTokens();
+  const overlay = createPaletteOverlayShell(tokens, isEn);
   document.body.appendChild(overlay);
 
   const input = overlay.querySelector<HTMLInputElement>("#wo-cmd-palette-input")!;
@@ -122,36 +224,28 @@ export function openOfficeCommandPaletteModal(
   let activeIndex = 0;
   let currentItems = filterQuickCommands("", activeKind);
 
-  const renderList = (): void => {
-    listEl.innerHTML = "";
-    if (currentItems.length === 0) {
-      listEl.innerHTML = `<div style="padding:16px;text-align:center;color:#94a3b8;">未找到匹配命令</div>`;
-      return;
-    }
-    currentItems.forEach((item, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.setAttribute("data-cmd-id", item.id);
-      btn.style.cssText = `display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:9px 12px;border:none;border-radius:7px;cursor:pointer;font-size:13px;background:${idx === activeIndex ? activeBg : "transparent"};color:${idx === activeIndex ? activeClr : itemTextClr};`;
-      btn.innerHTML = `<span>${item.label}</span><span style="font-size:11px;color:#94a3b8;">${item.id}</span>`;
-      btn.addEventListener("click", () => { recordRecentPaletteCommand(item.id); overlay.remove(); onSelectCommand(item); });
-      listEl.appendChild(btn);
-    });
+  const pickItem = (item: OfficeQuickCommandItem): void => {
+    recordRecentPaletteCommand(item.id);
+    overlay.remove();
+    onSelectCommand(item);
+  };
+  const refreshList = (): void => {
+    renderPaletteCommandList(listEl, currentItems, activeIndex, tokens, isEn, pickItem);
   };
 
   input.addEventListener("input", () => {
     currentItems = filterQuickCommands(input.value, activeKind);
     activeIndex = 0;
-    renderList();
+    refreshList();
   });
   input.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape") { overlay.remove(); return; }
-    if (ev.key === "ArrowDown" && currentItems.length > 0) { ev.preventDefault(); activeIndex = (activeIndex + 1) % currentItems.length; renderList(); }
-    else if (ev.key === "ArrowUp" && currentItems.length > 0) { ev.preventDefault(); activeIndex = (activeIndex - 1 + currentItems.length) % currentItems.length; renderList(); }
-    else if (ev.key === "Enter" && currentItems[activeIndex]) { ev.preventDefault(); const hit = currentItems[activeIndex]!; recordRecentPaletteCommand(hit.id); overlay.remove(); onSelectCommand(hit); }
+    if (ev.key === "ArrowDown" && currentItems.length > 0) { ev.preventDefault(); activeIndex = (activeIndex + 1) % currentItems.length; refreshList(); }
+    else if (ev.key === "ArrowUp" && currentItems.length > 0) { ev.preventDefault(); activeIndex = (activeIndex - 1 + currentItems.length) % currentItems.length; refreshList(); }
+    else if (ev.key === "Enter" && currentItems[activeIndex]) { ev.preventDefault(); pickItem(currentItems[activeIndex]!); }
   });
   overlay.addEventListener("click", (ev) => { if (ev.target === overlay) overlay.remove(); });
-  renderList();
+  refreshList();
   input.focus();
   return overlay;
 }
