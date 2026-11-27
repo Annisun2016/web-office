@@ -14,23 +14,42 @@ export interface WppPathAndMediaConfig {
   readonly trimEndMs: number;
 }
 
+interface FrontierUiPalette {
+  readonly cardBg: string;
+  readonly subBg: string;
+  readonly border: string;
+  readonly text: string;
+  readonly muted: string;
+  readonly activeBg: string;
+}
+
+function getFrontierPalette(): FrontierUiPalette {
+  const isDark = typeof document !== "undefined" && document.documentElement.dataset.dsTheme === "dark";
+  return isDark
+    ? { cardBg: "#1e293b", subBg: "#0f172a", border: "#334155", text: "#f1f5f9", muted: "#94a3b8", activeBg: "rgba(59,130,246,0.25)" }
+    : { cardBg: "#ffffff", subBg: "#f8fafc", border: "#cbd5e1", text: "#0f172a", muted: "#475569", activeBg: "#dbeafe" };
+}
+
 /** U2-01: 打开加密 PDF 时的交互式密码输入解锁弹窗。 */
 export function openPdfPasswordUnlockModal(
   encryptInfo: PdfEncryptDictionaryInfo,
   onSubmitPassword: (password: string) => void
 ): HTMLElement {
   document.getElementById("wo-pdf-password-modal")?.remove();
+  const pal = getFrontierPalette();
   const overlay = document.createElement("div");
   overlay.id = "wo-pdf-password-modal";
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:10000;";
+  overlay.className = "wo-modal-backdrop";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10000;";
   overlay.innerHTML =
-    `<div style="background:#fff;border-radius:10px;padding:18px;width:400px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:13px;">` +
-    `<h3 style="margin:0 0 8px;font-size:15px;">受密码保护的 PDF 文档 (${encryptInfo.algorithm})</h3>` +
-    `<p style="margin:0 0 10px;color:#475569;">检测到加密密钥长度 ${encryptInfo.keyLengthBits} 位，请输入打开口令解锁内容：</p>` +
-    `<input id="wo-pdf-pwd-input" type="password" placeholder="请输入文档密码" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:12px;"/>` +
-    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-pdf-pwd-cancel" type="button">取消</button>` +
-    `<button id="wo-pdf-pwd-ok" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:4px;">解锁</button></div></div>`;
+    `<div style="background:${pal.cardBg};color:${pal.text};border:1px solid ${pal.border};border-radius:12px;padding:18px;width:400px;box-shadow:0 16px 40px rgba(0,0,0,.32);font-size:13px;">` +
+    `<h3 style="margin:0 0 8px;font-size:15px;color:${pal.text};">受密码保护的 PDF 文档 (${encryptInfo.algorithm})</h3>` +
+    `<p style="margin:0 0 10px;color:${pal.muted};">检测到加密密钥长度 ${encryptInfo.keyLengthBits} 位，请输入打开口令解锁内容：</p>` +
+    `<input id="wo-pdf-pwd-input" type="password" placeholder="请输入文档密码" style="width:100%;padding:7px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};margin-bottom:12px;box-sizing:border-box;"/>` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-pdf-pwd-cancel" type="button" style="padding:6px 14px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};cursor:pointer;">取消</button>` +
+    `<button id="wo-pdf-pwd-ok" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;">解锁</button></div></div>`;
   document.body.appendChild(overlay);
+  attachModalDismissGuards(overlay);
   overlay.querySelector("#wo-pdf-pwd-cancel")?.addEventListener("click", () => overlay.remove());
   overlay.querySelector("#wo-pdf-pwd-ok")?.addEventListener("click", () => {
     const pwd = overlay.querySelector<HTMLInputElement>("#wo-pdf-pwd-input")?.value ?? "";
@@ -46,19 +65,22 @@ export function openPdfParagraphReflowEditorModal(
   onCommit: (payload: { text: string; fontFamily: string; fontSizePt: number }) => void
 ): HTMLElement {
   document.getElementById("wo-pdf-reflow-modal")?.remove();
+  const pal = getFrontierPalette();
   const overlay = document.createElement("div");
   overlay.id = "wo-pdf-reflow-modal";
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:10000;";
+  overlay.className = "wo-modal-backdrop";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10000;";
   overlay.innerHTML =
-    `<div style="background:#fff;border-radius:10px;padding:18px;width:460px;font-size:13px;">` +
-    `<h3 style="margin:0 0 10px;font-size:15px;">PDF 段落图文重排编辑</h3>` +
+    `<div style="background:${pal.cardBg};color:${pal.text};border:1px solid ${pal.border};border-radius:12px;padding:18px;width:460px;box-shadow:0 16px 40px rgba(0,0,0,.32);font-size:13px;">` +
+    `<h3 style="margin:0 0 10px;font-size:15px;color:${pal.text};">PDF 段落图文重排编辑</h3>` +
     `<div style="display:flex;gap:8px;margin-bottom:8px;">` +
-    `<select id="wo-pdf-reflow-font" style="flex:1;padding:5px;"><option value="SimSun">宋体 (SimSun)</option><option value="Microsoft YaHei">微软雅黑</option><option value="SimHei">黑体</option></select>` +
-    `<input id="wo-pdf-reflow-size" type="number" value="11" min="6" max="72" style="width:76px;padding:5px;"/></div>` +
-    `<textarea id="wo-pdf-reflow-text" rows="5" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:10px;"></textarea>` +
-    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-pdf-reflow-cancel" type="button">取消</button>` +
-    `<button id="wo-pdf-reflow-ok" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:4px;">应用重排</button></div></div>`;
+    `<select id="wo-pdf-reflow-font" style="flex:1;padding:5px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};"><option value="SimSun">宋体 (SimSun)</option><option value="Microsoft YaHei">微软雅黑</option><option value="SimHei">黑体</option></select>` +
+    `<input id="wo-pdf-reflow-size" type="number" value="11" min="6" max="72" style="width:76px;padding:5px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};"/></div>` +
+    `<textarea id="wo-pdf-reflow-text" rows="5" style="width:100%;padding:6px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};margin-bottom:10px;box-sizing:border-box;"></textarea>` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-pdf-reflow-cancel" type="button" style="padding:6px 14px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};cursor:pointer;">取消</button>` +
+    `<button id="wo-pdf-reflow-ok" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;">应用重排</button></div></div>`;
   document.body.appendChild(overlay);
+  attachModalDismissGuards(overlay);
   const textArea = overlay.querySelector<HTMLTextAreaElement>("#wo-pdf-reflow-text");
   if (textArea) textArea.value = initialText;
   overlay.querySelector("#wo-pdf-reflow-cancel")?.addEventListener("click", () => overlay.remove());
@@ -121,17 +143,20 @@ export function evaluatePivotCalculatedField(
 /** U2-02: 数据透视表自定义计算字段弹窗。 */
 export function openEtPivotCalculatedFieldModal(onCreateField: (spec: PivotCalculatedFieldSpec) => void): HTMLElement {
   document.getElementById("wo-pivot-calc-field-modal")?.remove();
+  const pal = getFrontierPalette();
   const overlay = document.createElement("div");
   overlay.id = "wo-pivot-calc-field-modal";
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:10000;";
+  overlay.className = "wo-modal-backdrop";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10000;";
   overlay.innerHTML =
-    `<div style="background:#fff;border-radius:10px;padding:18px;width:400px;font-size:13px;">` +
-    `<h3 style="margin:0 0 10px;font-size:15px;">插入数据透视表计算字段</h3>` +
-    `<input id="wo-pcf-name" value="利润率" style="width:100%;padding:6px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:4px;"/>` +
-    `<input id="wo-pcf-formula" value="=利润/营收" style="width:100%;padding:6px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:4px;"/>` +
-    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-pcf-cancel" type="button">取消</button>` +
-    `<button id="wo-pcf-ok" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:4px;">确定</button></div></div>`;
+    `<div style="background:${pal.cardBg};color:${pal.text};border:1px solid ${pal.border};border-radius:12px;padding:18px;width:400px;box-shadow:0 16px 40px rgba(0,0,0,.32);font-size:13px;">` +
+    `<h3 style="margin:0 0 10px;font-size:15px;color:${pal.text};">插入数据透视表计算字段</h3>` +
+    `<input id="wo-pcf-name" value="利润率" style="width:100%;padding:6px;margin-bottom:8px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};box-sizing:border-box;"/>` +
+    `<input id="wo-pcf-formula" value="=利润/营收" style="width:100%;padding:6px;margin-bottom:12px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};box-sizing:border-box;"/>` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-pcf-cancel" type="button" style="padding:6px 14px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};cursor:pointer;">取消</button>` +
+    `<button id="wo-pcf-ok" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;">确定</button></div></div>`;
   document.body.appendChild(overlay);
+  attachModalDismissGuards(overlay);
   overlay.querySelector("#wo-pcf-cancel")?.addEventListener("click", () => overlay.remove());
   overlay.querySelector("#wo-pcf-ok")?.addEventListener("click", () => {
     const name = overlay.querySelector<HTMLInputElement>("#wo-pcf-name")?.value.trim() ?? "";
@@ -168,15 +193,16 @@ export function mountWppSmartArtFloatingToolbar(
   container.querySelector('[data-wo-smartart-toolbar="1"]')?.remove();
   const items = [...initialItems];
   let kind: SmartArtLayoutKind = initialKind;
+  const pal = getFrontierPalette();
   const bar = document.createElement("div");
   bar.setAttribute("data-wo-smartart-toolbar", "1");
-  bar.style.cssText = "position:fixed;right:24px;bottom:52px;z-index:9990;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.14);font-size:12px;";
+  bar.style.cssText = `position:fixed;right:24px;bottom:52px;z-index:9990;display:flex;align-items:center;gap:8px;padding:8px 12px;background:${pal.cardBg};color:${pal.text};border:1px solid ${pal.border};border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.24);font-size:12px;`;
   bar.innerHTML =
-    `<span style="font-weight:600;color:#0f172a;">SmartArt</span>` +
-    `<button data-sa-act="add" type="button" style="padding:4px 9px;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc;cursor:pointer;">+ 添加节点</button>` +
-    `<button data-sa-act="remove" type="button" style="padding:4px 9px;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc;cursor:pointer;">- 删除末节点</button>` +
-    `<select data-sa-layout="1" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;"><option value="list">列表</option><option value="process">流程</option><option value="cycle">循环</option><option value="hierarchy">层次</option><option value="matrix">矩阵</option><option value="pyramid">金字塔</option><option value="funnel">漏斗</option><option value="timeline">时间轴</option><option value="radial">放射</option></select>` +
-    `<button data-sa-act="close" type="button" aria-label="关闭" style="border:none;background:transparent;color:#64748b;cursor:pointer;font-size:14px;padding:0 4px;">×</button>`;
+    `<span style="font-weight:600;color:${pal.text};">SmartArt</span>` +
+    `<button data-sa-act="add" type="button" style="padding:4px 9px;border:1px solid ${pal.border};border-radius:5px;background:${pal.subBg};color:${pal.text};cursor:pointer;">+ 添加节点</button>` +
+    `<button data-sa-act="remove" type="button" style="padding:4px 9px;border:1px solid ${pal.border};border-radius:5px;background:${pal.subBg};color:${pal.text};cursor:pointer;">- 删除末节点</button>` +
+    `<select data-sa-layout="1" style="padding:4px 8px;border:1px solid ${pal.border};border-radius:5px;background:${pal.subBg};color:${pal.text};"><option value="list">列表</option><option value="process">流程</option><option value="cycle">循环</option><option value="hierarchy">层次</option><option value="matrix">矩阵</option><option value="pyramid">金字塔</option><option value="funnel">漏斗</option><option value="timeline">时间轴</option><option value="radial">放射</option></select>` +
+    `<button data-sa-act="close" type="button" aria-label="关闭" style="border:none;background:transparent;color:${pal.muted};cursor:pointer;font-size:14px;padding:0 4px;">×</button>`;
   const layoutSel = bar.querySelector<HTMLSelectElement>("[data-sa-layout]");
   if (layoutSel) layoutSel.value = kind;
   bar.querySelector('[data-sa-act="add"]')?.addEventListener("click", () => { items.push(`节点${items.length + 1}`); onMutate([...items], kind); });
@@ -190,18 +216,20 @@ export function mountWppSmartArtFloatingToolbar(
 /** U2-03: 演示文稿动作路径、触发器与音视频裁剪时间轴面板。 */
 export function openWppAnimationPathAndMediaModal(onApply: (cfg: WppPathAndMediaConfig) => void): HTMLElement {
   document.getElementById("wo-wpp-anim-media-modal")?.remove();
+  const pal = getFrontierPalette();
   const overlay = document.createElement("div");
   overlay.id = "wo-wpp-anim-media-modal";
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10000;";
+  overlay.className = "wo-modal-backdrop";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10000;";
   overlay.innerHTML =
-    `<div style="background:#fff;border-radius:12px;padding:20px;width:440px;box-shadow:0 16px 40px rgba(15,23,42,.22);font-size:13px;">` +
-    `<h3 style="margin:0 0 12px;font-size:15px;color:#0f172a;">动作路径与音视频裁剪</h3>` +
-    `<label style="display:block;margin-bottom:8px;color:#334155;">动作路径 (OOXML Path)<input id="wo-anim-path" value="M 0 0 C 0.3 0.6 0.7 0.6 1 0 E" style="width:100%;margin-top:4px;padding:7px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"/></label>` +
-    `<label style="display:block;margin-bottom:8px;color:#334155;">交互触发器形状 ID<input id="wo-anim-trigger" value="shape-btn-1" style="width:100%;margin-top:4px;padding:7px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"/></label>` +
+    `<div style="background:${pal.cardBg};color:${pal.text};border:1px solid ${pal.border};border-radius:12px;padding:20px;width:440px;box-shadow:0 16px 40px rgba(15,23,42,.36);font-size:13px;">` +
+    `<h3 style="margin:0 0 12px;font-size:15px;color:${pal.text};">动作路径与音视频裁剪</h3>` +
+    `<label style="display:block;margin-bottom:8px;color:${pal.muted};">动作路径 (OOXML Path)<input id="wo-anim-path" value="M 0 0 C 0.3 0.6 0.7 0.6 1 0 E" style="width:100%;margin-top:4px;padding:7px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};box-sizing:border-box;"/></label>` +
+    `<label style="display:block;margin-bottom:8px;color:${pal.muted};">交互触发器形状 ID<input id="wo-anim-trigger" value="shape-btn-1" style="width:100%;margin-top:4px;padding:7px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};box-sizing:border-box;"/></label>` +
     `<div style="display:flex;gap:10px;margin-bottom:14px;">` +
-    `<label style="flex:1;color:#334155;">起始裁剪 (ms)<input id="wo-media-start" type="number" value="500" style="width:100%;margin-top:4px;padding:7px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"/></label>` +
-    `<label style="flex:1;color:#334155;">结束裁剪 (ms)<input id="wo-media-end" type="number" value="5000" style="width:100%;margin-top:4px;padding:7px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"/></label></div>` +
-    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-anim-cancel" type="button" style="padding:6px 14px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">取消</button>` +
+    `<label style="flex:1;color:${pal.muted};">起始裁剪 (ms)<input id="wo-media-start" type="number" value="500" style="width:100%;margin-top:4px;padding:7px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};box-sizing:border-box;"/></label>` +
+    `<label style="flex:1;color:${pal.muted};">结束裁剪 (ms)<input id="wo-media-end" type="number" value="5000" style="width:100%;margin-top:4px;padding:7px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};box-sizing:border-box;"/></label></div>` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-anim-cancel" type="button" style="padding:6px 14px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};cursor:pointer;">取消</button>` +
     `<button id="wo-anim-apply" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 16px;border-radius:6px;cursor:pointer;">应用</button></div></div>`;
   document.body.appendChild(overlay);
   attachModalDismissGuards(overlay);
@@ -226,14 +254,15 @@ export function createWriterMacroRecorderPanel(
   container.querySelector('[data-wo-macro-recorder="1"]')?.remove();
   let isRecording = false;
   const recorded: string[] = [];
+  const pal = getFrontierPalette();
   const panel = document.createElement("div");
   panel.setAttribute("data-wo-macro-recorder", "1");
-  panel.style.cssText = "position:fixed;right:24px;bottom:52px;z-index:9990;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.14);font-size:12px;";
+  panel.style.cssText = `position:fixed;right:24px;bottom:52px;z-index:9990;display:flex;align-items:center;gap:8px;padding:8px 12px;background:${pal.cardBg};color:${pal.text};border:1px solid ${pal.border};border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.24);font-size:12px;`;
   panel.innerHTML =
-    `<span data-rec-badge="1" style="font-weight:600;color:#0f172a;">宏录制器</span>` +
+    `<span data-rec-badge="1" style="font-weight:600;color:${pal.text};">宏录制器</span>` +
     `<button data-rec="start" type="button" style="padding:4px 10px;border:none;border-radius:5px;background:#dc2626;color:#fff;cursor:pointer;">开始录制</button>` +
-    `<button data-rec="stop" type="button" style="padding:4px 10px;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc;cursor:pointer;">停止并生成</button>` +
-    `<button data-rec="close" type="button" aria-label="关闭" style="border:none;background:transparent;color:#64748b;cursor:pointer;font-size:14px;padding:0 4px;">×</button>`;
+    `<button data-rec="stop" type="button" style="padding:4px 10px;border:1px solid ${pal.border};border-radius:5px;background:${pal.subBg};color:${pal.text};cursor:pointer;">停止并生成</button>` +
+    `<button data-rec="close" type="button" aria-label="关闭" style="border:none;background:transparent;color:${pal.muted};cursor:pointer;font-size:14px;padding:0 4px;">×</button>`;
   const badge = panel.querySelector<HTMLElement>('[data-rec-badge="1"]');
   panel.querySelector('[data-rec="start"]')?.addEventListener("click", () => {
     isRecording = true;
@@ -260,17 +289,19 @@ export function openWriterMailMergeMappingModal(
   onApplyMapping: (mapping: Record<string, string>) => void
 ): HTMLElement {
   document.getElementById("wo-mailmerge-map-modal")?.remove();
+  const pal = getFrontierPalette();
   const overlay = document.createElement("div");
   overlay.id = "wo-mailmerge-map-modal";
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10000;";
+  overlay.className = "wo-modal-backdrop";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10000;";
   const rowsHtml = templatePlaceholders.map((ph) => {
     const opts = sourceHeaders.map((hdr) => `<option value="${hdr}"${hdr === ph ? " selected" : ""}>${hdr}</option>`).join("");
-    return `<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;color:#334155;"><span>${ph}</span><select data-mm-field="${ph}" style="flex:1;max-width:220px;padding:6px;border:1px solid #cbd5e1;border-radius:6px;">${opts}</select></label>`;
+    return `<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;color:${pal.text};"><span>${ph}</span><select data-mm-field="${ph}" style="flex:1;max-width:220px;padding:6px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};">${opts}</select></label>`;
   }).join("");
   overlay.innerHTML =
-    `<div style="background:#fff;border-radius:12px;padding:20px;width:420px;box-shadow:0 16px 40px rgba(15,23,42,.22);font-size:13px;">` +
-    `<h3 style="margin:0 0 12px;font-size:15px;color:#0f172a;">邮件合并字段映射向导</h3>${rowsHtml}` +
-    `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;"><button id="wo-mm-cancel" type="button" style="padding:6px 14px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">取消</button>` +
+    `<div style="background:${pal.cardBg};color:${pal.text};border:1px solid ${pal.border};border-radius:12px;padding:20px;width:420px;box-shadow:0 16px 40px rgba(15,23,42,.36);font-size:13px;">` +
+    `<h3 style="margin:0 0 12px;font-size:15px;color:${pal.text};">邮件合并字段映射向导</h3>${rowsHtml}` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;"><button id="wo-mm-cancel" type="button" style="padding:6px 14px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};cursor:pointer;">取消</button>` +
     `<button id="wo-mm-ok" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 16px;border-radius:6px;cursor:pointer;">应用映射</button></div></div>`;
   document.body.appendChild(overlay);
   attachModalDismissGuards(overlay);
@@ -292,18 +323,21 @@ export function openDocumentSlimAndBatchModal(
   onDownloadSlimmed?: (fileName: string, bytes: Uint8Array) => void
 ): HTMLElement {
   document.getElementById("wo-doc-slim-batch-modal")?.remove();
+  const pal = getFrontierPalette();
   const overlay = document.createElement("div");
   overlay.id = "wo-doc-slim-batch-modal";
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:10000;";
+  overlay.className = "wo-modal-backdrop";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10000;";
   overlay.innerHTML =
-    `<div style="background:#fff;border-radius:10px;padding:18px;width:460px;box-shadow:0 12px 32px rgba(0,0,0,.25);font-size:13px;">` +
-    `<h3 style="margin:0 0 8px;font-size:15px;">文档瘦身与批量处理工具箱</h3>` +
-    `<p style="margin:0 0 10px;color:#475569;">支持对多份 .docx / .xlsx / .pptx 执行内嵌媒体压缩瘦身与批量导出。</p>` +
-    `<input id="wo-slim-files" type="file" multiple accept=".docx,.xlsx,.pptx" style="width:100%;margin-bottom:10px;"/>` +
-    `<div id="wo-slim-status" style="min-height:22px;color:#15803d;margin-bottom:12px;">请选择待处理文档</div>` +
-    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-slim-close" type="button">关闭</button>` +
-    `<button id="wo-slim-run" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:4px;">开始批量瘦身</button></div></div>`;
+    `<div style="background:${pal.cardBg};color:${pal.text};border:1px solid ${pal.border};border-radius:12px;padding:20px;width:460px;box-shadow:0 16px 40px rgba(0,0,0,.36);font-size:13px;">` +
+    `<h3 style="margin:0 0 8px;font-size:15px;color:${pal.text};">文档瘦身与批量处理工具箱</h3>` +
+    `<p style="margin:0 0 10px;color:${pal.muted};">支持对多份 .docx / .xlsx / .pptx 执行内嵌媒体压缩瘦身与批量导出。</p>` +
+    `<input id="wo-slim-files" type="file" multiple accept=".docx,.xlsx,.pptx" style="width:100%;margin-bottom:10px;color:${pal.text};"/>` +
+    `<div id="wo-slim-status" style="min-height:22px;color:#22c55e;margin-bottom:12px;">请选择待处理文档</div>` +
+    `<div style="display:flex;justify-content:flex-end;gap:8px;"><button id="wo-slim-close" type="button" style="padding:6px 14px;border:1px solid ${pal.border};border-radius:6px;background:${pal.subBg};color:${pal.text};cursor:pointer;">关闭</button>` +
+    `<button id="wo-slim-run" type="button" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;">开始批量瘦身</button></div></div>`;
   document.body.appendChild(overlay);
+  attachModalDismissGuards(overlay);
   overlay.querySelector("#wo-slim-close")?.addEventListener("click", () => overlay.remove());
   overlay.querySelector("#wo-slim-run")?.addEventListener("click", () => {
     const fileInput = overlay.querySelector<HTMLInputElement>("#wo-slim-files");
