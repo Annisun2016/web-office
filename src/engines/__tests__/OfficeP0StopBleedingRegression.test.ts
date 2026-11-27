@@ -102,7 +102,7 @@ describe("P0 阶段破坏性缺陷止血与原版一致性专项回归", () => {
     };
     expect(evaluateFormulaCellWithAst("A1", fnCells)).toBe("1");
     expect(evaluateFormulaCellWithAst("A2", fnCells)).toBe("25.005");
-    expect(evaluateFormulaCellWithAst("A3", fnCells)).toBe("Office %20%E8%A1%A8%E6%A0%BC");
+    expect(evaluateFormulaCellWithAst("A3", fnCells)).toBe("%E7%94%B5%E5%AD%90%E8%A1%A8%E6%A0%BC");
     expect(evaluateFormulaCellWithAst("A4", fnCells)).toBe("#N/A");
   });
 

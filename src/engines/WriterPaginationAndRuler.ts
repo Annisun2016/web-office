@@ -480,9 +480,11 @@ function bindSliderHorizontalDrag(
       const relX = (moveEv.clientX - rulerRect.left) / scaleX;
       onDeltaX(relX);
       if (pageEl?.parentElement) {
-        const pageRect = pageEl.getBoundingClientRect();
         const hostRect = pageEl.parentElement.getBoundingClientRect();
-        showVerticalRulerGuide(pageEl.parentElement, pageRect.left - hostRect.left + relX * scaleX);
+        const originLeft = pageEl.classList.contains("wo-typo-source")
+          ? rulerRect.left
+          : pageEl.getBoundingClientRect().left;
+        showVerticalRulerGuide(pageEl.parentElement, originLeft - hostRect.left + relX * scaleX);
       }
     };
     const onUp = (): void => {

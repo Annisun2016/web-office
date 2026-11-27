@@ -43,7 +43,7 @@
     "savedIdb": "已保存当前工作区至本地持久化数据库 (IndexedDB)",
     "workspaceReset": "已重置本地工作区缓存",
     "fileMenuExecuted": "已执行文件菜单: {label} ({actionId})",
-    "commandExecuted": "已执行命令: {label}{suffix} [{id}]",
+    "commandExecuted": "已执行：{label}{suffix}",
     "qatTriggered": "已触发快捷工具栏: {cmdId}",
     "touchModeOn": "已开启触摸模式（宽松按钮间距）",
     "touchModeOff": "已切换为鼠标模式（标准紧凑间距）",

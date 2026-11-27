@@ -473,7 +473,7 @@ function createFirstDemoSlide(): WppSlideData {
         layerId: "layer-init-1",
         layerKind: "shape",
         leftPx: 42,
-        topPx: 305,
+        topPx: 388,
         widthPx: 360,
         heightPx: 66,
         textContent: t("wpp.demo.slide1LayerText"),

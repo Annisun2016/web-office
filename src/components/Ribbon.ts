@@ -874,8 +874,11 @@ function deduplicateGroupControls(controls: UiRibbonControl[]): UiRibbonControl[
       continue;
     }
     const key = `${item.id}|${item.label || item.id}`.trim();
-    if (key && seenKeys.has(key)) continue;
+    const visibleLabel = (item.label || "").trim();
+    const labelKey = visibleLabel ? `lbl:${visibleLabel}` : "";
+    if ((key && seenKeys.has(key)) || (labelKey && seenKeys.has(labelKey))) continue;
     if (key) seenKeys.add(key);
+    if (labelKey) seenKeys.add(labelKey);
     result.push(item);
   }
   return result;
@@ -1094,7 +1097,7 @@ function buildFrontierAdvancedToolsGroup(compKind: WoComponentKind, activeTabId:
     writer: [
       makeRibbonActionControl("macrorecorderpanel", isEn ? "Macro Recorder" : "宏录制器", "writer"),
       makeRibbonActionControl("mailmergemapping", isEn ? "Mail Merge Map" : "邮件合并映射", "writer"),
-      makeRibbonActionControl("docslimbatch", isEn ? "Slim & Batch" : "文档瘦身批处理", "writer")
+      makeRibbonActionControl("docslimbatch", isEn ? "Slim & Batch" : "文档瘦身", "writer")
     ],
     et: [
       makeRibbonActionControl("slicerfloatingcard", isEn ? "Slicer Card" : "切片器卡片", "et"),

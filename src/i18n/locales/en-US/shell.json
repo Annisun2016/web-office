@@ -43,7 +43,7 @@
     "savedIdb": "Saved current workspace to local IndexedDB",
     "workspaceReset": "Local workspace cache reset",
     "fileMenuExecuted": "File action: {label} ({actionId})",
-    "commandExecuted": "Executed: {label}{suffix} [{id}]",
+    "commandExecuted": "Executed: {label}{suffix}",
     "qatTriggered": "Quick Access: {cmdId}",
     "touchModeOn": "Touch Mode enabled (spacious toolbar layout)",
     "touchModeOff": "Mouse Mode enabled (compact toolbar layout)",

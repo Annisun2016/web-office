@@ -20,6 +20,6 @@ describe("WriterTextTableConvertEngine", () => {
       ["Office", "199"]
     ];
     const text = WriterTextTableConvertEngine.tableToText(rows, ",");
-    expect(text).toBe("产品,单价\nOffice ,199");
+    expect(text).toBe("产品,单价\nOffice,199");
   });
 });

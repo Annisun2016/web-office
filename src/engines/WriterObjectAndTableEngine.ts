@@ -711,6 +711,7 @@ function renderUiObjectSelectionFrame(
   onMutated: () => void
 ): void {
   clearWriterObjectSelectionOverlays();
+  if (pageEl.classList.contains("wo-typo-source")) return;
   const hostEl = pageEl.parentElement;
   if (!hostEl) return;
 

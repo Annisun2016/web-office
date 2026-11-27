@@ -28,7 +28,7 @@ describe("WriterHalfFullWidthConverter", () => {
       preserveUrlsAndEmails: false
     });
 
-    expect(full).toBe("２０２６年ＷＰＳ");
+    expect(full).toBe("２０２６年Ｏｆｆｉｃｅ");
 
     const restored = WriterHalfFullWidthConverter.toHalfWidth(full, {
       convertAlphanumeric: true

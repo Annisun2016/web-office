@@ -920,9 +920,9 @@ function openSaveAsDialogModal(state: AppRuntimeState): void {
   const box = Object.assign(document.createElement("div"), { className: "wo-modal-dialog" });
   box.style.cssText = "width:380px;padding:18px;display:flex;flex-direction:column;gap:10px;font-size:12px;";
   const nameInput = Object.assign(document.createElement("input"), { id: "wo-save-as-filename", type: "text", value: baseName });
-  nameInput.style.cssText = "height:28px;padding:0 8px;border:1px solid #cbd5e1;border-radius:4px;";
+  nameInput.style.cssText = "height:30px;padding:0 10px;border:1px solid var(--border-color, #cbd5e1);border-radius:6px;background:var(--surface-bg, #fff);color:var(--text-primary, #1f2329);";
   const fmtSelect = Object.assign(document.createElement("select"), { id: "wo-save-as-format" });
-  fmtSelect.style.cssText = "height:28px;border:1px solid #cbd5e1;border-radius:4px;";
+  fmtSelect.style.cssText = "height:30px;padding:0 8px;border:1px solid var(--border-color, #cbd5e1);border-radius:6px;background:var(--surface-bg, #fff);color:var(--text-primary, #1f2329);";
   const fmts: ReadonlyArray<readonly [string, string]> = activeTab.kind === "et"
     ? [["xlsx", ".xlsx (Excel Workbook)"], ["xls", ".xls (Excel 97-2003)"], ["csv", ".csv (CSV UTF-8)"], ["pdf", ".pdf (Vector PDF)"]]
     : activeTab.kind === "wpp"
@@ -935,6 +935,7 @@ function openSaveAsDialogModal(state: AppRuntimeState): void {
   footer.style.cssText = "display:flex;justify-content:flex-end;gap:8px;margin-top:6px;";
   const cancelBtn = Object.assign(document.createElement("button"), { type: "button", className: "shell-action-pill", textContent: t("shell.common.cancel") });
   const okBtn = Object.assign(document.createElement("button"), { type: "button", className: "shell-action-pill active", textContent: t("shell.common.confirm") });
+  backdrop.addEventListener("click", (ev) => { if (ev.target === backdrop) backdrop.remove(); });
   cancelBtn.addEventListener("click", () => backdrop.remove());
   okBtn.addEventListener("click", () => { backdrop.remove(); executeSaveAsByFormat(state, activeTab, (nameInput.value.trim() || baseName).replace(/\.[^.]+$/, ""), fmtSelect.value); });
   footer.append(cancelBtn, okBtn);
@@ -1709,9 +1710,11 @@ function handleRibbonCommandExecution(
     }
     recordRibbonActionIntoJsa(state, kind, ctrl.id, payloadValue);
   }
-  const valSuffix = payloadValue ? ` = ${payloadValue}` : "";
+  const cleanPayload = payloadValue?.includes("|") ? payloadValue.slice(payloadValue.indexOf("|") + 1).trim() : (payloadValue ?? "").trim();
+  const baseLabel = (ctrl.label || ctrl.id).trim();
+  const valSuffix = cleanPayload && cleanPayload !== baseLabel ? ` (${cleanPayload})` : "";
   state.lastCommandStatus = t("shell.status.commandExecuted", {
-    label: ctrl.label || ctrl.id,
+    label: baseLabel,
     suffix: valSuffix,
     id: ctrl.id
   });
@@ -3246,6 +3249,22 @@ async function executeCraftsmanshipPaletteCommand(state: AppRuntimeState, cmdId:
   return true;
 }
 
+function tryCloseTopmostModalOnEscape(ev: KeyboardEvent): boolean {
+  if (ev.key !== "Escape" || ev.ctrlKey || ev.metaKey || ev.altKey) return false;
+  if (typeof document === "undefined") return false;
+  const backdrops = Array.from(document.querySelectorAll<HTMLElement>(".wo-modal-backdrop, .wo-dialog-backdrop, .wo-native-modal-backdrop"));
+  const topModal = backdrops.reverse().find((el) => el.isConnected && window.getComputedStyle(el).display !== "none");
+  if (!topModal) return false;
+  ev.preventDefault();
+  const dismissBtn = topModal.querySelector<HTMLButtonElement>(".wo-modal-close, .wo-dialog-close, button[data-role='cancel']");
+  if (dismissBtn) {
+    dismissBtn.click();
+  } else {
+    topModal.remove();
+  }
+  return true;
+}
+
 function bindGlobalOfficeKeyboardShortcuts(getState: () => AppRuntimeState): void {
   if (isGlobalShortcutsBound) return;
   isGlobalShortcutsBound = true;
@@ -3258,6 +3277,7 @@ function bindGlobalOfficeKeyboardShortcuts(getState: () => AppRuntimeState): voi
     }
   });
   window.addEventListener("keydown", (ev) => {
+    if (tryCloseTopmostModalOnEscape(ev)) return;
     if (shouldIsolateUnderlyingEditorGlobalEvents(ev.target)) return;
     const state = getState();
     if (ev.key === "F1" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {

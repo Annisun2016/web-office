@@ -325,6 +325,7 @@ export function handleWriterMouseUpFloatBar(
     closeWriterFloatingOverlays();
     return;
   }
+  if (pageEl.classList.contains("wo-typo-source")) return;
   const sel = window.getSelection();
   if (!sel || sel.rangeCount === 0 || sel.getRangeAt(0).collapsed) {
     closeWriterFloatingOverlays();

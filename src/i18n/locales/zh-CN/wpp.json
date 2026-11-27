@@ -5,7 +5,7 @@
     "slide1Bullet1": "本地离线运行，所有文档数据保存在浏览器中",
     "slide1Bullet2": "支持 .docx / .xlsx / .pptx 读写与 PDF 阅读批注",
     "slide1Notes": "第 1 页演讲者备注：介绍产品概况。",
-    "slide1LayerText": "可自由拖拽/缩放图层 (点击触发 CT_DrawingTool 绘图工具)",
+    "slide1LayerText": "可自由拖拽/缩放图层（点击顶部切换绘图样式）",
     "slide2Headline": "文字排版",
     "slide2Subtitle": "避头尾 · 标点挤压 · 文档网格",
     "slide2Bullet1": "按中文排版规则逐字折行，两端对齐",

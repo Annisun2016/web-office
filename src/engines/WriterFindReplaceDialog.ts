@@ -328,7 +328,8 @@ function createFindReplaceInputs(hooks: FindReplaceDialogHooks): {
   const findFmtHint = Object.assign(document.createElement("div"), { style: "font-size:11px;color:#3662ec;display:flex;align-items:center;gap:6px;margin-top:3px;" });
   const repFmtHint = Object.assign(document.createElement("div"), { style: "font-size:11px;color:#3662ec;display:flex;align-items:center;gap:6px;margin-top:3px;" });
   const renderFmtHintRow = (host: HTMLElement, fmt: FindFormatFilter): void => {
-    host.replaceChildren();
+    if (typeof host.replaceChildren === "function") host.replaceChildren();
+    else host.innerHTML = "";
     const labelText = summarizeFormatLabel(fmt);
     if (!labelText) return;
     host.appendChild(Object.assign(document.createElement("span"), { textContent: labelText }));

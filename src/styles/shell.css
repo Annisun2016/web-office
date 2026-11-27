@@ -4029,4 +4029,28 @@ html[data-ds-theme="dark"] .et-nav-node-btn.is-active {
   color: #93c5fd;
 }
 
+.wo-modal-dialog .shell-action-pill.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.wo-modal-dialog .shell-action-pill.active:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+html[data-ds-theme="dark"] .ribbon-ctrl-btn svg {
+  color: #e2e8f0;
+}
+
+html[data-ds-theme="dark"] .wo-modal-dialog input,
+html[data-ds-theme="dark"] .wo-modal-dialog select,
+html[data-ds-theme="dark"] .wo-modal-dialog textarea {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+
 
