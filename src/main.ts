@@ -80,8 +80,11 @@ import {
 } from "./engines/OfficeBinaryImportExportBridge";
 import { ensureHybridMediaPrintStylesInjected } from "./engines/TouchGestureAndPrintStyleEngine";
 import {
+  applyEditorAppearanceTheme,
   bindGlobalFileDragDropOpener,
   bindGlobalRuntimeErrorBoundary,
+  bindOnlineOfflineStatusNotice,
+  loadSavedEditorAppearanceTheme,
   openOfficeShortcutsCheatsheetModal
 } from "./components/OfficeUxPolishKit";
 import {
@@ -3201,6 +3204,12 @@ function bindGlobalOfficeKeyboardShortcuts(getState: () => AppRuntimeState): voi
             openOfficeShortcutsCheatsheetModal();
             return;
           }
+          if (picked.id === "theme_light" || picked.id === "theme_eyecare" || picked.id === "theme_dark") {
+            const nextTheme = picked.id === "theme_dark" ? "dark" : picked.id === "theme_eyecare" ? "eyecare" : "light";
+            applyEditorAppearanceTheme(nextTheme);
+            showCommandExecutionToast(`外观主题已切换为：${picked.label}`);
+            return;
+          }
           handleRibbonCommandExecution(
             state,
             {
@@ -3737,6 +3746,8 @@ export async function bootstrapWoApplication(options?: BootstrapWoOptions): Prom
     (target) => shouldIsolateUnderlyingEditorGlobalEvents(target)
   );
   bindGlobalRuntimeErrorBoundary((msg) => showCommandExecutionToast(msg));
+  applyEditorAppearanceTheme(loadSavedEditorAppearanceTheme());
+  bindOnlineOfflineStatusNotice((msg) => showCommandExecutionToast(msg));
   bindDocSpaceAiInsertEvent(() => state);
   setWriterReviewForceMutateHook(() => markActiveTabModified(state));
   restoreActiveTabRuntimeState(state);

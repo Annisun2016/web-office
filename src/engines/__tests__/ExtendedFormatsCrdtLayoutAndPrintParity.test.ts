@@ -27,7 +27,9 @@ import {
 } from "../RealtimeCollabPresenceOverlay";
 import { filterQuickCommands } from "../../components/OfficeCommandPalette";
 import {
+  applyEditorAppearanceTheme,
   isSupportedDroppedOfficeFileName,
+  loadSavedEditorAppearanceTheme,
   OFFICE_SHORTCUT_CHEATSHEET_GROUPS
 } from "../../components/OfficeUxPolishKit";
 
@@ -173,5 +175,8 @@ describe("E1..E5 扩展格式、CRDT 协同、PDF 版面重建、文档瘦身与
     expect(isSupportedDroppedOfficeFileName("宏表.xlsm")).toBe(true);
     expect(isSupportedDroppedOfficeFileName("malware.exe")).toBe(false);
     expect(OFFICE_SHORTCUT_CHEATSHEET_GROUPS.length).toBeGreaterThanOrEqual(2);
+    expect(applyEditorAppearanceTheme("eyecare")).toBe("eyecare");
+    expect(loadSavedEditorAppearanceTheme()).toBe("light");
+    expect(filterQuickCommands("深色", "writer").some((c) => c.id === "theme_dark")).toBe(true);
   });
 });

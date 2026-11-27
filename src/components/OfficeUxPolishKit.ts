@@ -163,3 +163,59 @@ export function bindGlobalRuntimeErrorBoundary(onNotifyError: (message: string) 
     window.removeEventListener("unhandledrejection", onRej);
   };
 }
+
+export type EditorAppearanceTheme = "light" | "eyecare" | "dark";
+
+const APPEARANCE_STORAGE_KEY = "wo_editor_appearance_theme_v1";
+const APPEARANCE_STYLE_ID = "wo-editor-appearance-theme-style";
+
+function ensureAppearanceThemeStyleInjected(): void {
+  if (typeof document === "undefined" || document.getElementById(APPEARANCE_STYLE_ID)) return;
+  const styleEl = document.createElement("style");
+  styleEl.id = APPEARANCE_STYLE_ID;
+  styleEl.textContent = [
+    ':root[data-wo-appearance="eyecare"] .writer-workspace-shell, :root[data-wo-appearance="eyecare"] .writer-page-sheet { background-color: #e8f5e9 !important; }',
+    ':root[data-wo-appearance="dark"] body { background-color: #0f172a !important; color: #e2e8f0 !important; }',
+    ':root[data-wo-appearance="dark"] .ribbon-ribbon-wrapper, :root[data-wo-appearance="dark"] .shell-header, :root[data-wo-appearance="dark"] .shell-status-bar { background-color: #1e293b !important; color: #e2e8f0 !important; border-color: #334155 !important; }',
+    ':root[data-wo-appearance="dark"] .writer-workspace-shell { background-color: #0f172a !important; }'
+  ].join("\n");
+  document.head.appendChild(styleEl);
+}
+
+export function loadSavedEditorAppearanceTheme(): EditorAppearanceTheme {
+  try {
+    const saved = typeof localStorage !== "undefined" ? localStorage.getItem(APPEARANCE_STORAGE_KEY) : null;
+    if (saved === "light" || saved === "eyecare" || saved === "dark") return saved;
+  } catch (err) {
+    console.warn("读取外观主题配置失败:", err);
+  }
+  return "light";
+}
+
+export function applyEditorAppearanceTheme(theme: EditorAppearanceTheme): EditorAppearanceTheme {
+  if (typeof document !== "undefined") {
+    ensureAppearanceThemeStyleInjected();
+    document.documentElement.dataset.woAppearance = theme;
+  }
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(APPEARANCE_STORAGE_KEY, theme);
+  } catch (err) {
+    console.warn("保存外观主题配置失败:", err);
+  }
+  return theme;
+}
+
+export function bindOnlineOfflineStatusNotice(onNotify: (message: string, isOnline: boolean) => void): () => void {
+  const onOffline = (): void => {
+    onNotify("当前已切换至纯本地离线模式，所有编辑将自动安全保存至本地", false);
+  };
+  const onOnline = (): void => {
+    onNotify("网络连接已恢复", true);
+  };
+  window.addEventListener("offline", onOffline);
+  window.addEventListener("online", onOnline);
+  return () => {
+    window.removeEventListener("offline", onOffline);
+    window.removeEventListener("online", onOnline);
+  };
+}
