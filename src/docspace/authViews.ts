@@ -1254,21 +1254,39 @@ function renderLinkPasswordForm(
 
   form.addEventListener("submit", (ev) => {
     ev.preventDefault();
-    runWithButtonBusy(unlockBtn, async () => {
-      errBox.textContent = "";
-      try {
-        const { linkToken } = api.getExternalLinkCredentials();
-        await api.verifyLinkPassword(linkToken, passField.input.value);
-        authDraft.linkPassword = "";
-        callbacks.onExternalLinkUnlocked();
-      } catch (err: unknown) {
-        errBox.textContent = err instanceof Error ? err.message : t("docspace.admin.operationFailed");
-      }
-    });
+    submitLinkPasswordVerification(api, passField.input, unlockBtn, errBox, callbacks);
   });
   form.append(heading, passField.wrap, errBox, unlockBtn);
   card.replaceChildren(form);
   queueMicrotask(() => passField.input.focus?.());
+}
+
+function submitLinkPasswordVerification(
+  api: DocSpaceApiClient,
+  passInput: HTMLInputElement,
+  unlockBtn: HTMLButtonElement,
+  errBox: HTMLElement,
+  callbacks: AuthGatewayCallbacks
+): void {
+  const cleanPwd = passInput.value;
+  if (!cleanPwd) {
+    errBox.textContent = t("docspace.auth.passwordRequired") !== "docspace.auth.passwordRequired"
+      ? t("docspace.auth.passwordRequired")
+      : "请输入访问密码";
+    passInput.focus?.();
+    return;
+  }
+  runWithButtonBusy(unlockBtn, async () => {
+    errBox.textContent = "";
+    try {
+      const { linkToken } = api.getExternalLinkCredentials();
+      await api.verifyLinkPassword(linkToken, cleanPwd);
+      authDraft.linkPassword = "";
+      callbacks.onExternalLinkUnlocked();
+    } catch (err: unknown) {
+      errBox.textContent = err instanceof Error ? err.message : t("docspace.admin.operationFailed");
+    }
+  });
 }
 
 function createHeading(
