@@ -397,7 +397,7 @@ function renderActiveMatchOutlineOverlay(pageEl: HTMLElement, activeRange: Range
   const hostEl = pageEl.parentElement;
   if (!hostEl) return;
   hostEl.querySelectorAll(`.${FALLBACK_OVERLAY_CLASS}`).forEach((node) => node.remove());
-  if (!activeRange) return;
+  if (!activeRange || pageEl.classList.contains("wo-typo-source")) return;
   const hostRect = hostEl.getBoundingClientRect();
   const overlayLayer = Object.assign(document.createElement("div"), { className: FALLBACK_OVERLAY_CLASS });
   overlayLayer.dataset.woFindIgnore = "1";
