@@ -80,6 +80,11 @@ import {
 } from "./engines/OfficeBinaryImportExportBridge";
 import { ensureHybridMediaPrintStylesInjected } from "./engines/TouchGestureAndPrintStyleEngine";
 import {
+  bindGlobalFileDragDropOpener,
+  bindGlobalRuntimeErrorBoundary,
+  openOfficeShortcutsCheatsheetModal
+} from "./components/OfficeUxPolishKit";
+import {
   clearTabHistory,
   getTabHistoryCounts,
   loadWorkspaceFromIndexedDb,
@@ -3178,6 +3183,11 @@ function bindGlobalOfficeKeyboardShortcuts(getState: () => AppRuntimeState): voi
   window.addEventListener("keydown", (ev) => {
     if (shouldIsolateUnderlyingEditorGlobalEvents(ev.target)) return;
     const state = getState();
+    if (ev.key === "F1" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      ev.preventDefault();
+      openOfficeShortcutsCheatsheetModal();
+      return;
+    }
     if ((ev.metaKey || ev.ctrlKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === "k") {
       ev.preventDefault();
       const activeKind = getActiveComponentKind(state);
@@ -3185,6 +3195,10 @@ function bindGlobalOfficeKeyboardShortcuts(getState: () => AppRuntimeState): voi
         openOfficeCommandPaletteModal(activeKind, (picked) => {
           if (picked.id === "FileSaveAs") {
             openSaveAsDialogModal(state);
+            return;
+          }
+          if (picked.id === "showshortcutcheatsheet") {
+            openOfficeShortcutsCheatsheetModal();
             return;
           }
           handleRibbonCommandExecution(
@@ -3712,6 +3726,17 @@ export async function bootstrapWoApplication(options?: BootstrapWoOptions): Prom
   activeRuntimeStateForBlobCheck = state;
   bindWriterCompareDocumentBridge(state);
   bindGlobalOfficeKeyboardShortcuts(() => state);
+  bindGlobalFileDragDropOpener(
+    (droppedFiles) => {
+      for (const f of droppedFiles) {
+        void processImportedBinaryFile(state, f).catch((err: unknown) => {
+          showCommandExecutionToast(`拖放打开失败: ${err instanceof Error ? err.message : String(err)}`);
+        });
+      }
+    },
+    (target) => shouldIsolateUnderlyingEditorGlobalEvents(target)
+  );
+  bindGlobalRuntimeErrorBoundary((msg) => showCommandExecutionToast(msg));
   bindDocSpaceAiInsertEvent(() => state);
   setWriterReviewForceMutateHook(() => markActiveTabModified(state));
   restoreActiveTabRuntimeState(state);

@@ -26,6 +26,10 @@ import {
   type CollabRealtimeWireEnvelope
 } from "../RealtimeCollabPresenceOverlay";
 import { filterQuickCommands } from "../../components/OfficeCommandPalette";
+import {
+  isSupportedDroppedOfficeFileName,
+  OFFICE_SHORTCUT_CHEATSHEET_GROUPS
+} from "../../components/OfficeUxPolishKit";
 
 const ENC = new TextEncoder();
 
@@ -160,5 +164,14 @@ describe("E1..E5 扩展格式、CRDT 协同、PDF 版面重建、文档瘦身与
     expect(filterQuickCommands("ocr", "et").some((c) => c.id === "pdfocr")).toBe(false);
     expect(filterQuickCommands("规划求解", "et").some((c) => c.id === "whatif" && c.payload === "solver")).toBe(true);
     expect(filterQuickCommands("另存为", "wpp").some((c) => c.id === "FileSaveAs")).toBe(true);
+    expect(filterQuickCommands("快捷键", "writer").some((c) => c.id === "showshortcutcheatsheet")).toBe(true);
+  });
+
+  it("E8: 拖放文件格式白名单覆盖全套办公与扩展格式，快捷键速查分组完整", () => {
+    expect(isSupportedDroppedOfficeFileName("报告.docx")).toBe(true);
+    expect(isSupportedDroppedOfficeFileName("红头.ofd")).toBe(true);
+    expect(isSupportedDroppedOfficeFileName("宏表.xlsm")).toBe(true);
+    expect(isSupportedDroppedOfficeFileName("malware.exe")).toBe(false);
+    expect(OFFICE_SHORTCUT_CHEATSHEET_GROUPS.length).toBeGreaterThanOrEqual(2);
   });
 });

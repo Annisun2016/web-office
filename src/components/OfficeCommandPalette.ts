@@ -13,6 +13,7 @@ export interface OfficeQuickCommandItem {
 
 export const BUILTIN_QUICK_COMMANDS: readonly OfficeQuickCommandItem[] = [
   { id: "FileSaveAs", label: "另存为 / 导出 (.docx/.doc/.xlsx/.xls/.pptx/.ppt/.pdf)", keywords: "save export download 导出 另存为 doc ppt pdf", scope: "all" },
+  { id: "showshortcutcheatsheet", label: "打开快捷键速查面板 (F1)", keywords: "shortcut hotkey help f1 快捷键 帮助", scope: "all" },
   { id: "docslimbatch", label: "文档瘦身与批量处理工具箱", keywords: "slim compress batch 压缩 瘦身 批量", scope: "writer" },
   { id: "macrorecorderpanel", label: "打开可视化宏录制器", keywords: "macro record vba 宏 录制", scope: "writer" },
   { id: "mailmergemapping", label: "邮件合并字段映射向导", keywords: "mail merge 邮件合并 映射", scope: "writer" },

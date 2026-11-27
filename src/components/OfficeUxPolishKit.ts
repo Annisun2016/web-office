@@ -1,0 +1,165 @@
+/**
+ * 编辑器极致交互体验套件：
+ * 1. 全窗口文件拖放打开蒙层与格式白名单校验
+ * 2. 编辑器快捷键速查帮助面板（支持 Esc 与点击遮罩关闭）
+ * 3. 全局非阻塞运行时异常兜底保护（含防刷屏节流）
+ */
+
+const SUPPORTED_DROP_EXTS = new Set([
+  ".docx", ".docm", ".doc",
+  ".xlsx", ".xlsm", ".xls",
+  ".pptx", ".pptm", ".ppt",
+  ".pdf", ".ofd", ".rtf",
+  ".odt", ".ods", ".odp",
+  ".csv", ".tsv", ".html", ".htm", ".txt", ".md"
+]);
+
+export function isSupportedDroppedOfficeFileName(fileName: string): boolean {
+  const lower = fileName.trim().toLowerCase();
+  const dotIdx = lower.lastIndexOf(".");
+  if (dotIdx < 0) return false;
+  return SUPPORTED_DROP_EXTS.has(lower.slice(dotIdx));
+}
+
+function ensureDropOverlayElement(): HTMLElement {
+  const existing = document.getElementById("wo-global-file-drop-overlay");
+  if (existing) return existing;
+  const overlay = document.createElement("div");
+  overlay.id = "wo-global-file-drop-overlay";
+  overlay.style.cssText =
+    "position:fixed;inset:0;z-index:10060;background:rgba(15,23,42,.42);backdrop-filter:blur(3px);" +
+    "display:flex;align-items:center;justify-content:center;pointer-events:none;";
+  overlay.innerHTML =
+    `<div style="background:#fff;border:2px dashed #2563eb;border-radius:16px;padding:32px 48px;text-align:center;box-shadow:0 20px 50px rgba(15,23,42,.24);">` +
+    `<div style="font-size:18px;font-weight:600;color:#0f172a;margin-bottom:6px;">松开鼠标即可打开办公文档</div>` +
+    `<div style="font-size:12px;color:#64748b;">支持 DOCX / DOC / XLSX / XLS / PPTX / PPT / PDF / OFD / RTF / ODF / CSV / MD</div></div>`;
+  document.body.appendChild(overlay);
+  return overlay;
+}
+
+export function bindGlobalFileDragDropOpener(
+  onDropFiles: (files: File[]) => void,
+  shouldIgnore: (target: EventTarget | null) => boolean
+): () => void {
+  let dragDepth = 0;
+  const hideOverlay = (): void => { document.getElementById("wo-global-file-drop-overlay")?.remove(); };
+  const hasFiles = (ev: DragEvent): boolean => Boolean(ev.dataTransfer?.types && Array.from(ev.dataTransfer.types).includes("Files"));
+
+  const onDragEnter = (ev: DragEvent): void => {
+    if (shouldIgnore(ev.target) || !hasFiles(ev)) return;
+    ev.preventDefault();
+    dragDepth += 1;
+    ensureDropOverlayElement();
+  };
+  const onDragOver = (ev: DragEvent): void => {
+    if (shouldIgnore(ev.target) || !hasFiles(ev)) return;
+    ev.preventDefault();
+    if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
+  };
+  const onDragLeave = (ev: DragEvent): void => {
+    if (!hasFiles(ev)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) hideOverlay();
+  };
+  const onDrop = (ev: DragEvent): void => {
+    dragDepth = 0;
+    hideOverlay();
+    if (shouldIgnore(ev.target) || !ev.dataTransfer?.files?.length) return;
+    const picked = Array.from(ev.dataTransfer.files).filter((f) => isSupportedDroppedOfficeFileName(f.name));
+    if (picked.length === 0) return;
+    ev.preventDefault();
+    onDropFiles(picked);
+  };
+  window.addEventListener("dragenter", onDragEnter);
+  window.addEventListener("dragover", onDragOver);
+  window.addEventListener("dragleave", onDragLeave);
+  window.addEventListener("drop", onDrop);
+  return () => {
+    window.removeEventListener("dragenter", onDragEnter);
+    window.removeEventListener("dragover", onDragOver);
+    window.removeEventListener("dragleave", onDragLeave);
+    window.removeEventListener("drop", onDrop);
+    hideOverlay();
+  };
+}
+
+export interface ShortcutCheatsheetGroup {
+  readonly title: string;
+  readonly items: ReadonlyArray<readonly [string, string]>;
+}
+
+export const OFFICE_SHORTCUT_CHEATSHEET_GROUPS: readonly ShortcutCheatsheetGroup[] = [
+  {
+    title: "通用全局",
+    items: [
+      ["⌘/Ctrl + K", "打开全局快捷命令面板"],
+      ["⌘/Ctrl + S", "快速保存 / 另存为"],
+      ["⌘/Ctrl + Z / Y", "撤销 / 重做"],
+      ["⌘/Ctrl + F", "查找与替换"],
+      ["F1", "打开快捷键速查面板"]
+    ]
+  },
+  {
+    title: "文字 / 表格 / 演示",
+    items: [
+      ["⌘/Ctrl + B / I / U", "加粗 / 斜体 / 下划线"],
+      ["F4（表格）", "切换单元格绝对/相对引用"],
+      ["F5 / Shift+F5（演示）", "从头/当前页开始放映"],
+      ["Esc", "关闭当前弹窗或退出演示放映"]
+    ]
+  }
+];
+
+export function openOfficeShortcutsCheatsheetModal(): HTMLElement {
+  document.getElementById("wo-shortcuts-cheatsheet-modal")?.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "wo-shortcuts-cheatsheet-modal";
+  overlay.style.cssText =
+    "position:fixed;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(2px);" +
+    "display:flex;align-items:center;justify-content:center;z-index:10050;";
+  const groupsHtml = OFFICE_SHORTCUT_CHEATSHEET_GROUPS.map((grp) => {
+    const rows = grp.items.map(([k, desc]) =>
+      `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9;">` +
+      `<span style="color:#334155;">${desc}</span>` +
+      `<kbd style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:5px;padding:2px 7px;font-size:11px;color:#0f172a;">${k}</kbd></div>`
+    ).join("");
+    return `<div style="margin-bottom:12px;"><div style="font-weight:600;color:#1d4ed8;margin-bottom:6px;font-size:12px;">${grp.title}</div>${rows}</div>`;
+  }).join("");
+  overlay.innerHTML =
+    `<div style="background:#fff;border-radius:12px;padding:20px;width:460px;max-width:92vw;box-shadow:0 20px 50px rgba(15,23,42,.24);font-size:13px;">` +
+    `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">` +
+    `<h3 style="margin:0;font-size:15px;color:#0f172a;">办公快捷键速查</h3>` +
+    `<button id="wo-sc-close" type="button" style="border:none;background:transparent;color:#64748b;cursor:pointer;font-size:16px;">×</button></div>` +
+    `${groupsHtml}</div>`;
+  document.body.appendChild(overlay);
+  const close = (): void => { overlay.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = (ev: KeyboardEvent): void => { if (ev.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  overlay.addEventListener("click", (ev) => { if (ev.target === overlay) close(); });
+  overlay.querySelector("#wo-sc-close")?.addEventListener("click", close);
+  return overlay;
+}
+
+export function bindGlobalRuntimeErrorBoundary(onNotifyError: (message: string) => void): () => void {
+  let lastNotifiedAt = 0;
+  const emit = (rawMsg: string): void => {
+    const now = Date.now();
+    if (now - lastNotifiedAt < 2000) return;
+    lastNotifiedAt = now;
+    const clean = rawMsg.trim() || "发生未预期的运行异常，已自动保护当前编辑状态";
+    onNotifyError(clean.length > 120 ? `${clean.slice(0, 120)}...` : clean);
+  };
+  const onErr = (ev: ErrorEvent): void => {
+    if (ev.message) emit(`操作异常：${ev.message}`);
+  };
+  const onRej = (ev: PromiseRejectionEvent): void => {
+    const reason = ev.reason instanceof Error ? ev.reason.message : String(ev.reason ?? "");
+    if (reason) emit(`异步任务提示：${reason}`);
+  };
+  window.addEventListener("error", onErr);
+  window.addEventListener("unhandledrejection", onRej);
+  return () => {
+    window.removeEventListener("error", onErr);
+    window.removeEventListener("unhandledrejection", onRej);
+  };
+}
