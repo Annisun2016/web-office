@@ -3273,6 +3273,14 @@ async function executeCraftsmanshipPaletteCommand(state: AppRuntimeState, cmdId:
 function tryCloseTopmostModalOnEscape(ev: KeyboardEvent): boolean {
   if (ev.key !== "Escape" || ev.ctrlKey || ev.metaKey || ev.altKey) return false;
   if (typeof document === "undefined") return false;
+  const printPreview = document.getElementById("wo-typo-print-preview");
+  if (printPreview && window.getComputedStyle(printPreview).display !== "none") {
+    ev.preventDefault();
+    const closeBtn = printPreview.querySelector<HTMLButtonElement>(".shell-action-pill");
+    if (closeBtn) closeBtn.click();
+    else printPreview.remove();
+    return true;
+  }
   const backdrops = Array.from(document.querySelectorAll<HTMLElement>(".wo-modal-backdrop, .wo-dialog-backdrop, .wo-native-modal-backdrop"));
   const topModal = backdrops.reverse().find((el) => el.isConnected && window.getComputedStyle(el).display !== "none");
   if (topModal) {

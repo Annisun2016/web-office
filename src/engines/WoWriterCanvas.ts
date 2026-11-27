@@ -1549,7 +1549,7 @@ export function openWriterPrintPreview(): boolean {
   if (!page) return false;
   void openWriterTypoPrintPreview(page, {
     pageSetup: buildActiveTypoPageSetup(),
-    decorations: buildActiveTypoDecorations()
+    decorations: { ...buildActiveTypoDecorations(), isEyeCareMode: false }
   }).catch((err: unknown) => {
     const detail = err instanceof Error ? err.message : String(err);
     showCommandExecutionToast(t("writer.canvas.printPreviewFailed", { detail }));
@@ -1903,6 +1903,19 @@ export function getWriterViewMode(): WriterViewMode {
   return activeViewMode;
 }
 
+function exitOutlineViewIfActive(page: HTMLElement): void {
+  if (!page.classList.contains("wo-outline-mode")) return;
+  page.classList.remove("wo-outline-mode");
+  activeContextCallback?.({
+    contextualTabIds: [],
+    shouldRaiseFirstTab: false,
+    contextKind: "modeExit"
+  });
+  document.querySelectorAll<HTMLElement>("[data-wo-status-action='outline']").forEach((btn) => {
+    btn.classList.remove("is-active");
+  });
+}
+
 /** 切换视图 (视图 → 页面 / Web 版式，状态栏视图按钮)；选择会记住。 */
 export function setWriterViewMode(mode: WriterViewMode): void {
   activeViewMode = mode;
@@ -1915,9 +1928,11 @@ export function setWriterViewMode(mode: WriterViewMode): void {
   const page = document.getElementById("wo-writer-active-page");
   const viewport = page?.parentElement ?? null;
   if (!page || !viewport) return;
+  exitOutlineViewIfActive(page);
   syncPageLayoutStyles(page);
   if (mode === "page") {
     if (!activeTypoPageView) mountTypoPageView(page, viewport);
+    activeTypoPageView?.requestRelayout();
     activeTypoPageView?.focus();
   } else {
     unmountTypoPageView(viewport);
