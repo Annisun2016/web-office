@@ -23,7 +23,7 @@ export interface ParagraphDialogCallbacks {
 
 const DIALOG_WIDTH_PX = 560;
 const TAB_IDLE_CSS = "padding:6px 14px;border:none;border-bottom:2px solid transparent;background:transparent;font-size:12px;cursor:pointer;color:var(--text-secondary,#475569);";
-const TAB_ACTIVE_CSS = "padding:6px 14px;border:none;border-bottom:2px solid #3662ec;background:var(--active-bg,#ffffff);font-size:12px;font-weight:600;cursor:pointer;color:var(--text-primary,#1d4ed8);";
+const TAB_ACTIVE_CSS = "padding:6px 14px;border:none;border-bottom:2px solid #3662ec;background:transparent;font-size:12px;font-weight:600;cursor:pointer;color:#3b82f6;";
 const INPUT_CSS = "width:100%;height:24px;padding:0 6px;border:1px solid var(--ribbon-border,#cbd5e1);border-radius:3px;box-sizing:border-box;font-size:12px;margin-top:3px;";
 const GROUP_TITLE_CSS = "font-size:12px;font-weight:600;color:var(--text-primary,#1f2329);margin:8px 0 5px;border-bottom:1px solid var(--ribbon-border,#eef0f4);padding-bottom:2px;";
 
@@ -299,7 +299,7 @@ function buildParagraphActionFooterRow(
 }
 
 function buildParagraphDialogTabs(indentsPane: HTMLElement, breaksPane: HTMLElement): HTMLElement {
-  const tabBar = Object.assign(document.createElement("div"), { style: "display:flex;border-bottom:1px solid #dfe3ec;margin:-6px -16px 8px;padding:0 12px;background:#f8fafc;" });
+  const tabBar = Object.assign(document.createElement("div"), { style: "display:flex;border-bottom:1px solid var(--border-color,#dfe3ec);margin:-6px -16px 8px;padding:0 12px;background:var(--surface-subtle,transparent);" });
   const tabBtn1 = Object.assign(document.createElement("button"), { type: "button", textContent: t("writer.paragraphDialog.tabIndentsSpacing") });
   const tabBtn2 = Object.assign(document.createElement("button"), { type: "button", textContent: t("writer.paragraphDialog.tabLinePageBreaks") });
   const switchTab = (tabIndex: 0 | 1): void => {
