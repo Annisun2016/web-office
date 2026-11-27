@@ -836,6 +836,12 @@ async function executePasswordLogin(
   card.querySelector(".ds-auth-error-banner")?.remove();
   authDraft.loginAccount = account;
   authDraft.loginPassword = password;
+  if (!account.trim() || !password) {
+    errBox.textContent = t("docspace.auth.accountOrPasswordRequired") !== "docspace.auth.accountOrPasswordRequired"
+      ? t("docspace.auth.accountOrPasswordRequired")
+      : "请输入登录账号和密码";
+    return;
+  }
   try {
     const res = (await api.loginWithPassword(account, password)) as ExtendedLoginResult;
     if (tryEnterForcedTfaSetupStep(card, api, portalTitle, brandName, res, "", callbacks)) {
