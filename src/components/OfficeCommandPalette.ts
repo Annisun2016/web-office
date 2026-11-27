@@ -102,11 +102,18 @@ export function openOfficeCommandPaletteModal(
   const overlay = document.createElement("div");
   overlay.id = "wo-command-palette-modal";
   overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.38);backdrop-filter:blur(2px);display:flex;align-items:flex-start;justify-content:center;padding-top:11vh;z-index:10050;";
+  const isDark = document.documentElement.dataset.dsTheme === "dark";
+  const cardBg = isDark ? "#1e293b" : "#ffffff";
+  const borderClr = isDark ? "#334155" : "#e2e8f0";
+  const textClr = isDark ? "#f1f5f9" : "#0f172a";
+  const itemTextClr = isDark ? "#e2e8f0" : "#1e293b";
+  const activeBg = isDark ? "rgba(59,130,246,0.22)" : "#eff6ff";
+  const activeClr = isDark ? "#93c5fd" : "#1d4ed8";
   overlay.innerHTML =
-    `<div style="background:#fff;border-radius:12px;width:520px;max-width:92vw;box-shadow:0 20px 50px rgba(15,23,42,.24);overflow:hidden;font-size:13px;">` +
-    `<div style="padding:12px 14px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px;">` +
+    `<div style="background:${cardBg};border:1px solid ${borderClr};border-radius:12px;width:520px;max-width:92vw;box-shadow:0 20px 50px rgba(15,23,42,.36);overflow:hidden;font-size:13px;">` +
+    `<div style="padding:12px 14px;border-bottom:1px solid ${borderClr};display:flex;align-items:center;gap:8px;">` +
     `<span style="color:#64748b;font-weight:600;">⌘K</span>` +
-    `<input id="wo-cmd-palette-input" type="text" placeholder="搜索功能命令（如：OCR、瘦身、规划求解、时间轴、另存为）..." style="flex:1;border:none;outline:none;font-size:14px;color:#0f172a;"/></div>` +
+    `<input id="wo-cmd-palette-input" type="text" placeholder="搜索功能命令（如：OCR、瘦身、规划求解、时间轴、另存为）..." style="flex:1;border:none;outline:none;font-size:14px;background:transparent;color:${textClr};"/></div>` +
     `<div id="wo-cmd-palette-list" style="max-height:320px;overflow-y:auto;padding:6px;"></div></div>`;
   document.body.appendChild(overlay);
 
@@ -125,7 +132,7 @@ export function openOfficeCommandPaletteModal(
       const btn = document.createElement("button");
       btn.type = "button";
       btn.setAttribute("data-cmd-id", item.id);
-      btn.style.cssText = `display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:9px 12px;border:none;border-radius:7px;cursor:pointer;font-size:13px;background:${idx === activeIndex ? "#eff6ff" : "transparent"};color:${idx === activeIndex ? "#1d4ed8" : "#1e293b"};`;
+      btn.style.cssText = `display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:9px 12px;border:none;border-radius:7px;cursor:pointer;font-size:13px;background:${idx === activeIndex ? activeBg : "transparent"};color:${idx === activeIndex ? activeClr : itemTextClr};`;
       btn.innerHTML = `<span>${item.label}</span><span style="font-size:11px;color:#94a3b8;">${item.id}</span>`;
       btn.addEventListener("click", () => { recordRecentPaletteCommand(item.id); overlay.remove(); onSelectCommand(item); });
       listEl.appendChild(btn);
