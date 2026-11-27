@@ -33,7 +33,6 @@ function resolveSimpleModCommand(ev: KeyboardEvent): string | null {
     r: "FormatAlignRight",
     j: "FormatAlignJustify",
     g: "GoTo",
-    k: "m_rbHyperlink",
     m: "IncreaseIndent",
     "1": "LineSpacing1_0",
     "2": "LineSpacing2_0",

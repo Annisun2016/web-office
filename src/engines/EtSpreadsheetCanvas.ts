@@ -1646,31 +1646,13 @@ function executeConsolidateDispatch(
   }
 }
 
-function handleConsolidateOrWhatIfCommand(
+function handleEtFrontierAnalyticsCommand(
   state: EtSpreadsheetState,
   sheet: EtWorksheetData,
-  rect: EtNormalizedRect,
   norm: string,
   payloadValue: string | undefined,
   refresh: () => void
 ): boolean {
-  const payloadHead = (payloadValue ?? "").split("|")[0].trim().toLowerCase();
-  const trimmedPayload = (payloadValue ?? "").trim();
-  if (norm.includes("consolidate")) {
-    executeConsolidateDispatch(state, trimmedPayload, payloadHead, refresh);
-    return true;
-  }
-  if (norm.includes("simudatatable") || norm === "datatable" || norm === "rdatatable" || payloadHead.includes("datatable")) {
-    if (trimmedPayload.startsWith("{")) {
-      const parsed = JSON.parse(trimmedPayload) as { range?: string; colInputCoord?: string; rowInputCoord?: string };
-      const parts = (parsed.range ?? "").toUpperCase().split(":");
-      const [p1, p2] = [parseCellCoordString(parts[0] ?? ""), parseCellCoordString(parts[1] ?? parts[0] ?? "")];
-      const targetRect = p1 && p2 ? { minRow: Math.min(p1.row, p2.row), maxRow: Math.max(p1.row, p2.row), minCol: Math.min(p1.col, p2.col), maxCol: Math.max(p1.col, p2.col) } : rect;
-      computeOneVarDataTable(state, sheet, targetRect, parsed.colInputCoord, parsed.rowInputCoord);
-    } else if (typeof document === "undefined") computeOneVarDataTable(state, sheet, rect, "B2");
-    else openDataTableDialog(state, sheet, refresh);
-    return true;
-  }
   if (norm === "powerquery") {
     const rows = Object.entries(sheet.cells).slice(0, 50).map(([coord, val]) => ({ coord, val }));
     const cleaned = runPowerQueryPipeline(rows, [{ kind: "deduplicate", keyColumns: ["val"] }]);
@@ -1680,7 +1662,7 @@ function handleConsolidateOrWhatIfCommand(
   }
   if (norm === "asyncrecalc") {
     const coords = Object.keys(sheet.cells);
-    void runChunkedAsyncFormulaRecalc(coords, (c) => sheet.cells[c] ?? "").then((res) => {
+    void runChunkedAsyncFormulaRecalc(coords, (cellCoord) => sheet.cells[cellCoord] ?? "").then((res) => {
       showCommandExecutionToast(`分片异步重算完成：共 ${res.evaluatedCount} 单元格`);
       refresh();
     });
@@ -1688,7 +1670,7 @@ function handleConsolidateOrWhatIfCommand(
   }
   if (norm === "slicerfloatingcard" || norm === "etinsertslicer") {
     if (typeof document !== "undefined") {
-      const uniqueVals = Array.from(new Set(Object.values(sheet.cells).filter((v) => v && !v.startsWith("=")))).slice(0, 8);
+      const uniqueVals = Array.from(new Set(Object.values(sheet.cells).filter((cellVal) => cellVal && !cellVal.startsWith("=")))).slice(0, 8);
       mountEtSlicerFloatingCard(document.body, payloadValue || "类别", uniqueVals.length > 0 ? uniqueVals : ["全部"], (selected) => {
         showCommandExecutionToast(`切片器已筛选: ${selected.join(", ") || "全部"}`);
         refresh();
@@ -1704,6 +1686,35 @@ function handleConsolidateOrWhatIfCommand(
         refresh();
       });
     }
+    return true;
+  }
+  return false;
+}
+
+function handleConsolidateOrWhatIfCommand(
+  state: EtSpreadsheetState,
+  sheet: EtWorksheetData,
+  rect: EtNormalizedRect,
+  norm: string,
+  payloadValue: string | undefined,
+  refresh: () => void
+): boolean {
+  const payloadHead = (payloadValue ?? "").split("|")[0].trim().toLowerCase();
+  const trimmedPayload = (payloadValue ?? "").trim();
+  if (norm.includes("consolidate")) {
+    executeConsolidateDispatch(state, trimmedPayload, payloadHead, refresh);
+    return true;
+  }
+  if (handleEtFrontierAnalyticsCommand(state, sheet, norm, payloadValue, refresh)) return true;
+  if (norm.includes("simudatatable") || norm === "datatable" || norm === "rdatatable" || payloadHead.includes("datatable")) {
+    if (trimmedPayload.startsWith("{")) {
+      const parsed = JSON.parse(trimmedPayload) as { range?: string; colInputCoord?: string; rowInputCoord?: string };
+      const parts = (parsed.range ?? "").toUpperCase().split(":");
+      const [p1, p2] = [parseCellCoordString(parts[0] ?? ""), parseCellCoordString(parts[1] ?? parts[0] ?? "")];
+      const targetRect = p1 && p2 ? { minRow: Math.min(p1.row, p2.row), maxRow: Math.max(p1.row, p2.row), minCol: Math.min(p1.col, p2.col), maxCol: Math.max(p1.col, p2.col) } : rect;
+      computeOneVarDataTable(state, sheet, targetRect, parsed.colInputCoord, parsed.rowInputCoord);
+    } else if (typeof document === "undefined") computeOneVarDataTable(state, sheet, rect, "B2");
+    else openDataTableDialog(state, sheet, refresh);
     return true;
   }
   if (norm.includes("what-if") || norm.includes("whatif") || norm.includes("scenariomanager")) {

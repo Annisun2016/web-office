@@ -871,21 +871,16 @@ function openNewFromTemplateModal(state: AppRuntimeState): void {
   document.body.appendChild(backdrop);
 }
 
-function executeSaveAsByFormat(state: AppRuntimeState, activeTab: DocumentTabItem, customBase: string, chosenFmt: string): void {
-  if (!checkDocSpaceExportAllowed("download")) return;
-  if (!hasActiveDocSpaceEditorSession()) {
-    activeTab.title = `${customBase}.${chosenFmt}`;
-  }
-  if (chosenFmt === "docx") exportActiveOrPrimaryDocx(state, customBase);
-  else if (chosenFmt === "doc") {
-    const html = getActiveTabRecord(state).writerHtml ?? "";
-    void buildLegacyDocFromHtmlLazy(html).then((bytes) => {
+function exportLegacyBinaryFormat(state: AppRuntimeState, customBase: string, chosenFmt: string): boolean {
+  if (chosenFmt === "doc") {
+    void buildLegacyDocFromHtmlLazy(getActiveTabRecord(state).writerHtml ?? "").then((bytes) => {
       downloadBinaryAsFile(bytes, "application/msword", `${customBase}.doc`);
       recordRecentDocumentEntry(`${customBase}.doc`, "writer");
       renderApp(state);
     });
-  } else if (chosenFmt === "xlsx") exportActiveOrPrimaryXlsx(state, customBase);
-  else if (chosenFmt === "xls") {
+    return true;
+  }
+  if (chosenFmt === "xls") {
     const etState = getActiveTabRecord(state).etState ?? ensureTabRecord(state, "doc-et-1", "et").etState!;
     const activeSheet = etState.sheets[etState.activeSheetIndex] ?? etState.sheets[0];
     void buildLegacyXlsFromCellsLazy(activeSheet?.sheetName ?? "Sheet1", activeSheet?.cells ?? {}).then((bytes) => {
@@ -893,15 +888,34 @@ function executeSaveAsByFormat(state: AppRuntimeState, activeTab: DocumentTabIte
       recordRecentDocumentEntry(`${customBase}.xls`, "et");
       renderApp(state);
     });
-  } else if (chosenFmt === "pptx") exportActiveOrPrimaryPptx(state, customBase);
-  else if (chosenFmt === "ppt") {
-    const slides = getActiveTabRecord(state).wppSlides ?? [];
-    void buildLegacyPptFromSlidesLazy(slides).then((bytes) => {
+    return true;
+  }
+  if (chosenFmt === "ppt") {
+    void buildLegacyPptFromSlidesLazy(getActiveTabRecord(state).wppSlides ?? []).then((bytes) => {
       downloadBinaryAsFile(bytes, "application/vnd.ms-powerpoint", `${customBase}.ppt`);
       recordRecentDocumentEntry(`${customBase}.ppt`, "wpp");
       renderApp(state);
     });
-  } else if (chosenFmt === "pdf") void exportActiveWriterPdf(state, customBase);
+    return true;
+  }
+  return false;
+}
+
+function executeSaveAsByFormat(state: AppRuntimeState, activeTab: DocumentTabItem, customBase: string, chosenFmt: string): void {
+  if (!checkDocSpaceExportAllowed("download")) return;
+  const isSameNativeFormat =
+    (activeTab.kind === "writer" && (chosenFmt === "docx" || chosenFmt === "doc")) ||
+    (activeTab.kind === "et" && (chosenFmt === "xlsx" || chosenFmt === "xls")) ||
+    (activeTab.kind === "wpp" && (chosenFmt === "pptx" || chosenFmt === "ppt")) ||
+    (activeTab.kind === "pdf" && chosenFmt === "pdf");
+  if (!hasActiveDocSpaceEditorSession() && isSameNativeFormat) {
+    activeTab.title = `${customBase}.${chosenFmt}`;
+  }
+  if (chosenFmt === "docx") exportActiveOrPrimaryDocx(state, customBase);
+  else if (chosenFmt === "xlsx") exportActiveOrPrimaryXlsx(state, customBase);
+  else if (chosenFmt === "pptx") exportActiveOrPrimaryPptx(state, customBase);
+  else if (exportLegacyBinaryFormat(state, customBase, chosenFmt)) return;
+  else if (chosenFmt === "pdf") void exportActiveWriterPdf(state, customBase);
   else if (chosenFmt === "csv") {
     const etState = getActiveTabRecord(state).etState ?? ensureTabRecord(state, "doc-et-1", "et").etState!;
     downloadBinaryAsFile(exportActiveWorksheetToCsv(etState), "text/csv;charset=utf-8", `${customBase}.csv`);
@@ -1073,6 +1087,26 @@ async function inspectZipVbaAndActiveXAssets(zipBytes: Uint8Array): Promise<{ vb
   return inspectZipVbaAndActiveXAssetsLazy(zipBytes, preloadMacroDrawerScript);
 }
 
+async function importXlsxZipToTab(state: AppRuntimeState, file: File): Promise<void> {
+  const xlsxBytes = new Uint8Array(await file.arrayBuffer());
+  const [workbook, extra] = await Promise.all([
+    importXlsxWorkbookFromBytes(xlsxBytes),
+    inspectZipVbaAndActiveXAssets(xlsxBytes)
+  ]);
+  const rec = createAndSwitchToNewTab(state, "et", file.name);
+  rec.etState = {
+    selectedCoord: "A1",
+    selectionEndCoord: "A1",
+    activeSheetIndex: 0,
+    sheets: workbook.sheets,
+    definedNames: Object.keys(workbook.definedNames).length > 0 ? workbook.definedNames : undefined,
+    isBookProtected: workbook.isBookProtected || undefined,
+    workbookProtection: workbook.workbookProtection
+  };
+  const macroTag = extra.vbaCount > 0 ? ` [VBA:${extra.vbaCount}]` : "";
+  state.lastCommandStatus = `${t("shell.importExport.importedXlsx", { name: file.name, count: workbook.sheets.length })}${macroTag}`;
+}
+
 async function importOfficeZipDocument(
   state: AppRuntimeState,
   file: File,
@@ -1094,23 +1128,7 @@ async function importOfficeZipDocument(
     return true;
   }
   if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".xlsm")) {
-    const xlsxBytes = new Uint8Array(await file.arrayBuffer());
-    const [workbook, extra] = await Promise.all([
-      importXlsxWorkbookFromBytes(xlsxBytes),
-      inspectZipVbaAndActiveXAssets(xlsxBytes)
-    ]);
-    const rec = createAndSwitchToNewTab(state, "et", file.name);
-    rec.etState = {
-      selectedCoord: "A1",
-      selectionEndCoord: "A1",
-      activeSheetIndex: 0,
-      sheets: workbook.sheets,
-      definedNames: Object.keys(workbook.definedNames).length > 0 ? workbook.definedNames : undefined,
-      isBookProtected: workbook.isBookProtected || undefined,
-      workbookProtection: workbook.workbookProtection
-    };
-    const macroTag = extra.vbaCount > 0 ? ` [VBA:${extra.vbaCount}]` : "";
-    state.lastCommandStatus = `${t("shell.importExport.importedXlsx", { name: file.name, count: workbook.sheets.length })}${macroTag}`;
+    await importXlsxZipToTab(state, file);
     return true;
   }
   if (lowerName.endsWith(".pptx") || lowerName.endsWith(".pptm")) {
@@ -1274,7 +1292,7 @@ async function importExtendedFormatDocument(
   }
   const slides = await codec.parseOdpArchiveBytes(bytes);
   const rec = createAndSwitchToNewTab(state, "wpp", file.name);
-  rec.wppSlides = slides.map((s, idx) => ({ slideId: `odp-${idx + 1}`, headline: s.texts[0] ?? `Slide ${idx + 1}`, subtitle: s.texts[1] ?? "", bullets: s.texts.slice(2), speakerNotes: "" }));
+  rec.wppSlides = slides.map((slideItem, idx) => ({ slideId: `odp-${idx + 1}`, headline: slideItem.texts[0] ?? `Slide ${idx + 1}`, subtitle: slideItem.texts[1] ?? "", bullets: slideItem.texts.slice(2), speakerNotes: "" }));
   rec.activeSlideIndex = 0;
   recordRecentDocumentEntry(file.name, "wpp");
   return true;
@@ -3175,22 +3193,16 @@ function dispatchGlobalPdfShortcut(ev: KeyboardEvent, state: AppRuntimeState): b
   return true;
 }
 
-async function executeCraftsmanshipPaletteCommand(state: AppRuntimeState, cmdId: string): Promise<boolean> {
-  const known = new Set(["zenfocusmode", "docinsights", "localsnapshotsave", "exportmarkdown", "exportstandalonehtml", "inserttimestamp", "sheetprofiler", "wppcyclepalette", "wppteleprompter", "cachediagnostics", "templategallery", "snapshottimeline", "redactsensitive", "officialformat"]);
-  if (!known.has(cmdId)) return false;
-  const [kit, enh] = await Promise.all([
-    import("./engines/ProductCraftsmanshipSuite"),
-    import("./engines/ProductExperienceEnhancer")
-  ]);
-  const tab = getActiveDocTabItem(state);
-  const rec = getActiveTabRecord(state);
-  const baseName = tab.title.replace(/\.[^.]+$/, "") || "document";
+async function executeEnhancerPaletteCommand(state: AppRuntimeState, rec: PerTabDocumentRecord, cmdId: string): Promise<boolean> {
+  const enhancerIds = new Set(["templategallery", "snapshottimeline", "redactsensitive", "officialformat", "sheetprofiler"]);
+  if (!enhancerIds.has(cmdId)) return false;
+  const enh = await import("./engines/ProductExperienceEnhancer");
   if (cmdId === "templategallery") {
     enh.openDocumentTemplateGalleryModal((tpl) => {
       const nextRec = createAndSwitchToNewTab(state, tpl.kind, `${tpl.title}.${tpl.kind === "et" ? "xlsx" : tpl.kind === "wpp" ? "pptx" : "docx"}`);
       if (tpl.kind === "writer" && tpl.writerHtml) nextRec.writerHtml = tpl.writerHtml;
       if (tpl.kind === "et" && tpl.etCells) nextRec.etState = { selectedCoord: "A1", selectionEndCoord: "A1", activeSheetIndex: 0, sheets: [{ sheetName: "Sheet1", cells: { ...tpl.etCells }, styles: {}, merges: {} }] };
-      if (tpl.kind === "wpp" && tpl.wppSlides) { nextRec.wppSlides = tpl.wppSlides.map((s, i) => ({ slideId: `tpl-${i + 1}`, headline: s.headline, subtitle: s.subtitle, bullets: [...s.bullets], speakerNotes: s.speakerNotes })); nextRec.activeSlideIndex = 0; }
+      if (tpl.kind === "wpp" && tpl.wppSlides) { nextRec.wppSlides = tpl.wppSlides.map((slideItem, idx) => ({ slideId: `tpl-${idx + 1}`, headline: slideItem.headline, subtitle: slideItem.subtitle, bullets: [...slideItem.bullets], speakerNotes: slideItem.speakerNotes })); nextRec.activeSlideIndex = 0; }
       renderApp(state);
       showCommandExecutionToast(`已从模板创建：${tpl.title}`);
     });
@@ -3209,39 +3221,48 @@ async function executeCraftsmanshipPaletteCommand(state: AppRuntimeState, cmdId:
     rec.writerHtml = enh.normalizeChineseOfficialFormattingHtml(rec.writerHtml ?? "");
     renderApp(state);
     showCommandExecutionToast("已完成中文公文规范排版（清理空行 + 首行缩进 2 字符）");
-  } else if (cmdId === "zenfocusmode") {
-    const on = kit.toggleZenFocusMode();
-    showCommandExecutionToast(on ? "已进入专注沉浸写作模式（按 ⌘K 再次切换退出）" : "已退出专注沉浸模式");
+  } else if (cmdId === "sheetprofiler") {
+    const activeSheet = rec.etState?.sheets[rec.etState.activeSheetIndex];
+    enh.openSheetQualityProfilerModal(activeSheet?.sheetName ?? "Sheet1", activeSheet?.cells ?? {}, (coord) => {
+      if (rec.etState) { rec.etState.selectedCoord = coord; rec.etState.selectionEndCoord = coord; renderApp(state); }
+    });
+  }
+  return true;
+}
+
+async function executeCraftsmanshipPaletteCommand(state: AppRuntimeState, cmdId: string): Promise<boolean> {
+  const tab = getActiveDocTabItem(state);
+  const rec = getActiveTabRecord(state);
+  if (await executeEnhancerPaletteCommand(state, rec, cmdId)) return true;
+  const known = new Set(["zenfocusmode", "docinsights", "localsnapshotsave", "exportmarkdown", "exportstandalonehtml", "inserttimestamp", "wppcyclepalette", "wppteleprompter", "cachediagnostics"]);
+  if (!known.has(cmdId)) return false;
+  const kit = await import("./engines/ProductCraftsmanshipSuite");
+  const baseName = tab.title.replace(/\.[^.]+$/, "") || "document";
+  if (cmdId === "zenfocusmode") {
+    const isOn = kit.toggleZenFocusMode();
+    showCommandExecutionToast(isOn ? "已进入专注沉浸写作模式（按 ⌘K 再次切换退出）" : "已退出专注沉浸模式");
   } else if (cmdId === "docinsights") {
     kit.openDocumentInsightsModal(tab.title, kit.analyzeDocumentInsights(rec.writerHtml ?? ""));
   } else if (cmdId === "localsnapshotsave") {
     const snap = kit.saveLocalDocSnapshot(state.activeDocTabId, rec.writerHtml ?? "");
     showCommandExecutionToast(`已保存本地快照「${snap.label}」（${snap.charCount} 字）`);
   } else if (cmdId === "exportmarkdown") {
-    const md = kit.convertWriterHtmlToMarkdown(rec.writerHtml ?? "");
-    downloadBinaryAsFile(new TextEncoder().encode(md), "text/markdown;charset=utf-8", `${baseName}.md`);
+    downloadBinaryAsFile(new TextEncoder().encode(kit.convertWriterHtmlToMarkdown(rec.writerHtml ?? "")), "text/markdown;charset=utf-8", `${baseName}.md`);
   } else if (cmdId === "exportstandalonehtml") {
-    const htmlDoc = kit.buildStandalonePrintHtmlDocument(tab.title, rec.writerHtml ?? "");
-    downloadBinaryAsFile(new TextEncoder().encode(htmlDoc), "text/html;charset=utf-8", `${baseName}.html`);
+    downloadBinaryAsFile(new TextEncoder().encode(kit.buildStandalonePrintHtmlDocument(tab.title, rec.writerHtml ?? "")), "text/html;charset=utf-8", `${baseName}.html`);
   } else if (cmdId === "inserttimestamp") {
     const stamp = kit.formatCurrentTimestamp("cn");
     rec.writerHtml = `${rec.writerHtml ?? ""}<p>${stamp}</p>`;
     renderApp(state);
     showCommandExecutionToast(`已插入时间戳：${stamp}`);
-  } else if (cmdId === "sheetprofiler") {
-    const activeSheet = rec.etState?.sheets[rec.etState.activeSheetIndex];
-    enh.openSheetQualityProfilerModal(activeSheet?.sheetName ?? "Sheet1", activeSheet?.cells ?? {}, (coord) => {
-      if (rec.etState) { rec.etState.selectedCoord = coord; rec.etState.selectionEndCoord = coord; renderApp(state); }
-    });
   } else if (cmdId === "wppcyclepalette") {
     const slides = rec.wppSlides ?? [];
     const pal = kit.WPP_BUSINESS_PALETTES[Math.floor(Date.now() / 1000) % kit.WPP_BUSINESS_PALETTES.length]!;
-    for (const sl of slides) { sl.themeBgColor = pal.bgColor; sl.titleTextColor = pal.titleColor; sl.textColor = pal.textColor; }
+    for (const slideItem of slides) { slideItem.themeBgColor = pal.bgColor; slideItem.titleTextColor = pal.titleColor; slideItem.textColor = pal.textColor; }
     renderApp(state);
     showCommandExecutionToast(`已应用商务配色：${pal.name}`);
   } else if (cmdId === "wppteleprompter") {
-    const md = kit.exportSlidesToTeleprompterMarkdown(rec.wppSlides ?? []);
-    downloadBinaryAsFile(new TextEncoder().encode(md), "text/markdown;charset=utf-8", `${baseName}-teleprompter.md`);
+    downloadBinaryAsFile(new TextEncoder().encode(kit.exportSlidesToTeleprompterMarkdown(rec.wppSlides ?? [])), "text/markdown;charset=utf-8", `${baseName}-teleprompter.md`);
   } else if (cmdId === "cachediagnostics") {
     const diag = kit.getLocalCacheDiagnostics();
     showCommandExecutionToast(`缓存诊断：快照 ${diag.snapshotCount} 份 | 约 ${(diag.estimatedStorageBytes / 1024).toFixed(1)} KB | ${diag.isOnline ? "在线" : "离线"}`);
@@ -3254,15 +3275,65 @@ function tryCloseTopmostModalOnEscape(ev: KeyboardEvent): boolean {
   if (typeof document === "undefined") return false;
   const backdrops = Array.from(document.querySelectorAll<HTMLElement>(".wo-modal-backdrop, .wo-dialog-backdrop, .wo-native-modal-backdrop"));
   const topModal = backdrops.reverse().find((el) => el.isConnected && window.getComputedStyle(el).display !== "none");
-  if (!topModal) return false;
-  ev.preventDefault();
-  const dismissBtn = topModal.querySelector<HTMLButtonElement>(".wo-modal-close, .wo-dialog-close, button[data-role='cancel']");
-  if (dismissBtn) {
-    dismissBtn.click();
-  } else {
-    topModal.remove();
+  if (topModal) {
+    ev.preventDefault();
+    const dismissBtn = topModal.querySelector<HTMLButtonElement>(".wo-modal-close, .wo-dialog-close, button[data-role='cancel']");
+    if (dismissBtn) dismissBtn.click();
+    else topModal.remove();
+    return true;
   }
-  return true;
+  const findCloseBtn = document.querySelector<HTMLButtonElement>(".writer-find-bar button[aria-label='关闭'], #wo-writer-find-close, .writer-find-close");
+  if (findCloseBtn && window.getComputedStyle(findCloseBtn).display !== "none") {
+    ev.preventDefault();
+    findCloseBtn.click();
+    return true;
+  }
+  return false;
+}
+
+function handleGlobalOverlayOrPaletteKeydown(ev: KeyboardEvent, getState: () => AppRuntimeState): boolean {
+  if (tryCloseTopmostModalOnEscape(ev)) return true;
+  if (shouldIsolateUnderlyingEditorGlobalEvents(ev.target)) return false;
+  if (ev.key === "F1" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    openOfficeShortcutsCheatsheetModal();
+    return true;
+  }
+  if ((ev.metaKey || ev.ctrlKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === "k") {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const state = getState();
+    const activeKind = getActiveComponentKind(state);
+    void import("./components/OfficeCommandPalette").then(({ openOfficeCommandPaletteModal }) => {
+      openOfficeCommandPaletteModal(activeKind, (picked) => handleCommandPaletteSelection(state, activeKind, picked));
+    });
+    return true;
+  }
+  return false;
+}
+
+function handleCommandPaletteSelection(
+  state: AppRuntimeState,
+  activeKind: WoComponentKind,
+  picked: { readonly id: string; readonly label: string; readonly payload?: string }
+): void {
+  if (picked.id === "FileSaveAs") { openSaveAsDialogModal(state); return; }
+  if (picked.id === "showshortcutcheatsheet") { openOfficeShortcutsCheatsheetModal(); return; }
+  if (picked.id === "theme_light" || picked.id === "theme_eyecare" || picked.id === "theme_dark") {
+    const nextTheme = picked.id === "theme_dark" ? "dark" : picked.id === "theme_eyecare" ? "eyecare" : "light";
+    applyEditorAppearanceTheme(nextTheme);
+    showCommandExecutionToast(picked.label);
+    return;
+  }
+  void executeCraftsmanshipPaletteCommand(state, picked.id).then((handled) => {
+    if (handled) return;
+    handleRibbonCommandExecution(
+      state,
+      { id: picked.id, xmlTag: "button", nativeCmd: picked.id, idMso: picked.id, controlType: "button", label: picked.label, rawText: picked.label, iconName: "", iconUrl: "", rbHotKey: "", shortcutHint: "", fontSizeList: [], targetModule: activeKind, subItems: [] },
+      picked.payload
+    );
+  });
 }
 
 function bindGlobalOfficeKeyboardShortcuts(getState: () => AppRuntimeState): void {
@@ -3277,60 +3348,11 @@ function bindGlobalOfficeKeyboardShortcuts(getState: () => AppRuntimeState): voi
     }
   });
   window.addEventListener("keydown", (ev) => {
-    if (tryCloseTopmostModalOnEscape(ev)) return;
+    handleGlobalOverlayOrPaletteKeydown(ev, getState);
+  }, true);
+  window.addEventListener("keydown", (ev) => {
     if (shouldIsolateUnderlyingEditorGlobalEvents(ev.target)) return;
     const state = getState();
-    if (ev.key === "F1" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
-      ev.preventDefault();
-      openOfficeShortcutsCheatsheetModal();
-      return;
-    }
-    if ((ev.metaKey || ev.ctrlKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === "k") {
-      ev.preventDefault();
-      const activeKind = getActiveComponentKind(state);
-      void import("./components/OfficeCommandPalette").then(({ openOfficeCommandPaletteModal }) => {
-        openOfficeCommandPaletteModal(activeKind, (picked) => {
-          if (picked.id === "FileSaveAs") {
-            openSaveAsDialogModal(state);
-            return;
-          }
-          if (picked.id === "showshortcutcheatsheet") {
-            openOfficeShortcutsCheatsheetModal();
-            return;
-          }
-          if (picked.id === "theme_light" || picked.id === "theme_eyecare" || picked.id === "theme_dark") {
-            const nextTheme = picked.id === "theme_dark" ? "dark" : picked.id === "theme_eyecare" ? "eyecare" : "light";
-            applyEditorAppearanceTheme(nextTheme);
-            showCommandExecutionToast(picked.label);
-            return;
-          }
-          void executeCraftsmanshipPaletteCommand(state, picked.id).then((handled) => {
-            if (handled) return;
-            handleRibbonCommandExecution(
-              state,
-              {
-                id: picked.id,
-                xmlTag: "button",
-                nativeCmd: picked.id,
-                idMso: picked.id,
-                controlType: "button",
-                label: picked.label,
-                rawText: picked.label,
-                iconName: "",
-                iconUrl: "",
-                rbHotKey: "",
-                shortcutHint: "",
-                fontSizeList: [],
-                targetModule: activeKind,
-                subItems: []
-              },
-              picked.payload
-            );
-          });
-        });
-      });
-      return;
-    }
     if (ev.key === "F5" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && getActiveComponentKind(state) === "wpp") {
       if (!ev.defaultPrevented && !document.getElementById("wo-wpp-presenter-overlay")) {
         ev.preventDefault();
@@ -3806,6 +3828,26 @@ export interface BootstrapWoOptions {
   skipAutoMountDocSpace?: boolean;
 }
 
+function bindGlobalUxBootstrapHooks(state: AppRuntimeState): void {
+  bindWriterCompareDocumentBridge(state);
+  bindGlobalOfficeKeyboardShortcuts(() => state);
+  bindGlobalFileDragDropOpener(
+    (droppedFiles) => {
+      for (const droppedFile of droppedFiles) {
+        void processImportedBinaryFile(state, droppedFile).catch((err: unknown) => {
+          showCommandExecutionToast(`拖放打开失败: ${err instanceof Error ? err.message : String(err)}`);
+        });
+      }
+    },
+    (target) => shouldIsolateUnderlyingEditorGlobalEvents(target)
+  );
+  bindGlobalRuntimeErrorBoundary((msg) => showCommandExecutionToast(msg));
+  applyEditorAppearanceTheme(loadSavedEditorAppearanceTheme());
+  bindOnlineOfflineStatusNotice((msg) => showCommandExecutionToast(msg));
+  bindDocSpaceAiInsertEvent(() => state);
+  setWriterReviewForceMutateHook(() => markActiveTabModified(state));
+}
+
 export async function bootstrapWoApplication(options?: BootstrapWoOptions): Promise<void> {
   ensureHybridMediaPrintStylesInjected();
   const response = await fetch(BUNDLE_ENDPOINT);
@@ -3830,23 +3872,7 @@ export async function bootstrapWoApplication(options?: BootstrapWoOptions): Prom
       : t("shell.status.ready")
   };
   activeRuntimeStateForBlobCheck = state;
-  bindWriterCompareDocumentBridge(state);
-  bindGlobalOfficeKeyboardShortcuts(() => state);
-  bindGlobalFileDragDropOpener(
-    (droppedFiles) => {
-      for (const f of droppedFiles) {
-        void processImportedBinaryFile(state, f).catch((err: unknown) => {
-          showCommandExecutionToast(`拖放打开失败: ${err instanceof Error ? err.message : String(err)}`);
-        });
-      }
-    },
-    (target) => shouldIsolateUnderlyingEditorGlobalEvents(target)
-  );
-  bindGlobalRuntimeErrorBoundary((msg) => showCommandExecutionToast(msg));
-  applyEditorAppearanceTheme(loadSavedEditorAppearanceTheme());
-  bindOnlineOfflineStatusNotice((msg) => showCommandExecutionToast(msg));
-  bindDocSpaceAiInsertEvent(() => state);
-  setWriterReviewForceMutateHook(() => markActiveTabModified(state));
+  bindGlobalUxBootstrapHooks(state);
   restoreActiveTabRuntimeState(state);
   onLocaleChange(() => {
     syncDomWriterHtmlIntoRecord(state);
