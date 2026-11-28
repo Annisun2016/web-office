@@ -18,17 +18,31 @@
 </p>
 
 <p>
+  <a href="#界面预览">界面预览</a> •
   <a href="#核心亮点">核心亮点</a> •
   <a href="#四大办公组件">四大组件</a> •
   <a href="#文档协作空间">协作空间</a> •
   <a href="#格式兼容矩阵">格式兼容</a> •
   <a href="#系统架构">系统架构</a> •
   <a href="#快速开始">快速开始</a> •
-  <a href="#质量与测试">质量与测试</a> •
   <a href="#开源协议">开源协议</a>
 </p>
 
+<br />
+
+<img src="./assets/cover.jpg" alt="Web Office 开源浏览器全栈办公套件" width="100%" />
+
 </div>
+
+---
+
+## 界面预览
+
+| 文字处理（Writer & TypoLib） | 电子表格（Spreadsheets / ET） |
+| :---: | :---: |
+| <img src="./assets/preview-writer.png" alt="Web Office 文字处理界面" width="100%" /> | <img src="./assets/preview-spreadsheet.png" alt="Web Office 电子表格界面" width="100%" /> |
+| **演示文稿（Presentation / WPP）** | **PDF 阅读与批注** |
+| <img src="./assets/preview-presentation.png" alt="Web Office 演示文稿界面" width="100%" /> | <img src="./assets/preview-pdf.png" alt="Web Office PDF 阅读批注界面" width="100%" /> |
 
 ---
 
