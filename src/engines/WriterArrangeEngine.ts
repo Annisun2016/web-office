@@ -33,7 +33,7 @@ const WRAP_SPECS: Readonly<Record<WrapMode, WrapCssSpec>> = {
   inLine: { display: "inline-block", float: "none", position: "relative", zIndex: "1", margin: "4px", opacity: "1" },
   square: { display: "inline-block", float: "left", position: "relative", zIndex: "2", margin: "4px 14px 8px 0", opacity: "1" },
   tight: { display: "inline-block", float: "left", position: "relative", zIndex: "2", margin: "2px 8px 4px 0", opacity: "1" },
-  behind: { display: "inline-block", float: "left", position: "relative", zIndex: "0", margin: "4px 10px 4px 0", opacity: "0.88" },
+  behind: { display: "inline-block", float: "left", position: "relative", zIndex: "0", margin: "4px 10px 4px 0", opacity: "1" },
   inFront: { display: "inline-block", float: "left", position: "relative", zIndex: "20", margin: "4px 10px 4px 0", opacity: "1" },
   topBottom: { display: "block", float: "none", position: "relative", zIndex: "2", margin: "12px auto", opacity: "1" },
   through: { display: "inline-block", float: "right", position: "relative", zIndex: "2", margin: "2px 0 4px 10px", opacity: "1" }

@@ -1218,7 +1218,10 @@ export function hasMergesOverlappingSortBounds(
     const mMaxC = pos.col + span.colSpan - 1;
     const rowOverlap = pos.row <= bounds.endRow && mMaxR >= bounds.startRow;
     const colOverlap = pos.col <= bounds.maxCol && mMaxC >= bounds.minCol;
-    if (rowOverlap && colOverlap) return true;
+    if (rowOverlap && colOverlap) {
+      const isContainedSingleRowMerge = span.rowSpan === 1 && pos.col >= bounds.minCol && mMaxC <= bounds.maxCol;
+      if (!isContainedSingleRowMerge) return true;
+    }
   }
   return false;
 }
@@ -1243,6 +1246,7 @@ interface SortedRowSnapshot {
   rowCmts: Record<number, string | undefined>;
   rowLinks: Record<number, string | undefined>;
   rowValidations: Record<number, EtValidationRuleSnapshot | undefined>;
+  rowMerges: Record<number, EtMergeSpan | undefined>;
 }
 
 function shiftSortedRowFormula(rawFormula: string, origRow: number, destRow: number, currentSheetName: string): string {
@@ -1316,6 +1320,10 @@ function syncSortedCellAuxStores(
     if (snap.rowValidations[colIdx] === undefined) delete dvRules[dstCoord];
     else dvRules[dstCoord] = { ...snap.rowValidations[colIdx]! };
   }
+  if (sheet.merges) {
+    if (snap.rowMerges[colIdx] === undefined) delete sheet.merges[dstCoord];
+    else sheet.merges[dstCoord] = { ...snap.rowMerges[colIdx]! };
+  }
 }
 
 function writeSortedRowSnapshotsBackToSheet(
@@ -1354,6 +1362,7 @@ function captureSortableRowSnapshots(
     const rowCmts: Record<number, string | undefined> = {};
     const rowLinks: Record<number, string | undefined> = {};
     const rowValidations: Record<number, EtValidationRuleSnapshot | undefined> = {};
+    const rowMerges: Record<number, EtMergeSpan | undefined> = {};
     let hasNonEmpty = false;
     for (let j = bounds.minCol; j <= bounds.maxCol; j += 1) {
       const coord = buildCellCoordString(origRow, j);
@@ -1364,6 +1373,7 @@ function captureSortableRowSnapshots(
       rowCmts[j] = sheet.comments?.[coord];
       rowLinks[j] = sheet.hyperlinks?.[coord];
       rowValidations[j] = dvRules?.[coord] ? { ...dvRules[coord] } : undefined;
+      rowMerges[j] = sheet.merges?.[coord] ? { ...sheet.merges[coord] } : undefined;
     }
     const keyDisp = evalCellFn(buildCellCoordString(origRow, primaryCol));
     return {
@@ -1372,12 +1382,7 @@ function captureSortableRowSnapshots(
       isAllBlank: !hasNonEmpty,
       rowHeight: sheet.rowHeights?.[origRow],
       isHiddenRow: Boolean(sheet.hiddenRows?.[origRow]),
-      rowCells,
-      rowExtCache,
-      rowStyles,
-      rowCmts,
-      rowLinks,
-      rowValidations
+      rowCells, rowExtCache, rowStyles, rowCmts, rowLinks, rowValidations, rowMerges
     };
   });
 }

@@ -3607,6 +3607,26 @@ function appendSlideStageInkCanvas(canvasEl: HTMLElement, slide: WppSlideData): 
   canvasEl.appendChild(inkEl);
 }
 
+function appendWppGridAndGuidesOverlays(canvasEl: HTMLElement): void {
+  if (slideMasterConfig.showGridlines) {
+    const gridEl = document.createElement("div");
+    gridEl.dataset.wppGridlinesOverlay = "1";
+    gridEl.style.cssText =
+      "position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0.45;" +
+      "background-image:radial-gradient(circle, rgba(100,116,139,0.55) 1px, transparent 1px);background-size:24px 24px;";
+    canvasEl.appendChild(gridEl);
+  }
+  if (slideMasterConfig.showGuides) {
+    const vGuide = document.createElement("div");
+    vGuide.dataset.wppCenterGuide = "v";
+    vGuide.style.cssText = "position:absolute;left:50%;top:0;bottom:0;width:1px;border-left:1px dashed rgba(37,99,235,0.55);pointer-events:none;z-index:1;";
+    const hGuide = document.createElement("div");
+    hGuide.dataset.wppCenterGuide = "h";
+    hGuide.style.cssText = "position:absolute;top:50%;left:0;right:0;height:1px;border-top:1px dashed rgba(37,99,235,0.55);pointer-events:none;z-index:1;";
+    canvasEl.append(vGuide, hGuide);
+  }
+}
+
 function createSlideStageElement(
   slides: WppSlideData[],
   activeSlideIndex: number,
@@ -3638,6 +3658,7 @@ function createSlideStageElement(
     canvasEl.querySelectorAll<HTMLElement>("[contenteditable]").forEach((el) => { el.contentEditable = "false"; });
   } else {
     bindStageCanvasContextMenu(canvasEl, slides, activeSlideIndex, onSelectSlide, onRefreshStage);
+    appendWppGridAndGuidesOverlays(canvasEl);
   }
   const allLayers = slide.stageLayers ?? [];
   for (const layerItem of allLayers) {
