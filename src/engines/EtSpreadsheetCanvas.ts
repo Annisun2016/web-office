@@ -2734,6 +2734,21 @@ function bindFormulaInputFocusSession(
   return editCtrl.markSettled;
 }
 
+function parseNameBoxRangeSegments(rawText: string): Array<{ anchorCoord: string; endCoord: string }> {
+  const ranges: Array<{ anchorCoord: string; endCoord: string }> = [];
+  for (const seg of rawText.toUpperCase().split(/[,，]/)) {
+    const clean = seg.trim();
+    if (!clean) continue;
+    const parts = clean.split(":");
+    const p1 = parseCellCoordString(parts[0] ?? "");
+    const p2 = parseCellCoordString(parts[1] ?? parts[0] ?? "");
+    if (p1 && p2) {
+      ranges.push({ anchorCoord: buildCellCoordString(p1.row, p1.col), endCoord: buildCellCoordString(p2.row, p2.col) });
+    }
+  }
+  return ranges;
+}
+
 function createNameBoxInput(
   state: EtSpreadsheetState,
   onNavigateRange: (startCoord: string, endCoord: string) => void
@@ -2755,13 +2770,15 @@ function createNameBoxInput(
         const idx = state.sheets.findIndex((sh) => sh.sheetName.toLowerCase() === namedMeta.sheetName!.toLowerCase());
         if (idx >= 0) state.activeSheetIndex = idx;
       }
+      state.extraSelectionRects = undefined;
       onNavigateRange(namedMeta.startCoord, namedMeta.endCoord);
       return;
     }
-    const parts = rawText.toUpperCase().split(":");
-    const p1 = parseCellCoordString(parts[0] ?? "");
-    const p2 = parseCellCoordString(parts[1] ?? parts[0] ?? "");
-    if (p1 && p2) onNavigateRange(buildCellCoordString(p1.row, p1.col), buildCellCoordString(p2.row, p2.col));
+    const parsedRanges = parseNameBoxRangeSegments(rawText);
+    if (parsedRanges.length === 0) return;
+    const lastRange = parsedRanges[parsedRanges.length - 1]!;
+    state.extraSelectionRects = parsedRanges.length > 1 ? parsedRanges.slice(0, -1) : undefined;
+    onNavigateRange(lastRange.anchorCoord, lastRange.endCoord);
   });
   return nameInput;
 }

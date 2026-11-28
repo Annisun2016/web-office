@@ -1007,11 +1007,56 @@ function writeWorkspacePayloadToIdbOnce(db: IDBDatabase, payload: PersistedWorks
     tx.onabort = () => settleReject(tx.error);
     try {
       const store = tx.objectStore(IDB_STORE_NAME);
-      store.put(payload, IDB_PRIMARY_KEY);
+      if (typeof store.get === "function") {
+        const readReq = store.get(IDB_PRIMARY_KEY);
+        readReq.onsuccess = () => {
+          const existing = readReq.result as PersistedWorkspacePayload | undefined;
+          store.put(mergeConcurrentWindowTabsIntoPayload(existing, payload), IDB_PRIMARY_KEY);
+        };
+        readReq.onerror = () => store.put(payload, IDB_PRIMARY_KEY);
+      } else {
+        store.put(payload, IDB_PRIMARY_KEY);
+      }
     } catch (putErr: unknown) {
       settleReject(putErr);
     }
   });
+}
+
+const IDB_SYNC_CHANNEL_NAME = "wo-idb-workspace-sync";
+
+function mergeConcurrentWindowTabsIntoPayload(
+  existing: PersistedWorkspacePayload | undefined,
+  incoming: PersistedWorkspacePayload
+): PersistedWorkspacePayload {
+  const existingMs = existing?.savedAtIso ? Date.parse(existing.savedAtIso) : 0;
+  const incomingMs = incoming.savedAtIso ? Date.parse(incoming.savedAtIso) : 0;
+  if (!existing || existingMs <= incomingMs || !existing.recordsByTabId) return incoming;
+  const incomingTabIds = new Set(incoming.docTabs.map((tab) => tab.tabId));
+  const preservedTabs = existing.docTabs.filter((tab) => !incomingTabIds.has(tab.tabId));
+  if (preservedTabs.length === 0) return incoming;
+  const mergedRecords: Record<string, PerTabDocumentRecord> = { ...incoming.recordsByTabId };
+  for (const tab of preservedTabs) {
+    const rec = existing.recordsByTabId[tab.tabId];
+    if (rec) mergedRecords[tab.tabId] = rec;
+  }
+  return {
+    ...incoming,
+    docTabs: [...incoming.docTabs, ...preservedTabs],
+    recordsByTabId: mergedRecords,
+    savedAtIso: new Date(Math.max(incomingMs, existingMs) + 1).toISOString()
+  };
+}
+
+function broadcastWorkspaceSavedTimestamp(savedAtIso: string): void {
+  if (typeof BroadcastChannel === "undefined") return;
+  try {
+    const channel = new BroadcastChannel(IDB_SYNC_CHANNEL_NAME);
+    channel.postMessage({ type: "workspace_saved", savedAtIso });
+    channel.close();
+  } catch (bcErr: unknown) {
+    void bcErr;
+  }
 }
 
 export async function saveWorkspaceToIndexedDb(payload: PersistedWorkspacePayload): Promise<void> {
@@ -1026,6 +1071,7 @@ export async function saveWorkspaceToIndexedDb(payload: PersistedWorkspacePayloa
       const slimmedPayload = buildSlimmedWorkspacePayloadForQuotaFallback(payload);
       await writeWorkspacePayloadToIdbOnce(db, slimmedPayload);
     }
+    broadcastWorkspaceSavedTimestamp(payload.savedAtIso);
   } finally {
     db.close();
   }

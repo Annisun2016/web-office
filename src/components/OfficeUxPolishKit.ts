@@ -103,19 +103,21 @@ export const OFFICE_SHORTCUT_CHEATSHEET_GROUPS: readonly ShortcutCheatsheetGroup
   {
     title: "通用全局",
     items: [
-      ["⌘/Ctrl + K", "打开全局快捷命令面板"],
+      ["⌘/Ctrl + Shift + P", "打开全局快捷命令面板"],
       ["⌘/Ctrl + S", "快速保存 / 另存为"],
       ["⌘/Ctrl + Z / Y", "撤销 / 重做"],
-      ["⌘/Ctrl + F", "查找与替换"],
+      ["⌘/Ctrl + F / H", "查找与替换"],
+      ["Ctrl + Tab / ⌘/Ctrl + W", "切换 / 关闭文档标签页"],
       ["F1", "打开快捷键速查面板"]
     ]
   },
   {
-    title: "文字 / 表格 / 演示",
+    title: "文字 / 表格 / 演示 / PDF",
     items: [
-      ["⌘/Ctrl + B / I / U", "加粗 / 斜体 / 下划线"],
-      ["F4（表格）", "切换单元格绝对/相对引用"],
-      ["F5 / Shift+F5（演示）", "从头/当前页开始放映"],
+      ["⌘/Ctrl + B / I / U / K", "加粗 / 斜体 / 下划线 / 超链接"],
+      ["F4 / F9（表格）", "切换绝对引用 / 刷新易失公式"],
+      ["F5 / Shift+F5（演示）", "从头 / 当前页开始放映"],
+      ["⌘/Ctrl + G（PDF）", "跳转到指定页码"],
       ["Esc", "关闭当前弹窗或退出演示放映"]
     ]
   }
@@ -125,19 +127,21 @@ const OFFICE_SHORTCUT_CHEATSHEET_GROUPS_EN: readonly ShortcutCheatsheetGroup[] =
   {
     title: "General",
     items: [
-      ["⌘/Ctrl + K", "Open Global Command Palette"],
+      ["⌘/Ctrl + Shift + P", "Open Global Command Palette"],
       ["⌘/Ctrl + S", "Quick Save / Save As"],
       ["⌘/Ctrl + Z / Y", "Undo / Redo"],
-      ["⌘/Ctrl + F", "Find & Replace"],
+      ["⌘/Ctrl + F / H", "Find & Replace"],
+      ["Ctrl + Tab / ⌘/Ctrl + W", "Cycle / Close Document Tab"],
       ["F1", "Open Keyboard Shortcuts"]
     ]
   },
   {
-    title: "Writer / Spreadsheets / Presentation",
+    title: "Writer / Spreadsheets / Presentation / PDF",
     items: [
-      ["⌘/Ctrl + B / I / U", "Bold / Italic / Underline"],
-      ["F4 (Sheet)", "Toggle Absolute / Relative Cell Reference"],
+      ["⌘/Ctrl + B / I / U / K", "Bold / Italic / Underline / Hyperlink"],
+      ["F4 / F9 (Sheet)", "Toggle Reference / Recalculate Volatile Formulas"],
       ["F5 / Shift+F5 (Slide)", "Start Slideshow from Start / Current"],
+      ["⌘/Ctrl + G (PDF)", "Go to Page Number"],
       ["Esc", "Dismiss Active Modal or Exit Slideshow"]
     ]
   }
