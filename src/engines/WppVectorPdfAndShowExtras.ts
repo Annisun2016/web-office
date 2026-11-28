@@ -13,12 +13,12 @@ import {
   type WppRichParagraph
 } from "./WppTableAndShapePresetsCodec";
 
-export type WppTransitionType = "none" | "fade" | "push" | "wipe" | "split" | "zoom" | "cube";
+export type WppTransitionType = "none" | "fade" | "push" | "wipe" | "split" | "zoom" | "cube" | "morph";
 export type WppPresenterPointerMode = "arrow" | "laser" | "highlighter";
 
 export const WPP_TRANSITION_STYLE_ID = "wo-wpp-transition-keyframes";
 export const DEFAULT_WPP_TRANSITION_SEC = 0.6;
-export const WPP_SIX_TRANSITIONS: readonly Exclude<WppTransitionType, "none">[] = [
+export const WPP_SIX_TRANSITIONS: readonly Exclude<WppTransitionType, "none" | "morph">[] = [
   "fade",
   "push",
   "wipe",
@@ -36,7 +36,8 @@ const TRANSITION_KEYFRAME_MAP: Readonly<Record<Exclude<WppTransitionType, "none"
   wipe: "woWppKfWipe",
   split: "woWppKfSplit",
   zoom: "woWppKfZoom",
-  cube: "woWppKfCube"
+  cube: "woWppKfCube",
+  morph: "woWppKfMorph"
 };
 
 interface PdfSlideDims {
@@ -61,12 +62,14 @@ export function buildWppTransitionKeyframesCss(): string {
     "@keyframes woWppKfSplit{0%{clip-path:inset(0 50% 0 50%);opacity:0.55;}100%{clip-path:inset(0 0 0 0);opacity:1;}}",
     "@keyframes woWppKfZoom{0%{opacity:0;transform:scale3d(0.72,0.72,1);}100%{opacity:1;transform:scale3d(1,1,1);}}",
     "@keyframes woWppKfCube{0%{opacity:0.35;transform:perspective(1200px) rotateY(-75deg) translateZ(72px);transform-origin:right center;}100%{opacity:1;transform:perspective(1200px) rotateY(0deg) translateZ(0);transform-origin:right center;}}",
+    "@keyframes woWppKfMorph{0%{opacity:0.2;transform:scale3d(0.96,0.96,1) translate3d(0,8px,0);filter:blur(1.5px);}100%{opacity:1;transform:scale3d(1,1,1) translate3d(0,0,0);filter:blur(0);}}",
     ".wpp-slide-canvas.wpp-trans-fade{animation:woWppKfFade 0.6s cubic-bezier(0.22,1,0.36,1) both;will-change:opacity;}",
     ".wpp-slide-canvas.wpp-trans-push{animation:woWppKfPush 0.6s cubic-bezier(0.16,1,0.3,1) both;will-change:transform,opacity;}",
     ".wpp-slide-canvas.wpp-trans-wipe{animation:woWppKfWipe 0.6s cubic-bezier(0.22,1,0.36,1) both;will-change:clip-path;}",
     ".wpp-slide-canvas.wpp-trans-split{animation:woWppKfSplit 0.6s cubic-bezier(0.22,1,0.36,1) both;will-change:clip-path,opacity;}",
     ".wpp-slide-canvas.wpp-trans-zoom{animation:woWppKfZoom 0.6s cubic-bezier(0.16,1,0.3,1) both;will-change:transform,opacity;}",
     ".wpp-slide-canvas.wpp-trans-cube{animation:woWppKfCube 0.6s cubic-bezier(0.16,1,0.3,1) both;will-change:transform,opacity;backface-visibility:hidden;}",
+    ".wpp-slide-canvas.wpp-trans-morph{animation:woWppKfMorph 0.7s cubic-bezier(0.22,1,0.36,1) both;will-change:transform,opacity,filter;}",
     ".wpp-presenter-laser-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#ffffff 18%,#ff1f1f 58%,rgba(255,31,31,0) 100%);box-shadow:0 0 14px 5px rgba(255,31,31,0.9);pointer-events:none;z-index:22;}",
     ".wpp-rehearse-hud{position:fixed;top:18px;display:flex;align-items:center;gap:8px;padding:8px 16px;background:rgba(15,23,42,0.9);color:#f8fafc;border:1px solid rgba(148,163,184,0.35);border-radius:999px;z-index:20006;font-size:12px;}"
   ].join("\n");
@@ -169,7 +172,7 @@ export function resolveWppTransitionCommand(
   }
   const payloadLow = (payloadValue ?? "").trim().toLowerCase();
   const explicit = pickExplicitTransitionFromCommand(`${normCmd} ${payloadLow}`, normCmd, payloadLow);
-  const curIdx = curType && curType !== "none" ? WPP_SIX_TRANSITIONS.indexOf(curType) : -1;
+  const curIdx = curType && curType !== "none" && curType !== "morph" ? WPP_SIX_TRANSITIONS.indexOf(curType) : -1;
   const cycled = WPP_SIX_TRANSITIONS[(curIdx + 1) % WPP_SIX_TRANSITIONS.length];
   return { handled: true, nextType: explicit ?? cycled, nextDurSec: curDurSec ?? DEFAULT_WPP_TRANSITION_SEC };
 }

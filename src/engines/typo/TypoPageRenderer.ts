@@ -56,6 +56,8 @@ export interface TypoPageDecorations {
   headerText: string;
   /** 支持 {PAGE} 与 {NUMPAGES} 占位符。 */
   footerTemplate: string;
+  headerAlign?: "left" | "center" | "right";
+  footerAlign?: "left" | "center" | "right";
   firstHeaderText?: string;
   firstFooterTemplate?: string;
   evenHeaderText?: string;
@@ -235,7 +237,9 @@ export function collectZoneLinesForPage(
   info: EffectivePageDisplayInfo
 ): ZoneLine[] {
   const template = selectActiveZoneTemplate(zone, pageIndex, deco, info.sectionIndex, info.isSectionFirst, info.effectivePageNumber);
-  const jc: "left" | "center" | "right" = deco.isOddEvenDifferent ? (info.effectivePageNumber % 2 === 1 ? "right" : "left") : "center";
+  const explicitAlign = zone === "header" ? deco.headerAlign : deco.footerAlign;
+  const jc: "left" | "center" | "right" =
+    explicitAlign ?? (deco.isOddEvenDifferent ? (info.effectivePageNumber % 2 === 1 ? "right" : "left") : "center");
   const text = template !== null
     ? resolveZoneTemplateForPage(
         template,

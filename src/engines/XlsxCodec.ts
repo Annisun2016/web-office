@@ -98,6 +98,30 @@ function escapeXmlText(raw: string): string {
     .replace(/"/g, "&quot;");
 }
 
+const DYNAMIC_ARRAY_FORMULA_RE = /\b(?:FILTER|UNIQUE|SORT|SORTBY|SEQUENCE|RANDARRAY|XMATCH|XLOOKUP|TOCOL|TOROW|VSTACK|HSTACK|CHOOSECOLS|CHOOSEROWS|TAKE|DROP|EXPAND|TEXTSPLIT)\s*\(/i;
+const MIME_SHEET_METADATA = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheetMetadata+xml";
+const NS_SHEET_METADATA_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata";
+
+function buildDynamicArrayMetadataXml(): string {
+  return (
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<metadata xmlns="${NS_SHEET_MAIN}" xmlns:xda="http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray">` +
+    `<metadataTypes count="1"><metadataType name="XLDAPR" minSupportedVersion="120000" copy="1" pasteAll="1" pasteValues="1" merge="1" splitFirst="1" rowColShift="1" clearFormats="1" clearComments="1" assign="1" coerce="1" cellMeta="1"/></metadataTypes>` +
+    `<futureMetadata name="XLDAPR" count="1"><bk><extLst><ext uri="{BDBED569-4797-4DF1-A0F4-644CD9F7467C}"><xda:dynamicArrayProperties fDynamic="1" fCollapsed="0"/></ext></extLst></bk></futureMetadata>` +
+    `<cellMetadata count="1"><bk><rc t="1" v="0"/></bk></cellMetadata>` +
+    `</metadata>`
+  );
+}
+
+function hasAnyDynamicArrayFormulaInSheets(sheets: readonly EtWorksheetData[]): boolean {
+  for (const sheet of sheets) {
+    for (const rawVal of Object.values(sheet.cells)) {
+      if (rawVal.trim().startsWith("=") && DYNAMIC_ARRAY_FORMULA_RE.test(rawVal)) return true;
+    }
+  }
+  return false;
+}
+
 function isExportableNumericLiteral(trimmed: string): boolean {
   return isSafeLosslessNumericLiteral(trimmed);
 }
@@ -630,6 +654,12 @@ export function exportEtSheetsToXlsxBytes(
   const wbRelNodes: string[] = [`<Relationship Id="rIdStyles" Type="${NS_STYLES_REL}" Target="styles.xml"/>`, `<Relationship Id="rIdSst" Type="${NS_SST_REL}" Target="sharedStrings.xml"/>`, ...pivotBundle.workbookRelNodes];
   const { entries, hasVmlDrawing } = appendAllWorksheetZipEntries(activeSheets, sst, encoder, allSheetsMap, baseStyleBuild.getStyleXfIndex, dxfBuilder.registerHighlightDxf, overrides, wbSheetNodes, wbRelNodes, pivotBundle.sheetExtraRelNodesByIndex, exportDefinedNames, options?.iterativeCalc);
   entries.push(...pivotBundle.zipEntries);
+  const hasDynamicArrays = hasAnyDynamicArrayFormulaInSheets(activeSheets);
+  if (hasDynamicArrays) {
+    overrides.push(`<Override PartName="/xl/metadata.xml" ContentType="${MIME_SHEET_METADATA}"/>`);
+    wbRelNodes.push(`<Relationship Id="rIdMeta" Type="${NS_SHEET_METADATA_REL}" Target="metadata.xml"/>`);
+    entries.push({ fileName: "xl/metadata.xml", content: encoder.encode(buildDynamicArrayMetadataXml()) });
+  }
   const wbExtraXml = `${buildDefinedNamesXmlBlock(exportDefinedNames, activeSheets)}${buildWorkbookProtectionXmlBlock(activeSheets, options)}${pivotBundle.workbookPivotCachesXml}${buildWorkbookCalcPrXmlBlock(options?.iterativeCalc)}`;
   const vmlDefaultXml = hasVmlDrawing ? `<Default Extension="vml" ContentType="${MIME_VML_DRAWING}"/>` : "";
   const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${NS_CONTENT_TYPES}"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${vmlDefaultXml}${overrides.join("")}</Types>`;
