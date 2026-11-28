@@ -965,6 +965,21 @@ function buildPageOrSectionBreakBlock(child: HTMLElement): TypoFlowBlock {
   return breakBlock;
 }
 
+function extractTocContainerFlowBlocks(
+  tocEl: HTMLElement,
+  contentBox: DOMRect,
+  outBlocks: TypoFlowBlock[]
+): void {
+  for (const entry of Array.from(tocEl.children) as HTMLElement[]) {
+    if (!isDisplayed(entry)) continue;
+    if (LIST_TAGS.has(entry.tagName)) {
+      extractListFlowBlocks(entry, contentBox, outBlocks);
+    } else {
+      outBlocks.push(toFlowBlock(entry, contentBox));
+    }
+  }
+}
+
 /** 页面必须已挂载到文档中 (依赖计算样式与布局几何)。 */
 export function extractTypoFlowFromPage(pageEl: HTMLElement): TypoFlowBlock[] {
   const contentBox = getPageContentBox(pageEl);
@@ -1000,6 +1015,8 @@ export function extractTypoFlowFromPage(pageEl: HTMLElement): TypoFlowBlock[] {
     else if (child.matches(SKIP_SUBTREE_SELECTOR)) continue;
     else if (LIST_TAGS.has(child.tagName)) {
       extractListFlowBlocks(child, contentBox, blocks);
+    } else if (child.matches("[data-wo-toc], .wo-toc-block") && child.children.length > 1) {
+      extractTocContainerFlowBlocks(child, contentBox, blocks);
     } else blocks.push(toFlowBlock(child, contentBox));
   }
   return blocks;

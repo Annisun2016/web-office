@@ -2221,6 +2221,14 @@ function bindWppViewportKeyboardShortcuts(
       enterWppLayerTextEditing(selectedLayerId);
       return;
     }
+    if (!isEditingText && (ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && ev.key.toLowerCase() === "a") {
+      if (activeWppViewMode !== "sorter" && (currentSlide.stageLayers?.length ?? 0) > 0) {
+        ev.preventDefault();
+        applySelectAllStageLayers(currentSlide, "selectall");
+        rebuildStage();
+        return;
+      }
+    }
     if (!isEditingText && handleWppKuipModifierShortcuts(ev, viewportEl, slides, activeSlideIndex, currentSlide, rebuildStage, onSelectSlide)) return;
     if (!isEditingText && handleWppClipboardAndDuplicateKeys(ev, viewportEl, slides, activeSlideIndex, currentSlide, rebuildStage, onSelectSlide)) return;
     if (isEditingText) return;
@@ -2711,6 +2719,9 @@ function applyDeckLifecycleCommand(
 
 function applyThmxToAllSlides(slides: WppSlideData[], themeId: string): void {
   const thmx = findOfficialThmxById(themeId);
+  slideMasterConfig.themeBgColor = thmx.colors.lt2;
+  slideMasterConfig.textColor = thmx.colors.dk1;
+  slideMasterConfig.fontFamily = thmx.majorFont;
   slides.forEach((sld) => {
     sld.themeBgColor = thmx.colors.lt2;
     sld.textColor = thmx.colors.dk1;
