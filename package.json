@@ -1,7 +1,7 @@
 {
   "name": "web-office",
   "version": "1.0.0",
-  "license": "PolyForm-Noncommercial-1.0.0",
+  "license": "AGPL-3.0-only",
   "private": true,
   "description": "Web Office — a local, offline office suite (word processor, spreadsheet, presentation, PDF) in TypeScript, with a CJK typography and pagination engine.",
   "type": "module",

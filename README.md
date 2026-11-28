@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/PDF.js-Raster%20Engine-DC2626?style=flat-square" alt="PDF.js" />
   <img src="https://img.shields.io/badge/i18n-简体中文%20%7C%20English-F59E0B?style=flat-square" alt="i18n" />
   <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-7C3AED?style=flat-square" alt="License" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-7C3AED?style=flat-square" alt="License" /></a>
 </p>
 
 <p>
@@ -229,8 +229,8 @@ web-office/
 
 ## 开源协议
 
-本项目采用 **[PolyForm Noncommercial License 1.0.0](./LICENSE)**（SPDX: `PolyForm-Noncommercial-1.0.0`）协议发布：
+本项目采用 **[GNU Affero General Public License v3.0 (AGPL-3.0)](./LICENSE)** 开源协议发布：
 
-- **允许**：个人自用、学习研究、非商业用途的修改与分发（须保留原始版权声明与本协议副本）。
-- **禁止**：任何直接或间接的商业使用、二次商用、商业 SaaS 托管或将本项目集成至商业产品中对外提供服务。
-- **商业授权**：如需用于商业场景，请先联系项目作者获取书面商业授权。
+- **允许**：个人与企业自由使用、学习、修改与私有部署。
+- **要求**：若您对本项目进行修改并通过网络对外提供服务（如 Web / SaaS），须依据 AGPL-3.0 协议以相同协议开源全部修改后的源代码，并保留原始版权与许可声明。
+- **商业授权**：如需闭源集成、去除 AGPL 传染条款或进行商业产品二次封装分发，请联系项目作者获取独立商业授权。
