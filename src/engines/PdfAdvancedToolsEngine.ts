@@ -651,18 +651,51 @@ function hasRichBinaryImageOrAcroForm(pages: readonly PdfPageModel[], hideAnnota
   );
 }
 
+function encodePdfOutlineTitleHex(title: string): string {
+  let hex = "FEFF";
+  for (let i = 0; i < title.length; i += 1) {
+    hex += title.charCodeAt(i).toString(16).toUpperCase().padStart(4, "0");
+  }
+  return `<${hex}>`;
+}
+
+function appendPdfOutlinesTreeSpecs(
+  specs: BinaryPdfObjectSpec[],
+  pageRefs: readonly string[],
+  allocId: () => number
+): string {
+  if (activeExportBookmarksSnapshot.length === 0 || pageRefs.length === 0) return "";
+  const rootId = allocId();
+  const itemIds = activeExportBookmarksSnapshot.map(() => allocId());
+  specs.push({
+    objId: rootId,
+    dictInnerText: `/Type /Outlines /First ${itemIds[0]} 0 R /Last ${itemIds[itemIds.length - 1]} 0 R /Count ${itemIds.length}`
+  });
+  activeExportBookmarksSnapshot.forEach((bm, idx) => {
+    const targetRef = pageRefs[Math.max(0, Math.min(pageRefs.length - 1, bm.pageIdx))] ?? pageRefs[0];
+    const prevPart = idx > 0 ? ` /Prev ${itemIds[idx - 1]} 0 R` : "";
+    const nextPart = idx + 1 < itemIds.length ? ` /Next ${itemIds[idx + 1]} 0 R` : "";
+    specs.push({
+      objId: itemIds[idx],
+      dictInnerText: `/Title ${encodePdfOutlineTitleHex(bm.title)} /Parent ${rootId} 0 R${prevPart}${nextPart} /Dest [${targetRef} /Fit]`
+    });
+  });
+  return ` /Outlines ${rootId} 0 R /PageMode /UseOutlines`;
+}
+
 function appendRichPdf14CoreCatalogSpecs(
   specs: BinaryPdfObjectSpec[],
   pageRefs: readonly string[],
   rootFieldRefs: readonly string[],
   glyphHexSet: ReadonlySet<string>,
-  encoder: TextEncoder
+  encoder: TextEncoder,
+  outlinesAttr = ""
 ): void {
   const acroRoot = rootFieldRefs.length > 0
     ? ` /AcroForm << /Fields [${rootFieldRefs.join(" ")}] /NeedAppearances true /DR << /Font << /Helv 3 0 R /WoF1 3 0 R /WoF2 4 0 R >> >> /DA (/Helv 12 Tf 0 0 0 rg) >>`
     : "";
   specs.push(
-    { objId: 1, dictInnerText: `/Type /Catalog /Pages 2 0 R${acroRoot}` },
+    { objId: 1, dictInnerText: `/Type /Catalog /Pages 2 0 R${acroRoot}${outlinesAttr}` },
     { objId: 2, dictInnerText: `/Type /Pages /Kids [${pageRefs.join(" ")}] /Count ${pageRefs.length}` },
     { objId: 3, dictInnerText: "/Type /Font /Subtype /Type1 /BaseFont /Helvetica" },
     { objId: 4, dictInnerText: "/Type /Font /Subtype /Type0 /BaseFont /STSong-Light /Encoding /UniGB-UTF16-H /DescendantFonts [5 0 R] /ToUnicode 6 0 R" },
@@ -713,7 +746,8 @@ function serializeBinaryRichPdf14Bytes(
       );
     });
   });
-  appendRichPdf14CoreCatalogSpecs(specs, pageRefs, rootFieldRefs, glyphHexSet, encoder);
+  const outlinesAttr = appendPdfOutlinesTreeSpecs(specs, pageRefs, allocId);
+  appendRichPdf14CoreCatalogSpecs(specs, pageRefs, rootFieldRefs, glyphHexSet, encoder, outlinesAttr);
   return assembleBinaryPdf14Document(specs, 1, buildEmbeddedPdfModelComment(pages, normRot, watermarkText, hideAnnotations));
 }
 

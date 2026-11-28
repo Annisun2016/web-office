@@ -78,7 +78,8 @@ import {
   computeSmartAlignSnapForLayer,
   createAndBindLayerRotateGrip,
   remapClonedLayerNestedGroups,
-  renderWppSmartGuidesOverlay
+  renderWppSmartGuidesOverlay,
+  type WppResizeGripDir
 } from "./WppGeometryAndArrangeEngine";
 import {
   buildWppExtendedShapeSvgElement,
@@ -681,13 +682,15 @@ function bindLayerMoveDrag(
 function bindLayerResizeGrip(
   layerDom: HTMLElement,
   gripDom: HTMLElement,
-  layerModel: WppStageLayer
+  layerModel: WppStageLayer,
+  dir: WppResizeGripDir = "se"
 ): void {
   bindInverseTransformResizeGrip({
     layerDom,
     gripDom,
     layerModel,
     minDimPx: MIN_LAYER_DIM_PX,
+    dir,
     isLocked: () => isWppSlideEditingLocked(),
     getZoomScale: () => getEffectiveWppStageZoomScale(),
     onBeforeMutate: () => wppBeforeMutateListener?.(),
@@ -696,22 +699,22 @@ function bindLayerResizeGrip(
 }
 
 function appendWppEightDirectionResizeGrips(box: HTMLElement, layer: WppStageLayer, isLocked: boolean): void {
-  const gripSpecs: ReadonlyArray<readonly [string, string]> = [
-    ["grip-se", ""],
-    ["grip-nw", "left:-4px;top:-4px;right:auto;bottom:auto;cursor:nwse-resize;"],
-    ["grip-ne", "right:-4px;top:-4px;bottom:auto;cursor:nesw-resize;"],
-    ["grip-sw", "left:-4px;bottom:-4px;right:auto;cursor:nesw-resize;"],
-    ["grip-n", "left:calc(50% - 4px);top:-4px;right:auto;bottom:auto;cursor:ns-resize;"],
-    ["grip-s", "left:calc(50% - 4px);bottom:-4px;right:auto;cursor:ns-resize;"],
-    ["grip-w", "left:-4px;top:calc(50% - 4px);right:auto;bottom:auto;cursor:ew-resize;"],
-    ["grip-e", "right:-4px;top:calc(50% - 4px);bottom:auto;cursor:ew-resize;"]
+  const gripSpecs: ReadonlyArray<readonly [WppResizeGripDir, string, string]> = [
+    ["se", "grip-se", ""],
+    ["nw", "grip-nw", "left:-4px;top:-4px;right:auto;bottom:auto;cursor:nwse-resize;"],
+    ["ne", "grip-ne", "right:-4px;top:-4px;bottom:auto;cursor:nesw-resize;"],
+    ["sw", "grip-sw", "left:-4px;bottom:-4px;right:auto;cursor:nesw-resize;"],
+    ["n", "grip-n", "left:calc(50% - 4px);top:-4px;right:auto;bottom:auto;cursor:ns-resize;"],
+    ["s", "grip-s", "left:calc(50% - 4px);bottom:-4px;right:auto;cursor:ns-resize;"],
+    ["w", "grip-w", "left:-4px;top:calc(50% - 4px);right:auto;bottom:auto;cursor:ew-resize;"],
+    ["e", "grip-e", "right:-4px;top:calc(50% - 4px);bottom:auto;cursor:ew-resize;"]
   ];
-  for (const [cls, posCss] of gripSpecs) {
+  for (const [dir, cls, posCss] of gripSpecs) {
     const grip = document.createElement("div");
     grip.className = `writer-obj-grip ${cls}`;
     if (posCss) grip.style.cssText = posCss;
     if (isLocked) grip.style.display = "none";
-    bindLayerResizeGrip(box, grip, layer);
+    bindLayerResizeGrip(box, grip, layer, dir);
     box.appendChild(grip);
   }
 }

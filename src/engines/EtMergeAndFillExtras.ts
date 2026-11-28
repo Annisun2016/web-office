@@ -1496,18 +1496,21 @@ export function openCustomMultiSortDialog(
   title.style.margin = "0";
   const primary = buildSortRuleRowControls(bounds, sheet, rect.minCol, false);
   const secondary = buildSortRuleRowControls(bounds, sheet, Math.min(bounds.maxCol, rect.minCol + 1), true);
+  const tertiary = buildSortRuleRowControls(bounds, sheet, Math.min(bounds.maxCol, rect.minCol + 2), true);
   const footer = document.createElement("div");
   footer.style.cssText = "display:flex;justify-content:flex-end;gap:8px;margin-top:6px;";
   const cancelBtn = Object.assign(document.createElement("button"), { type: "button", className: "shell-action-pill", textContent: t("et.common.cancel") });
   const okBtn = Object.assign(document.createElement("button"), { type: "button", className: "shell-action-pill active", textContent: t("et.common.ok") });
   cancelBtn.addEventListener("click", () => backdrop.remove());
   okBtn.addEventListener("click", () => {
-    const keys = [primary.readRule(), secondary.readRule()].filter((k): k is EtMultiColumnSortKey => k !== null);
+    const keys = [primary.readRule(), secondary.readRule(), tertiary.readRule()].filter(
+      (ruleKey): ruleKey is EtMultiColumnSortKey => ruleKey !== null
+    );
     backdrop.remove();
     if (keys.length > 0) onConfirmKeys(keys);
   });
   footer.append(cancelBtn, okBtn);
-  dialog.append(title, primary.rowEl, secondary.rowEl, footer);
+  dialog.append(title, primary.rowEl, secondary.rowEl, tertiary.rowEl, footer);
   backdrop.appendChild(dialog);
   document.body.appendChild(backdrop);
 }

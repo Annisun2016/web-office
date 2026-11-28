@@ -127,7 +127,22 @@ function acceptSingleRevisionNode(revEl: HTMLElement, pageEl?: HTMLElement): voi
   normalizeAndRestoreBlockAfterRevisionCleanup(parentEl, pageEl);
 }
 
+const ALL_REVISION_NODE_SELECTOR = "ins.wo-rev-ins, del.wo-rev-del, [data-wo-rev-fmt]";
+
+function acceptOrRejectFormatRevisionNode(revEl: HTMLElement, isAccept: boolean): boolean {
+  if (typeof revEl.getAttribute !== "function" || revEl.getAttribute("data-wo-rev-fmt") === null) return false;
+  if (!isAccept) {
+    const prevCss = revEl.getAttribute("data-wo-rev-fmt-prev");
+    if (prevCss !== null) revEl.setAttribute?.("style", prevCss);
+    else revEl.removeAttribute?.("style");
+  }
+  revEl.removeAttribute?.("data-wo-rev-fmt");
+  revEl.removeAttribute?.("data-wo-rev-fmt-prev");
+  return true;
+}
+
 function rejectSingleRevisionNode(revEl: HTMLElement, pageEl?: HTMLElement): void {
+  if (acceptOrRejectFormatRevisionNode(revEl, false)) return;
   const parentEl = revEl.parentElement;
   if (revEl.tagName.toLowerCase() === "ins") {
     revEl.remove();
@@ -161,20 +176,23 @@ function findRevisionIndexAtSelection(pageEl: HTMLElement, revNodes: HTMLElement
 
 function acceptOrRejectRevisions(pageEl: HTMLElement, isAccept: boolean, isAll: boolean): number {
   if (!guardWriterRevisionDecisionAllowed()) return 0;
-  const revNodes = Array.from(pageEl.querySelectorAll<HTMLElement>("ins.wo-rev-ins, del.wo-rev-del"));
+  const revNodes = Array.from(pageEl.querySelectorAll<HTMLElement>(ALL_REVISION_NODE_SELECTOR));
   if (revNodes.length === 0) return 0;
+  const applyOne = (node: HTMLElement): void => {
+    if (acceptOrRejectFormatRevisionNode(node, isAccept)) return;
+    if (isAccept) acceptSingleRevisionNode(node, pageEl);
+    else rejectSingleRevisionNode(node, pageEl);
+  };
   if (isAll) {
-    revNodes.forEach((node) => (isAccept ? acceptSingleRevisionNode(node, pageEl) : rejectSingleRevisionNode(node, pageEl)));
+    revNodes.forEach(applyOne);
     safeNormalizeElement(pageEl);
     activeRevisionCursor = -1;
     return revNodes.length;
   }
   const hitIdx = findRevisionIndexAtSelection(pageEl, revNodes);
   const idx = hitIdx >= 0 ? hitIdx : Math.max(0, Math.min(activeRevisionCursor, revNodes.length - 1));
-  const target = revNodes[idx];
-  if (isAccept) acceptSingleRevisionNode(target, pageEl);
-  else rejectSingleRevisionNode(target, pageEl);
-  const remaining = Array.from(pageEl.querySelectorAll<HTMLElement>("ins.wo-rev-ins, del.wo-rev-del"));
+  applyOne(revNodes[idx]);
+  const remaining = Array.from(pageEl.querySelectorAll<HTMLElement>(ALL_REVISION_NODE_SELECTOR));
   if (remaining.length > 0) {
     activeRevisionCursor = Math.min(idx, remaining.length - 1);
     externalReviewNodeJump?.(remaining[activeRevisionCursor]);
@@ -185,7 +203,7 @@ function acceptOrRejectRevisions(pageEl: HTMLElement, isAccept: boolean, isAll: 
 }
 
 function stepActiveRevisionFocus(pageEl: HTMLElement, delta: number): void {
-  const revNodes = Array.from(pageEl.querySelectorAll<HTMLElement>("ins.wo-rev-ins, del.wo-rev-del"));
+  const revNodes = Array.from(pageEl.querySelectorAll<HTMLElement>(ALL_REVISION_NODE_SELECTOR));
   if (revNodes.length === 0) return;
   if (activeRevisionCursor < 0) {
     activeRevisionCursor = delta > 0 ? 0 : revNodes.length - 1;

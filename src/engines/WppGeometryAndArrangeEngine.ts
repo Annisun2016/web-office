@@ -10,7 +10,20 @@ export function buildStageLayerTransformCssValue(
   return transforms.join(" ");
 }
 
-export function computeInverseTransformedSeResize(
+export type WppResizeGripDir = "nw" | "n" | "ne" | "w" | "e" | "sw" | "s" | "se";
+
+const RESIZE_DIR_VECTORS: Readonly<Record<WppResizeGripDir, readonly [number, number]>> = {
+  nw: [-1, -1],
+  n: [0, -1],
+  ne: [1, -1],
+  w: [-1, 0],
+  e: [1, 0],
+  sw: [-1, 1],
+  s: [0, 1],
+  se: [1, 1]
+};
+
+export function computeInverseTransformedResize(
   origBox: {
     leftPx: number;
     topPx: number;
@@ -23,22 +36,25 @@ export function computeInverseTransformedSeResize(
   },
   stageDx: number,
   stageDy: number,
-  minDimPx: number
+  minDimPx: number,
+  dir: WppResizeGripDir = "se"
 ): { leftPx: number; topPx: number; widthPx: number; heightPx: number } {
+  const [dirX, dirY] = RESIZE_DIR_VECTORS[dir];
   const thetaRad = ((origBox.rotationDeg ?? 0) * Math.PI) / 180;
   const cosVal = Math.cos(thetaRad);
   const sinVal = Math.sin(thetaRad);
   const signX = origBox.flipX ? -1 : 1;
   const signY = origBox.flipY ? -1 : 1;
-  const localDeltaW = signX * (stageDx * cosVal + stageDy * sinVal);
-  const localDeltaH = signY * (-stageDx * sinVal + stageDy * cosVal);
+  const localDeltaW = dirX * signX * (stageDx * cosVal + stageDy * sinVal);
+  const localDeltaH = dirY * signY * (-stageDx * sinVal + stageDy * cosVal);
   const aspect = origBox.widthPx / Math.max(1, origBox.heightPx);
-  const nextWidthPx = Math.max(minDimPx, Math.round(origBox.widthPx + localDeltaW));
-  const nextHeightPx = origBox.lockAspectRatio
-    ? Math.max(minDimPx, Math.round(nextWidthPx / Math.max(0.2, aspect)))
-    : Math.max(minDimPx, Math.round(origBox.heightPx + localDeltaH));
-  const halfGrowX = ( signX * (nextWidthPx - origBox.widthPx) ) / 2;
-  const halfGrowY = ( signY * (nextHeightPx - origBox.heightPx) ) / 2;
+  let nextWidthPx = dirX !== 0 ? Math.max(minDimPx, Math.round(origBox.widthPx + localDeltaW)) : origBox.widthPx;
+  let nextHeightPx = dirY !== 0 ? Math.max(minDimPx, Math.round(origBox.heightPx + localDeltaH)) : origBox.heightPx;
+  if (origBox.lockAspectRatio && dirX !== 0 && dirY !== 0) {
+    nextHeightPx = Math.max(minDimPx, Math.round(nextWidthPx / Math.max(0.2, aspect)));
+  }
+  const halfGrowX = (dirX * signX * (nextWidthPx - origBox.widthPx)) / 2;
+  const halfGrowY = (dirY * signY * (nextHeightPx - origBox.heightPx)) / 2;
   const origCenterX = origBox.leftPx + origBox.widthPx / 2;
   const origCenterY = origBox.topPx + origBox.heightPx / 2;
   const nextCenterX = origCenterX + halfGrowX * cosVal - halfGrowY * sinVal;
@@ -49,6 +65,15 @@ export function computeInverseTransformedSeResize(
     widthPx: nextWidthPx,
     heightPx: nextHeightPx
   };
+}
+
+export function computeInverseTransformedSeResize(
+  origBox: Parameters<typeof computeInverseTransformedResize>[0],
+  stageDx: number,
+  stageDy: number,
+  minDimPx: number
+): { leftPx: number; topPx: number; widthPx: number; heightPx: number } {
+  return computeInverseTransformedResize(origBox, stageDx, stageDy, minDimPx, "se");
 }
 
 function resolveLayerCenterInClientCoords(
@@ -135,6 +160,7 @@ export function bindInverseTransformResizeGrip(opts: {
   gripDom: HTMLElement;
   layerModel: WppStageLayer;
   minDimPx: number;
+  dir?: WppResizeGripDir;
   isLocked: () => boolean;
   getZoomScale: () => number;
   onBeforeMutate?: () => void;
@@ -156,7 +182,7 @@ export function bindInverseTransformResizeGrip(opts: {
       if (!hasResized) { hasResized = true; opts.onBeforeMutate?.(); }
       const zoomScale = opts.getZoomScale();
       const effectiveSnap = moveEv.shiftKey ? { ...snapBox, lockAspectRatio: true } : snapBox;
-      applyLayerRectToModelAndDom(opts.layerModel, opts.layerDom, computeInverseTransformedSeResize(effectiveSnap, rawDx / zoomScale, rawDy / zoomScale, opts.minDimPx));
+      applyLayerRectToModelAndDom(opts.layerModel, opts.layerDom, computeInverseTransformedResize(effectiveSnap, rawDx / zoomScale, rawDy / zoomScale, opts.minDimPx, opts.dir ?? "se"));
     };
     const onResizeStop = (): void => {
       window.removeEventListener("mousemove", onResizeMove);
