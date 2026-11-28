@@ -228,19 +228,27 @@ function resolveSheetLastUsedCellCoord(sheet: EtWorksheetData): string {
   return buildCellCoordString(maxRow, maxCol);
 }
 
+const PAGE_SCROLL_ROW_STEP = 20;
+
 function tryHandleHomeEndNavigation(
   ev: KeyboardEvent,
   state: EtSpreadsheetState,
   sheet: EtWorksheetData
 ): boolean {
-  if (ev.altKey || (ev.key !== "Home" && ev.key !== "End")) return false;
+  if (ev.altKey || !["Home", "End", "PageUp", "PageDown"].includes(ev.key)) return false;
   const isMod = ev.ctrlKey || ev.metaKey;
-  const activePos = parseCellCoordString(state.selectedCoord) ?? { row: 1, col: 0 };
+  const baseCoord = ev.shiftKey ? (state.selectionEndCoord || state.selectedCoord) : state.selectedCoord;
+  const basePos = parseCellCoordString(baseCoord) ?? { row: 1, col: 0 };
+  const bounds = computeDynamicSheetGridBounds(sheet);
   let targetCoord: string | null = null;
   if (ev.key === "Home") {
-    targetCoord = isMod ? "A1" : buildCellCoordString(activePos.row, 0);
-  } else if (isMod) {
+    targetCoord = isMod ? "A1" : buildCellCoordString(basePos.row, 0);
+  } else if (ev.key === "End" && isMod) {
     targetCoord = resolveSheetLastUsedCellCoord(sheet);
+  } else if (ev.key === "PageUp" && !isMod) {
+    targetCoord = buildCellCoordString(Math.max(1, basePos.row - PAGE_SCROLL_ROW_STEP), basePos.col);
+  } else if (ev.key === "PageDown" && !isMod) {
+    targetCoord = buildCellCoordString(Math.min(bounds.rowCount, basePos.row + PAGE_SCROLL_ROW_STEP), basePos.col);
   }
   if (!targetCoord) return false;
   ev.preventDefault();

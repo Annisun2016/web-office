@@ -1921,10 +1921,10 @@ function bindPdfOuterKeyboardNav(
       return;
     }
     const step = pdfViewLayout === "double" ? 2 : 1;
-    if (ev.key === "PageDown" || ev.key === "ArrowDown") {
+    if (ev.key === "PageDown" || ev.key === "ArrowDown" || ev.key === "ArrowRight" || (ev.key === " " && !ev.shiftKey)) {
       ev.preventDefault();
       refreshView(activePdfPageIdx + step);
-    } else if (ev.key === "PageUp" || ev.key === "ArrowUp") {
+    } else if (ev.key === "PageUp" || ev.key === "ArrowUp" || ev.key === "ArrowLeft" || (ev.key === " " && ev.shiftKey)) {
       ev.preventDefault();
       refreshView(activePdfPageIdx - step);
     } else if (ev.key === "Home") {

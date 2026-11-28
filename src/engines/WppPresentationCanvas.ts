@@ -3675,6 +3675,34 @@ function appendSlideStageInkCanvas(canvasEl: HTMLElement, slide: WppSlideData): 
   canvasEl.appendChild(inkEl);
 }
 
+function appendWppSlideMasterBanner(canvasEl: HTMLElement, onRefreshStage: () => void): void {
+  canvasEl.dataset.wppMasterView = "1";
+  canvasEl.style.outline = "2px dashed #2563eb";
+  const banner = document.createElement("div");
+  banner.className = "wpp-master-view-banner";
+  banner.style.cssText =
+    "position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;" +
+    "padding:4px 12px;background:rgba(37,99,235,0.92);color:#ffffff;font-size:12px;font-weight:600;";
+  const label = document.createElement("span");
+  label.textContent = isEnglishLocale()
+    ? "Slide Master View — Style edits sync to all slides"
+    : "幻灯片母版视图 — 当前样式修改将同步应用于全部幻灯片";
+  const exitBtn = document.createElement("button");
+  exitBtn.type = "button";
+  exitBtn.textContent = isEnglishLocale() ? "Close Master View" : "关闭母版视图";
+  exitBtn.style.cssText =
+    "border:1px solid rgba(255,255,255,0.55);background:rgba(255,255,255,0.16);color:#ffffff;" +
+    "border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;";
+  exitBtn.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    isEditingSlideMaster = false;
+    wppContextListener?.([], false);
+    onRefreshStage();
+  });
+  banner.append(label, exitBtn);
+  canvasEl.appendChild(banner);
+}
+
 function appendWppGridAndGuidesOverlays(canvasEl: HTMLElement): void {
   if (slideMasterConfig.showGridlines) {
     const gridEl = document.createElement("div");
@@ -3727,6 +3755,7 @@ function createSlideStageElement(
   } else {
     bindStageCanvasContextMenu(canvasEl, slides, activeSlideIndex, onSelectSlide, onRefreshStage);
     appendWppGridAndGuidesOverlays(canvasEl);
+    if (isEditingSlideMaster) appendWppSlideMasterBanner(canvasEl, onRefreshStage);
   }
   const allLayers = slide.stageLayers ?? [];
   for (const layerItem of allLayers) {
