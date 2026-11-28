@@ -134,6 +134,19 @@ function computeAggregateFunction(fnName: string, values: readonly number[]): nu
   return values.length;
 }
 
+function evaluateScalarMathFunctionsInExpr(expr: string): string {
+  return expr.replace(/\b(ABS|INT|ROUND)\(([^()]+)\)/gi, (_match, fnName: string, inner: string) => {
+    const upper = fnName.toUpperCase();
+    const parts = inner.split(",").map((part) => evaluateSafeArithmetic(part.trim()));
+    const first = parts[0] ?? 0;
+    if (upper === "ABS") return String(Math.abs(first));
+    if (upper === "INT") return String(Math.floor(first));
+    const digits = Math.max(-6, Math.min(10, Math.trunc(parts[1] ?? 0)));
+    const factor = 10 ** digits;
+    return String(Math.round(first * factor) / factor);
+  });
+}
+
 function buildTopologicalOrder(nodeMap: ReadonlyMap<string, CellFormulaNode>): {
   ordered: string[];
   cyclic: Set<string>;
@@ -236,6 +249,7 @@ export class WriterTableFormulaDependencyEngine {
       const cellVal = cellValues.get(coord.toUpperCase()) ?? 0;
       return String(cellVal);
     });
+    processed = evaluateScalarMathFunctionsInExpr(processed);
     return evaluateSafeArithmetic(processed);
   }
 

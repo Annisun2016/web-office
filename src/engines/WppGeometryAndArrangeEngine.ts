@@ -536,6 +536,17 @@ function createSvgElementSafe<TagKey extends keyof SVGElementTagNameMap>(localTa
   return document.createElement(localTag) as unknown as SVGElementTagNameMap[TagKey];
 }
 
+const WPP_CHART_SERIES_PALETTE = ["#3b82f6", "#f97316", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4"] as const;
+
+function resolveChartSeriesMatrix(layer: WppStageLayer): number[][] {
+  if (layer.chartSeriesList && layer.chartSeriesList.length > 0) {
+    const valid = layer.chartSeriesList.map((sr) => sr.values).filter((vals) => vals.length > 0);
+    if (valid.length > 0) return valid;
+  }
+  const single = layer.chartDataSeries && layer.chartDataSeries.length > 0 ? layer.chartDataSeries : [45, 72, 60, 88];
+  return [single];
+}
+
 export function buildStageChartVisualPreviewElement(layer: WppStageLayer): SVGSVGElement {
   const viewW = Math.max(120, layer.widthPx);
   const viewH = Math.max(80, layer.heightPx);
@@ -543,36 +554,43 @@ export function buildStageChartVisualPreviewElement(layer: WppStageLayer): SVGSV
   if (svg.dataset) svg.dataset.wppChartSvg = layer.chartType ?? "column";
   svg.setAttribute("viewBox", `0 0 ${viewW} ${viewH}`);
   svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0.32;z-index:0;";
-  const rawVals = layer.chartSeriesList?.[0]?.values ?? layer.chartDataSeries ?? [45, 72, 60, 88];
-  const vals = rawVals.length > 0 ? rawVals : [40, 70, 55];
-  const maxVal = Math.max(1, ...vals.map((valItem) => Math.abs(valItem)));
+  const seriesMatrix = resolveChartSeriesMatrix(layer);
+  const maxCats = Math.max(1, ...seriesMatrix.map((sr) => sr.length));
+  const maxVal = Math.max(1, ...seriesMatrix.flat().map((valItem) => Math.abs(valItem)));
   const padX = 18;
   const baseBottom = viewH - 14;
   const usableH = Math.max(24, viewH - 42);
-  const stepX = (viewW - padX * 2) / Math.max(1, vals.length);
+  const stepX = (viewW - padX * 2) / maxCats;
   if (layer.chartType === "line" || layer.chartType === "area") {
-    const pts = vals
-      .map((valItem, idx) => `${(padX + idx * stepX + stepX / 2).toFixed(1)},${(baseBottom - (Math.max(0, valItem) / maxVal) * usableH).toFixed(1)}`)
-      .join(" ");
-    const poly = createSvgElementSafe("polyline");
-    poly.setAttribute("points", pts);
-    poly.setAttribute("fill", "none");
-    poly.setAttribute("stroke", "#2563eb");
-    poly.setAttribute("stroke-width", "2.5");
-    svg.appendChild(poly);
+    seriesMatrix.forEach((vals, sIdx) => {
+      const pts = vals
+        .map((valItem, idx) => `${(padX + idx * stepX + stepX / 2).toFixed(1)},${(baseBottom - (Math.max(0, valItem) / maxVal) * usableH).toFixed(1)}`)
+        .join(" ");
+      const poly = createSvgElementSafe("polyline");
+      poly.setAttribute("points", pts);
+      poly.setAttribute("fill", "none");
+      poly.setAttribute("stroke", WPP_CHART_SERIES_PALETTE[sIdx % WPP_CHART_SERIES_PALETTE.length]);
+      poly.setAttribute("stroke-width", "2.5");
+      svg.appendChild(poly);
+    });
     return svg;
   }
-  vals.forEach((valItem, idx) => {
-    const barEl = createSvgElementSafe("rect");
-    const barH = Math.max(4, (Math.max(0, valItem) / maxVal) * usableH);
-    const barW = Math.max(6, stepX * 0.58);
-    barEl.setAttribute("x", (padX + idx * stepX + (stepX - barW) / 2).toFixed(1));
-    barEl.setAttribute("y", (baseBottom - barH).toFixed(1));
-    barEl.setAttribute("width", barW.toFixed(1));
-    barEl.setAttribute("height", barH.toFixed(1));
-    barEl.setAttribute("rx", "2");
-    barEl.setAttribute("fill", "#3b82f6");
-    svg.appendChild(barEl);
+  const groupW = Math.max(8, stepX * 0.72);
+  const barW = Math.max(4, groupW / Math.max(1, seriesMatrix.length) - 1);
+  seriesMatrix.forEach((vals, sIdx) => {
+    const fillHex = WPP_CHART_SERIES_PALETTE[sIdx % WPP_CHART_SERIES_PALETTE.length];
+    vals.forEach((valItem, idx) => {
+      const barEl = createSvgElementSafe("rect");
+      const barH = Math.max(4, (Math.max(0, valItem) / maxVal) * usableH);
+      const xPos = padX + idx * stepX + (stepX - groupW) / 2 + sIdx * (barW + 1);
+      barEl.setAttribute("x", xPos.toFixed(1));
+      barEl.setAttribute("y", (baseBottom - barH).toFixed(1));
+      barEl.setAttribute("width", barW.toFixed(1));
+      barEl.setAttribute("height", barH.toFixed(1));
+      barEl.setAttribute("rx", "2");
+      barEl.setAttribute("fill", fillHex);
+      svg.appendChild(barEl);
+    });
   });
   return svg;
 }

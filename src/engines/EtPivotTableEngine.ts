@@ -6,7 +6,7 @@ import { EtPivotCache, PivotScalarValue } from "./EtPivotCache";
  * 支持行字段、列字段、值汇总（SUM/COUNT/AVERAGE/MAX/MIN）
  */
 
-export type PivotSummaryType = "SUM" | "COUNT" | "AVERAGE" | "MAX" | "MIN";
+export type PivotSummaryType = "SUM" | "COUNT" | "AVERAGE" | "MAX" | "MIN" | "PRODUCT";
 export type PivotShowDataAs = "normal" | "percentOfTotal" | "percentOfRow" | "percentOfCol";
 
 export interface IPivotValueFieldSpec {
@@ -36,6 +36,7 @@ export interface IPivotGridResult {
 
 interface IPivotCellAccumulator {
   sum: number;
+  product: number;
   numericCount: number;
   recordCount: number;
   slotHits: number;
@@ -44,7 +45,7 @@ interface IPivotCellAccumulator {
 }
 
 function createEmptyAccumulator(): IPivotCellAccumulator {
-  return { sum: 0, numericCount: 0, recordCount: 0, slotHits: 0, max: -Infinity, min: Infinity };
+  return { sum: 0, product: 1, numericCount: 0, recordCount: 0, slotHits: 0, max: -Infinity, min: Infinity };
 }
 
 function parseStrictFiniteNumber(rawVal: PivotScalarValue): number | null {
@@ -75,6 +76,7 @@ function mergeAccumulators(items: readonly IPivotCellAccumulator[]): IPivotCellA
     merged.recordCount += item.recordCount;
     merged.slotHits += item.slotHits;
     if (item.numericCount > 0) {
+      merged.product *= item.product;
       if (item.max > merged.max) merged.max = item.max;
       if (item.min < merged.min) merged.min = item.min;
     }
@@ -185,6 +187,7 @@ export class EtPivotTableEngine {
     const numVal = parseStrictFiniteNumber(rawVal);
     if (numVal !== null) {
       acc.sum += numVal;
+      acc.product *= numVal;
       acc.numericCount += 1;
       if (numVal > acc.max) acc.max = numVal;
       if (numVal < acc.min) acc.min = numVal;
@@ -257,6 +260,7 @@ export class EtPivotTableEngine {
     if (acc.numericCount === 0) return null;
     switch (summaryType) {
       case "SUM": return acc.sum;
+      case "PRODUCT": return acc.product;
       case "AVERAGE": return acc.sum / acc.numericCount;
       case "MAX": return acc.max;
       case "MIN": return acc.min;
