@@ -200,11 +200,26 @@ export function canEditPdfAcroFormControlsByRole(): boolean {
   return roleMode === "full_edit" || roleMode === "fill_forms_only";
 }
 
+function applyAcroFormRectPositioning(row: HTMLElement, rect?: [number, number, number, number]): void {
+  if (!rect || rect.length !== 4) return;
+  const minX = Math.min(rect[0], rect[2]);
+  const maxX = Math.max(rect[0], rect[2]);
+  const minY = Math.min(rect[1], rect[3]);
+  const maxY = Math.max(rect[1], rect[3]);
+  if (maxX - minX < 8 || maxY - minY < 8) return;
+  const leftPct = Math.max(0, Math.min(92, (minX / 595) * 100));
+  const topPct = Math.max(0, Math.min(94, ((842 - maxY) / 842) * 100));
+  const widthPct = Math.max(12, Math.min(100 - leftPct, ((maxX - minX) / 595) * 100));
+  row.dataset.pdfRectPositioned = "1";
+  row.style.cssText = `position:absolute;left:${leftPct.toFixed(2)}%;top:${topPct.toFixed(2)}%;min-width:${widthPct.toFixed(2)}%;display:flex;align-items:center;gap:4px;z-index:6;`;
+}
+
 function createPdfAcroFormDomWidget(strokeItem: PdfRichStrokeRecord, indexSeq: number): HTMLElement {
   const row = document.createElement("div");
   row.className = "wo-pdf-acroform-widget";
   row.dataset.pdfAcroformWidget = "1";
   row.style.cssText = "display:flex;align-items:center;gap:8px;margin:8px 0;";
+  applyAcroFormRectPositioning(row, strokeItem.origPdfRect);
   const fieldKey = strokeItem.formFieldKey || `Field_${indexSeq}`;
   const labelEl = document.createElement("label");
   labelEl.textContent = `${fieldKey}:`;

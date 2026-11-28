@@ -847,11 +847,12 @@ function buildEditableFreeTextCss(layer: WppStageLayer): string {
   const decors = [layer.isUnderline ? "underline" : "", layer.isStrikethrough ? "line-through" : ""].filter(Boolean);
   const td = decors.length > 0 ? decors.join(" ") : "none";
   const alignCss = resolveCssAlignPair(layer.textAlign, layer.justifyMode);
-  const col = layer.textColor ?? "#1e3a8a";
+  const col = layer.textColor ?? slideMasterConfig.textColor ?? "#1e3a8a";
   const lhCss = layer.lineSpacingRatio ? `line-height:${layer.lineSpacingRatio};` : "";
   const bgCss = layer.highlightHex ? `background:${layer.highlightHex};` : "";
   const shCss = layer.hasTextShadow ? "text-shadow:1px 2px 3px rgba(0,0,0,0.25);" : "";
-  const ffCss = layer.fontFamily ? `font-family:"${layer.fontFamily}",sans-serif;` : "";
+  const effFont = layer.fontFamily ?? slideMasterConfig.fontFamily;
+  const ffCss = effFont ? `font-family:"${effFont}",sans-serif;` : "";
   const colCntCss = layer.columnCount && layer.columnCount > 1 ? `columns:${layer.columnCount};column-gap:16px;` : "";
   return `${ffCss}font-size:${pt}pt;font-weight:${wt};font-style:${fs};text-decoration:${td};${alignCss}color:${col};${lhCss}${bgCss}${shCss}${colCntCss}outline:none;cursor:text;`;
 }

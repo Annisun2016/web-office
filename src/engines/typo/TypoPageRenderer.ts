@@ -377,6 +377,8 @@ function clampSliceCellRowSpans(rows: HTMLTableRowElement[], slice: TypoTableSli
     for (const cell of Array.from(rows[rowIdx].cells)) {
       if ((cell.rowSpan || 1) > maxAllowedSpan) {
         cell.rowSpan = maxAllowedSpan;
+        cell.dataset.typoRowspanContinued = "1";
+        if (!cell.style.borderBottom) cell.style.borderBottom = "1px solid rgba(148,163,184,0.65)";
       }
     }
   }
@@ -402,6 +404,14 @@ function applyTableSliceVisibility(clone: HTMLElement, slice: TypoTableSlice | u
     const isInBodySlice = rowIdx >= slice.startRow && rowIdx < slice.endRow;
     if (!isRepeatedHeader && !isInBodySlice) rowEl.style.display = "none";
   });
+  if (slice.endRow < rows.length && slice.endRow > 0) {
+    const lastVisibleRow = rows[slice.endRow - 1];
+    if (lastVisibleRow) {
+      for (const cell of Array.from(lastVisibleRow.cells)) {
+        if (!cell.style.borderBottom) cell.style.borderBottom = "1px solid rgba(148,163,184,0.65)";
+      }
+    }
+  }
   applyCellVerticalAlignmentStyles(clone);
 }
 
