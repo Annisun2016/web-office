@@ -179,6 +179,10 @@ function estimateFootnoteGlyphWidthTw(ch: string): number {
   return 180;
 }
 
+const FOOTNOTE_KINSOKU_LINE_START_FORBIDDEN = new Set([
+  "，", "。", "、", "；", "：", "！", "？", "）", "》", "】", "”", "’", ",", ".", ";", ":", "!", "?", ")"
+]);
+
 export function wrapFootnoteEntryLines(entry: TypoFootnoteEntry, bodyWidthTw: number): string[] {
   const safeWidthTw = Math.max(1440, bodyWidthTw);
   const fullText = entry.marker ? `${entry.marker} ${entry.text}` : entry.text;
@@ -193,7 +197,7 @@ export function wrapFootnoteEntryLines(entry: TypoFootnoteEntry, bodyWidthTw: nu
     let curWidth = 0;
     for (const ch of Array.from(paraStr)) {
       const chW = estimateFootnoteGlyphWidthTw(ch);
-      if (curLine && curWidth + chW > safeWidthTw) {
+      if (curLine && curWidth + chW > safeWidthTw && !FOOTNOTE_KINSOKU_LINE_START_FORBIDDEN.has(ch)) {
         lines.push(curLine);
         curLine = ch;
         curWidth = chW;

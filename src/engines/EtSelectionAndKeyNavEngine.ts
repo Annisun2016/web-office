@@ -215,6 +215,47 @@ export function computeContiguousDataRegion(
   return expandRectToMergeClosure(sheet.merges, { minRow, maxRow, minCol, maxCol });
 }
 
+function resolveSheetLastUsedCellCoord(sheet: EtWorksheetData): string {
+  let maxRow = 1;
+  let maxCol = 0;
+  for (const [coord, rawVal] of Object.entries(sheet.cells)) {
+    if (!rawVal) continue;
+    const pos = parseCellCoordString(coord);
+    if (!pos) continue;
+    if (pos.row > maxRow) maxRow = pos.row;
+    if (pos.col > maxCol) maxCol = pos.col;
+  }
+  return buildCellCoordString(maxRow, maxCol);
+}
+
+function tryHandleHomeEndNavigation(
+  ev: KeyboardEvent,
+  state: EtSpreadsheetState,
+  sheet: EtWorksheetData
+): boolean {
+  if (ev.altKey || (ev.key !== "Home" && ev.key !== "End")) return false;
+  const isMod = ev.ctrlKey || ev.metaKey;
+  const activePos = parseCellCoordString(state.selectedCoord) ?? { row: 1, col: 0 };
+  let targetCoord: string | null = null;
+  if (ev.key === "Home") {
+    targetCoord = isMod ? "A1" : buildCellCoordString(activePos.row, 0);
+  } else if (isMod) {
+    targetCoord = resolveSheetLastUsedCellCoord(sheet);
+  }
+  if (!targetCoord) return false;
+  ev.preventDefault();
+  if (ev.shiftKey) {
+    state.selectionAnchorCoord = state.selectionAnchorCoord || state.selectedCoord;
+    state.selectionEndCoord = targetCoord;
+  } else {
+    state.extraSelectionRects = undefined;
+    state.selectedCoord = targetCoord;
+    state.selectionAnchorCoord = targetCoord;
+    state.selectionEndCoord = targetCoord;
+  }
+  return true;
+}
+
 export function handleGridArrowAndSelectionKeys(
   ev: KeyboardEvent,
   state: EtSpreadsheetState,
@@ -256,6 +297,7 @@ export function handleGridArrowAndSelectionKeys(
     }
     return true;
   }
+  if (tryHandleHomeEndNavigation(ev, state, sheet)) return true;
   return handleArrowOrCycleNavigation(ev, state, sheet, rect);
 }
 

@@ -718,6 +718,14 @@ function buildSlideTransitionXml(slide: WppSlideData): string {
   if (!hasActiveType && attrs.length === 0) return "";
   const attrSuffix = attrs.length > 0 ? ` ${attrs.join(" ")}` : "";
   if (!hasActiveType) return `<p:transition${attrSuffix}/>`;
+  if (trType === "morph") {
+    return (
+      `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">` +
+      `<mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159">` +
+      `<p:transition${attrSuffix}><p159:morph option="byObject"/></p:transition></mc:Choice>` +
+      `<mc:Fallback><p:transition${attrSuffix}><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>`
+    );
+  }
   const ooxmlTag = trType === "cube" ? "prism" : trType;
   return `<p:transition${attrSuffix}><p:${ooxmlTag}/></p:transition>`;
 }
@@ -1922,10 +1930,12 @@ function parseSlideTransitionProps(rawXml: string): Pick<
   if (!transNode) return {};
   const attrStr = transNode[1] ?? "";
   const innerXml = transNode[2] ?? "";
+  const isMorph = /<(?:p159|p):morph\b/i.test(innerXml);
   const tagMatch = innerXml.match(/<p:(fade|push|wipe|split|zoom|prism|cube)\b/i);
   const rawTag = tagMatch?.[1]?.toLowerCase();
-  const transitionType: WppSlideData["transitionType"] =
-    rawTag === "prism" || rawTag === "cube"
+  const transitionType: WppSlideData["transitionType"] = isMorph
+    ? "morph"
+    : rawTag === "prism" || rawTag === "cube"
       ? "cube"
       : (rawTag as WppSlideData["transitionType"]);
   const durMsMatch = `${attrStr} ${innerXml}`.match(/\b(?:p14:)?dur="(\d+)"/i);
