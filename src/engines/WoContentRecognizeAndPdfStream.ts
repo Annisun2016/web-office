@@ -606,6 +606,96 @@ function resolvePageContentStreamIds(pageDictInner: string, graph: ActivePdfObje
   return [refId];
 }
 
+function decodePdfAnnotContentsText(dictInner: string): string {
+  const hexHit = /\/Contents\s*<([0-9A-Fa-f\s]+)>/.exec(dictInner);
+  if (hexHit) {
+    const clean = hexHit[1].replace(/\s+/g, "");
+    if (clean.toUpperCase().startsWith("FEFF")) {
+      let decoded = "";
+      for (let i = 4; i + 3 < clean.length; i += 4) {
+        decoded += String.fromCharCode(Number.parseInt(clean.slice(i, i + 4), 16));
+      }
+      return decoded;
+    }
+  }
+  const parenHit = /\/Contents\s*\(([^()]*)\)/.exec(dictInner);
+  return parenHit ? parenHit[1].replace(/\\([()\\])/g, "$1") : "";
+}
+
+function parsePdfAnnotColorHex(dictInner: string, fallbackHex: string): string {
+  const colorHit = /\/C\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(dictInner);
+  if (!colorHit) return fallbackHex;
+  const toByteHex = (raw: string): string =>
+    Math.max(0, Math.min(255, Math.round(Number.parseFloat(raw) * 255))).toString(16).padStart(2, "0");
+  return `#${toByteHex(colorHit[1])}${toByteHex(colorHit[2])}${toByteHex(colorHit[3])}`;
+}
+
+function mapPdfAnnotSubtypeToTool(subtype: string): string | null {
+  if (subtype === "Highlight") return "highlight";
+  if (subtype === "Underline") return "underline";
+  if (subtype === "StrikeOut") return "strikeout";
+  if (subtype === "Text") return "note";
+  if (subtype === "FreeText") return "freetext";
+  if (subtype === "Stamp") return "stamp";
+  if (subtype === "Ink") return "pen";
+  return null;
+}
+
+function extractNativePageAnnotationStrokes(
+  pageDictInner: string,
+  objDictById: ReadonlyMap<number, string>,
+  skipFieldIds: ReadonlySet<number>
+): ExtractedPdfStrokeData[] {
+  const arrHit = /\/Annots\s*\[([^\]]*)\]/.exec(pageDictInner);
+  const refHit = arrHit ? null : /\/Annots\s+(\d+)\s+\d+\s+R\b/.exec(pageDictInner);
+  const rawAnnotsBody = arrHit ? arrHit[1] : (refHit ? (objDictById.get(Number.parseInt(refHit[1], 10)) ?? "") : "");
+  if (!rawAnnotsBody) return [];
+  const results: ExtractedPdfStrokeData[] = [];
+  const refRe = /(\d+)\s+\d+\s+R\b/g;
+  let refMatch = refRe.exec(rawAnnotsBody);
+  while (refMatch) {
+    const annotId = Number.parseInt(refMatch[1], 10);
+    refMatch = refRe.exec(rawAnnotsBody);
+    if (skipFieldIds.has(annotId)) continue;
+    const annotDict = objDictById.get(annotId);
+    if (!annotDict) continue;
+    const subHit = /\/Subtype\s*\/([A-Za-z]+)/.exec(annotDict);
+    const tool = subHit ? mapPdfAnnotSubtypeToTool(subHit[1]) : null;
+    const rectHit = /\/Rect\s*\[\s*(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*\]/.exec(annotDict);
+    if (!tool || !rectHit) continue;
+    const [rx1, ry1, rx2, ry2] = [1, 2, 3, 4].map((idx) => Number.parseFloat(rectHit[idx]));
+    const px1 = Math.round((Math.min(rx1, rx2) / 595) * 794);
+    const px2 = Math.round((Math.max(rx1, rx2) / 595) * 794);
+    const py1 = Math.round(((842 - Math.max(ry1, ry2)) / 842) * 1123);
+    const py2 = Math.round(((842 - Math.min(ry1, ry2)) / 842) * 1123);
+    const contents = decodePdfAnnotContentsText(annotDict);
+    results.push({
+      tool,
+      points: [{ x: px1, y: py1 }, { x: px2, y: py2 }],
+      colorHex: parsePdfAnnotColorHex(annotDict, tool === "highlight" ? "#fde047" : "#ef4444"),
+      ...(contents ? (tool === "freetext" ? { freeText: contents } : { labelText: contents }) : {}),
+      origFieldObjId: annotId,
+      origPdfRect: [rx1, ry1, rx2, ry2]
+    });
+  }
+  return results;
+}
+
+function collectPageStrokesWithNativeAnnots(
+  pageDictInner: string,
+  objDictById: ReadonlyMap<number, string>,
+  acroStrokes: readonly ExtractedPdfStrokeData[]
+): { mergedStrokes: ExtractedPdfStrokeData[]; origAnnotIds: number[] } {
+  const acroFieldIds = new Set(
+    acroStrokes.map((st) => st.origFieldObjId).filter((idVal): idVal is number => typeof idVal === "number")
+  );
+  const mergedStrokes = [...acroStrokes, ...extractNativePageAnnotationStrokes(pageDictInner, objDictById, acroFieldIds)];
+  const origAnnotIds = mergedStrokes
+    .map((st) => st.origFieldObjId)
+    .filter((idVal): idVal is number => typeof idVal === "number" && Number.isFinite(idVal));
+  return { mergedStrokes, origAnnotIds };
+}
+
 function extractStructuredTreePages(
   pdfBytes: Uint8Array,
   graph: ActivePdfObjectGraph,
@@ -631,10 +721,9 @@ function extractStructuredTreePages(
     const layout = reconstructLayoutFromPositionedRuns(runs, hasVectorGrid);
     const pageRotRaw = resolveEffectiveOrigPageRotateDeg(pageEntry.dictInner, graph.objDictById);
     const pageRot = (((pageRotRaw % 360) + 360) % 360);
-    const acroStrokes = acroWidgetsByPage.get(pageIdx) ?? [];
-    const origAnnotIds = acroStrokes
-      .map((st) => st.origFieldObjId)
-      .filter((idVal): idVal is number => typeof idVal === "number" && Number.isFinite(idVal));
+    const { mergedStrokes, origAnnotIds } = collectPageStrokesWithNativeAnnots(
+      pageEntry.dictInner, graph.objDictById, acroWidgetsByPage.get(pageIdx) ?? []
+    );
     const pageData: ExtractedPdfPageData = {
       pageNumber: pageIdx + 1,
       sourcePageIndex: pageIdx,
@@ -642,7 +731,7 @@ function extractStructuredTreePages(
       title: t("pdf.stream.extractedPageTitle", { fileName, page: pageIdx + 1 }),
       paragraphs: layout.paragraphs,
       tableRows: layout.tableRows,
-      ...(acroStrokes.length > 0 ? { strokes: acroStrokes } : {}),
+      ...(mergedStrokes.length > 0 ? { strokes: mergedStrokes } : {}),
       ...(origAnnotIds.length > 0 ? { importedOrigAnnotObjIds: origAnnotIds } : {}),
       watermarkText,
       rotationDeg: pageIdx === 0 ? (docRotation ?? pageRot) : pageRot

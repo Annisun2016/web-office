@@ -1155,6 +1155,29 @@ function bindSlideThumbSelectionAndContext(
   });
 }
 
+function createSlideThumbLayersMiniMap(slide: WppSlideData): HTMLElement | null {
+  const layers = slide.stageLayers;
+  if (!layers || layers.length === 0) return null;
+  const stageW = slideMasterConfig.aspectRatio === "4:3" ? 720 : 960;
+  const stageH = 540;
+  const miniMap = document.createElement("div");
+  miniMap.className = "wpp-slide-thumb-minimap";
+  miniMap.style.cssText =
+    "position:relative;width:100%;height:42px;margin-top:4px;border-radius:3px;overflow:hidden;pointer-events:none;border:1px solid rgba(148,163,184,0.28);background:rgba(148,163,184,0.06);";
+  for (const ly of layers.slice(0, 12)) {
+    const block = document.createElement("div");
+    const leftPct = Math.max(0, Math.min(96, (ly.leftPx / stageW) * 100));
+    const topPct = Math.max(0, Math.min(92, (ly.topPx / stageH) * 100));
+    const widthPct = Math.max(6, Math.min(100 - leftPct, (ly.widthPx / stageW) * 100));
+    const heightPct = Math.max(10, Math.min(100 - topPct, (ly.heightPx / stageH) * 100));
+    const bgHex = ly.fillHex || (ly.layerKind === "picture" ? "rgba(59,130,246,0.28)" : "rgba(100,116,139,0.22)");
+    block.style.cssText = `position:absolute;left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%;height:${heightPct.toFixed(1)}%;background:${bgHex};border:1px solid rgba(100,116,139,0.35);border-radius:1px;font-size:6px;line-height:1;overflow:hidden;color:inherit;`;
+    if (ly.textContent) block.textContent = ly.textContent.slice(0, 14);
+    miniMap.appendChild(block);
+  }
+  return miniMap;
+}
+
 function createLazySlideThumbImage(slide: WppSlideData): HTMLImageElement | null {
   const picLayer = slide.stageLayers?.find((layerItem) => layerItem.layerKind === "picture" && Boolean(layerItem.imageUrl));
   const thumbSrc = picLayer?.imageUrl || slide.inkDataUrl || "";
@@ -1242,6 +1265,8 @@ function buildSlideSidebar(
     thumbEl.append(numTitle, subEl);
     const previewImg = createLazySlideThumbImage(slide);
     if (previewImg) thumbEl.appendChild(previewImg);
+    const layersMiniMap = createSlideThumbLayersMiniMap(slide);
+    if (layersMiniMap) thumbEl.appendChild(layersMiniMap);
     bindSlideDragReorderEvents(thumbEl, slides, idx, activeSlideIndex, onSelectSlide);
     bindSlideThumbSelectionAndContext(thumbEl, slides, idx, onSelectSlide);
     sidebarEl.appendChild(thumbEl);

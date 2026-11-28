@@ -491,6 +491,7 @@ export interface EtSpreadsheetState {
   selectedCoord: string;
   selectionAnchorCoord?: string;
   selectionEndCoord: string;
+  extraSelectionRects?: Array<{ anchorCoord: string; endCoord: string }>;
   activeSheetIndex: number;
   sheets: EtWorksheetData[];
   definedNames?: Record<string, string>;
@@ -2909,6 +2910,24 @@ function activateInlineCellEditor(
   inlineInput.addEventListener("blur", () => settlement.scheduleBlurCommit());
 }
 
+function isPosInsideExtraSelectionRects(
+  pos: { row: number; col: number },
+  extraRects?: ReadonlyArray<{ anchorCoord: string; endCoord: string }>
+): boolean {
+  if (!extraRects || extraRects.length === 0) return false;
+  for (const item of extraRects) {
+    const startPos = parseCellCoordString(item.anchorCoord);
+    const endPos = parseCellCoordString(item.endCoord);
+    if (!startPos || !endPos) continue;
+    const minRow = Math.min(startPos.row, endPos.row);
+    const maxRow = Math.max(startPos.row, endPos.row);
+    const minCol = Math.min(startPos.col, endPos.col);
+    const maxCol = Math.max(startPos.col, endPos.col);
+    if (pos.row >= minRow && pos.row <= maxRow && pos.col >= minCol && pos.col <= maxCol) return true;
+  }
+  return false;
+}
+
 function highlightSelectionCellsInDom(tableEl: HTMLTableElement, state: EtSpreadsheetState): void {
   const rect = getNormalizedSelectionRect(state);
   const activePos = parseCellCoordString(state.selectedCoord);
@@ -2920,12 +2939,13 @@ function highlightSelectionCellsInDom(tableEl: HTMLTableElement, state: EtSpread
     if (!pos) return;
     const isPrimary = coord === state.selectedCoord;
     const isInRect = pos.row >= rect.minRow && pos.row <= rect.maxRow && pos.col >= rect.minCol && pos.col <= rect.maxCol;
+    const isInExtra = isPosInsideExtraSelectionRects(pos, state.extraSelectionRects);
     const isAnts = Boolean(
       ants && ants.sheetName === sheetName &&
       pos.row >= ants.minRow && pos.row <= ants.maxRow && pos.col >= ants.minCol && pos.col <= ants.maxCol
     );
     td.classList.toggle("selected", isPrimary);
-    td.classList.toggle("in-range", isInRect && !isPrimary);
+    td.classList.toggle("in-range", (isInRect || isInExtra) && !isPrimary);
     td.classList.toggle("et-marching-ants", isAnts);
     td.classList.toggle("et-spotlight-cross", Boolean(isReadingSpotlight && activePos && (pos.row === activePos.row || pos.col === activePos.col) && !isPrimary));
   });
@@ -3124,6 +3144,23 @@ export function resolveInternalEtHyperlinkTarget(
   };
 }
 
+function applyGridMouseDownSelection(ev: MouseEvent, coord: string, state: EtSpreadsheetState): void {
+  if (ev.shiftKey && state.selectionAnchorCoord) {
+    state.selectionEndCoord = coord;
+    return;
+  }
+  if (ev.ctrlKey || ev.metaKey) {
+    const prevAnchor = state.selectionAnchorCoord ?? state.selectedCoord;
+    const prevEnd = state.selectionEndCoord || state.selectedCoord;
+    state.extraSelectionRects = [...(state.extraSelectionRects ?? []), { anchorCoord: prevAnchor, endCoord: prevEnd }];
+  } else {
+    state.extraSelectionRects = undefined;
+  }
+  state.selectedCoord = coord;
+  state.selectionAnchorCoord = coord;
+  state.selectionEndCoord = coord;
+}
+
 function handleCellMouseDownEvent(
   ev: MouseEvent,
   coord: string,
@@ -3159,13 +3196,7 @@ function handleCellMouseDownEvent(
     return;
   }
   isDraggingGridSelection = true;
-  if (ev.shiftKey && state.selectionAnchorCoord) {
-    state.selectionEndCoord = coord;
-  } else {
-    state.selectedCoord = coord;
-    state.selectionAnchorCoord = coord;
-    state.selectionEndCoord = coord;
-  }
+  applyGridMouseDownSelection(ev, coord, state);
   highlightSelectionCellsInDom(tableEl, state);
 }
 
