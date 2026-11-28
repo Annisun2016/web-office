@@ -1407,6 +1407,11 @@ function appendPdfThumbCards(
       });
     });
     sidebar.appendChild(card);
+    if (idx === activePdfPageIdx) {
+      queueMicrotask(() => {
+        if (typeof card.scrollIntoView === "function") card.scrollIntoView({ block: "nearest" });
+      });
+    }
   });
 }
 

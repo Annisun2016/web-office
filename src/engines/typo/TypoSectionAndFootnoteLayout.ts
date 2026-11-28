@@ -148,13 +148,14 @@ export function computeSingleZoneObstructionAtBand(
   const polyLeftTw = Math.round((minXPct / 100) * zone.widthTw);
   const polyRightTw = Math.round((maxXPct / 100) * zone.widthTw);
 
-  if (meta?.offsetXTw !== undefined && zone.side === "both") {
-    const leftGapSpace = meta.offsetXTw + polyLeftTw - zone.gapTw;
-    const rightGapSpace = colWidthTw - (meta.offsetXTw + polyRightTw + zone.gapTw);
+  if (zone.side === "both") {
+    const effOffsetXTw = meta?.offsetXTw ?? Math.max(0, Math.round((colWidthTw - zone.widthTw) / 2));
+    const leftGapSpace = effOffsetXTw + polyLeftTw - zone.gapTw;
+    const rightGapSpace = colWidthTw - (effOffsetXTw + polyRightTw + zone.gapTw);
     if (rightGapSpace >= leftGapSpace) {
-      return { leftTw: Math.max(0, meta.offsetXTw + polyRightTw + zone.gapTw), rightTw: 0 };
+      return { leftTw: Math.max(0, effOffsetXTw + polyRightTw + zone.gapTw), rightTw: 0 };
     }
-    return { leftTw: 0, rightTw: Math.max(0, colWidthTw - (meta.offsetXTw + polyLeftTw) + zone.gapTw) };
+    return { leftTw: 0, rightTw: Math.max(0, colWidthTw - (effOffsetXTw + polyLeftTw) + zone.gapTw) };
   }
   if (zone.side === "left") {
     const leadOffset = meta?.offsetXTw ?? 0;
