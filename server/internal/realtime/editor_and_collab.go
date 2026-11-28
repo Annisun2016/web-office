@@ -783,6 +783,33 @@ func (hub *CollabHub) AdvanceRoomBaseVersion(fileID string, newVersion int) {
 	}
 }
 
+func enrichCollabPayloadWithCrdtMeta(rawPayload json.RawMessage, fallbackSiteID string) json.RawMessage {
+	if len(rawPayload) == 0 {
+		return rawPayload
+	}
+	var obj map[string]any
+	if err := json.Unmarshal(rawPayload, &obj); err != nil || obj == nil {
+		return rawPayload
+	}
+	changed := false
+	if _, hasTs := obj["crdtTs"]; !hasTs {
+		obj["crdtTs"] = time.Now().UnixMilli()
+		changed = true
+	}
+	if _, hasSite := obj["crdtSiteId"]; !hasSite && fallbackSiteID != "" {
+		obj["crdtSiteId"] = fallbackSiteID
+		changed = true
+	}
+	if !changed {
+		return rawPayload
+	}
+	encoded, err := json.Marshal(obj)
+	if err != nil {
+		return rawPayload
+	}
+	return encoded
+}
+
 func (hub *CollabHub) acceptAndBroadcastOp(ctx context.Context, peer *collabSessionPeer, msg CollabWireMessage) {
 	if hub.rejectIfPeerReadOnly(peer) {
 		return
@@ -807,14 +834,15 @@ func (hub *CollabHub) acceptAndBroadcastOp(ctx context.Context, peer *collabSess
 		hub.sendPeerReloadVersion(peer, curBaseVer, verGroup)
 		return
 	}
-	seqNum, appliedVer, err := hub.appendCollabOpLog(ctx, peer.fileID, curBaseVer, clientBaseVer, evalActor, peerSnap.actorLabel, msg.OpKind, msg.Payload)
+	enrichedPayload := enrichCollabPayloadWithCrdtMeta(msg.Payload, evalActor.UserID)
+	seqNum, appliedVer, err := hub.appendCollabOpLog(ctx, peer.fileID, curBaseVer, clientBaseVer, evalActor, peerSnap.actorLabel, msg.OpKind, enrichedPayload)
 	if err != nil {
 		hub.handleAppendCollabOpError(ctx, peer, err)
 		return
 	}
 	outMsg := CollabWireMessage{
 		Type: "collab:op", FileID: peer.fileID, Version: appliedVer, VersionGroup: msg.VersionGroup,
-		SeqNum: seqNum, ActorID: evalActor.UserID, ActorLabel: peerSnap.actorLabel, OpKind: msg.OpKind, Payload: msg.Payload,
+		SeqNum: seqNum, ActorID: evalActor.UserID, ActorLabel: peerSnap.actorLabel, OpKind: msg.OpKind, Payload: enrichedPayload,
 	}
 	hub.broadcastSensitiveToFilePeers(ctx, peer.fileID, peer, outMsg)
 }

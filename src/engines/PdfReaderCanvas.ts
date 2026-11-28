@@ -1,4 +1,5 @@
 import { showCommandExecutionToast } from "../components/RibbonPopupMenu";
+import { renderPdfPageBytesToCanvasWithPdfJs } from "./PdfJsRasterRenderer";
 import { openPdfParagraphReflowEditorModal } from "./FrontierAdvancedUiPanels";
 import { openPdfOfflineOcrModal } from "./FrontierInteractiveModals";
 import {
@@ -1793,6 +1794,11 @@ function mountPdfPageVectorUnderlayCanvas(
   }
   if (typeof pageArticle.insertBefore === "function") pageArticle.insertBefore(vectorCanvas, pageArticle.firstChild);
   else pageArticle.appendChild(vectorCanvas);
+  const srcBytes = curPage.externalSourcePdfBytes ?? getActiveTabSourcePdfBytes();
+  if (srcBytes && typeof window !== "undefined" && typeof Worker !== "undefined") {
+    const pageOneBased = (curPage.sourcePageIndex ?? 0) + 1;
+    void renderPdfPageBytesToCanvasWithPdfJs(srcBytes, pageOneBased, vectorCanvas, resolvePageVisualRotationDeg(curPage));
+  }
 }
 
 function createPdfPageArticle(

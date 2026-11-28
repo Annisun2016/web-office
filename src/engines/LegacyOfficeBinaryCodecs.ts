@@ -76,6 +76,13 @@ function parsePieceTableText(wordDoc: Uint8Array, tableStream: Uint8Array, fcClx
   return out;
 }
 
+function encodeBinaryImageToDataUrl(img: ExtractedBinaryImage): string {
+  let bin = "";
+  for (let i = 0; i < img.bytes.length; i += 1) bin += String.fromCharCode(img.bytes[i]);
+  const b64 = typeof btoa === "function" ? btoa(bin) : "";
+  return `data:${img.mimeType};base64,${b64}`;
+}
+
 /** B-02: 解析旧版 Word 97-2003 (.doc) FIB + Clx Piece Table 文本段落。 */
 export function parseLegacyDocBytes(bytes: Uint8Array): LegacyDocParseResult {
   if (!isCfbfSignature(bytes)) throw new Error(".doc 解析失败：非有效 OLE2 复合文档");
@@ -96,7 +103,10 @@ export function parseLegacyDocBytes(bytes: Uint8Array): LegacyDocParseResult {
   const wordArtHtml = dataStream
     ? parseLegacyWordArtFromEscher(dataStream).map((wa) => `<p data-wo-wordart="1">${wa.text}</p>`).join("")
     : "";
-  const html = `${baseHtml}${eqHtml}${wordArtHtml}`;
+  const imagesHtml = embeddedImages
+    .map((img, idx) => `<p><img src="${encodeBinaryImageToDataUrl(img)}" alt="legacy-doc-img-${idx + 1}" style="max-width:100%;height:auto;"/></p>`)
+    .join("");
+  const html = `${baseHtml}${imagesHtml}${eqHtml}${wordArtHtml}`;
   return { paragraphs, html, embeddedImages };
 }
 
@@ -454,7 +464,46 @@ function collectPptTextsInRange(stream: Uint8Array, start: number, end: number, 
   }
 }
 
-/** B-04 / P1-03: 解析旧版 PowerPoint 97-2003 (.ppt) 幻灯片文本、演讲者备注(Notes)与 Pictures 内嵌图。 */
+function collectSlideListWithTextEntries(
+  stream: Uint8Array,
+  start: number,
+  end: number,
+  slidesOut: Array<{ slideIndex: number; texts: string[]; notes?: string; embeddedImages?: readonly ExtractedBinaryImage[] }>,
+  embeddedImages: readonly ExtractedBinaryImage[]
+): void {
+  let pos = start;
+  let currentTexts: string[] | null = null;
+  while (pos + 8 <= end) {
+    const recType = readU16(stream, pos + 2);
+    const recLen = readU32(stream, pos + 4);
+    const bodyStart = pos + 8;
+    const bodyEnd = Math.min(end, bodyStart + recLen);
+    pos = bodyEnd;
+    if (recType === 0x03f3) {
+      if (currentTexts && currentTexts.length > 0) {
+        slidesOut.push({
+          slideIndex: slidesOut.length,
+          texts: currentTexts,
+          ...(slidesOut.length === 0 && embeddedImages.length > 0 ? { embeddedImages } : {})
+        });
+      }
+      currentTexts = [];
+    } else if (recType === 0x0fa0 || recType === 0x0fa8 || recType === 0x0fba) {
+      const bucket: string[] = currentTexts ?? [];
+      collectPptTextsInRange(stream, bodyStart - 8, bodyEnd, bucket);
+      currentTexts = bucket;
+    }
+  }
+  if (currentTexts && currentTexts.length > 0) {
+    slidesOut.push({
+      slideIndex: slidesOut.length,
+      texts: currentTexts,
+      ...(slidesOut.length === 0 && embeddedImages.length > 0 ? { embeddedImages } : {})
+    });
+  }
+}
+
+/** B-04 / P1-03: 解析旧版 PowerPoint 97-2003 (.ppt) 幻灯片文本、SlideListWithText 分片、演讲者备注(Notes)与 Pictures 内嵌图。 */
 export function parseLegacyPptBytes(bytes: Uint8Array): LegacyPptSlideResult[] {
   if (!isCfbfSignature(bytes)) throw new Error(".ppt 解析失败：非有效 OLE2 复合文档");
   const archive = parseCfbfArchive(bytes);
@@ -479,6 +528,8 @@ export function parseLegacyPptBytes(bytes: Uint8Array): LegacyPptSlideResult[] {
       const noteTexts: string[] = [];
       collectPptTextsInRange(pptStream, bodyStart, bodyEnd, noteTexts);
       notesList.push(noteTexts.join("\n"));
+    } else if (recType === 0x0ff0 && slides.length === 0) {
+      collectSlideListWithTextEntries(pptStream, bodyStart, bodyEnd, slides, embeddedImages);
     }
   }
   for (let i = 0; i < Math.min(slides.length, notesList.length); i += 1) {
