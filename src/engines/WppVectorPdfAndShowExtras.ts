@@ -459,6 +459,27 @@ export interface WppPresenterConsoleOptions {
   onOrphanedOverlay: () => void;
 }
 
+function createPresenterNextSlideLayersMiniMap(nextSlide: WppSlideData): HTMLElement | null {
+  const layers = nextSlide.stageLayers;
+  if (!layers || layers.length === 0) return null;
+  const miniMap = document.createElement("div");
+  miniMap.className = "wpp-presenter-next-minimap";
+  miniMap.style.cssText =
+    "position:relative;width:100%;height:56px;margin-top:6px;border-radius:4px;overflow:hidden;border:1px solid rgba(148,163,184,0.3);background:rgba(148,163,184,0.08);";
+  for (const ly of layers.slice(0, 12)) {
+    const block = document.createElement("div");
+    const leftPct = Math.max(0, Math.min(96, (ly.leftPx / 960) * 100));
+    const topPct = Math.max(0, Math.min(92, (ly.topPx / 540) * 100));
+    const widthPct = Math.max(6, Math.min(100 - leftPct, (ly.widthPx / 960) * 100));
+    const heightPct = Math.max(10, Math.min(100 - topPct, (ly.heightPx / 540) * 100));
+    const bgHex = ly.fillHex || (ly.layerKind === "picture" ? "rgba(59,130,246,0.28)" : "rgba(100,116,139,0.25)");
+    block.style.cssText = `position:absolute;left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%;height:${heightPct.toFixed(1)}%;background:${bgHex};border:1px solid rgba(100,116,139,0.35);border-radius:2px;font-size:7px;line-height:1.1;overflow:hidden;`;
+    if (ly.textContent) block.textContent = ly.textContent.slice(0, 18);
+    miniMap.appendChild(block);
+  }
+  return miniMap;
+}
+
 function renderNextSlidePreviewContent(
   previewBody: HTMLElement,
   slides: readonly WppSlideData[],
@@ -478,6 +499,8 @@ function renderNextSlidePreviewContent(
   const card = document.createElement("div");
   card.className = "wpp-presenter-next-card";
   card.dataset.nextSlideIndex = String(nextIdx);
+  if (nextSlide.themeBgColor) card.style.background = nextSlide.themeBgColor;
+  if (nextSlide.textColor) card.style.color = nextSlide.textColor;
   const titleEl = document.createElement("div");
   titleEl.className = "wpp-presenter-next-headline";
   const fallbackTitle = isEn ? `Slide ${nextIdx + 1}` : `第 ${nextIdx + 1} 张幻灯片`;
@@ -487,6 +510,8 @@ function renderNextSlidePreviewContent(
   const summaryParts = [nextSlide.subtitle.trim(), ...nextSlide.bullets.map((item) => item.trim())].filter(Boolean);
   subEl.textContent = summaryParts.slice(0, 2).join(" · ") || (isEn ? "(Blank / Graphic Slide)" : "（无副标题文本）");
   card.append(titleEl, subEl);
+  const miniMap = createPresenterNextSlideLayersMiniMap(nextSlide);
+  if (miniMap) card.appendChild(miniMap);
   previewBody.appendChild(card);
 }
 

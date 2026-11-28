@@ -728,16 +728,40 @@ export function isEtColHidden(sheet: EtWorksheetData, colZeroBased: number): boo
   return Boolean(sheet.hiddenCols?.[colZeroBased]);
 }
 
-export function listSelectedCoords(state: EtSpreadsheetState, onlyVisibleRows = false): string[] {
-  const rect = getNormalizedSelectionRect(state);
-  const sheet = onlyVisibleRows ? getActiveWorksheet(state) : undefined;
-  const coords: string[] = [];
+function appendRectCoordsToList(
+  rect: { minRow: number; maxRow: number; minCol: number; maxCol: number },
+  onlyVisibleRows: boolean,
+  sheet: EtWorksheetData | undefined,
+  seen: Set<string>,
+  coords: string[]
+): void {
   for (let i = rect.minRow; i <= rect.maxRow; i += 1) {
     if (onlyVisibleRows && sheet && isEtRowHidden(sheet, i)) continue;
     for (let j = rect.minCol; j <= rect.maxCol; j += 1) {
       if (onlyVisibleRows && sheet && isEtColHidden(sheet, j)) continue;
-      coords.push(buildCellCoordString(i, j));
+      const coord = buildCellCoordString(i, j);
+      if (seen.has(coord)) continue;
+      seen.add(coord);
+      coords.push(coord);
     }
+  }
+}
+
+export function listSelectedCoords(state: EtSpreadsheetState, onlyVisibleRows = false): string[] {
+  const sheet = onlyVisibleRows ? getActiveWorksheet(state) : undefined;
+  const seen = new Set<string>();
+  const coords: string[] = [];
+  appendRectCoordsToList(getNormalizedSelectionRect(state), onlyVisibleRows, sheet, seen, coords);
+  for (const extra of state.extraSelectionRects ?? []) {
+    const startPos = parseCellCoordString(extra.anchorCoord);
+    const endPos = parseCellCoordString(extra.endCoord);
+    if (!startPos || !endPos) continue;
+    appendRectCoordsToList({
+      minRow: Math.min(startPos.row, endPos.row),
+      maxRow: Math.max(startPos.row, endPos.row),
+      minCol: Math.min(startPos.col, endPos.col),
+      maxCol: Math.max(startPos.col, endPos.col)
+    }, onlyVisibleRows, sheet, seen, coords);
   }
   return coords;
 }

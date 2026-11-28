@@ -2719,6 +2719,17 @@ function handleFileAndPrintModShortcuts(ev: KeyboardEvent, state: AppRuntimeStat
   return false;
 }
 
+function tryHandleTabCycleShortcut(ev: KeyboardEvent, state: AppRuntimeState): boolean {
+  if (ev.key !== "Tab" || ev.altKey || hasActiveDocSpaceEditorSession() || state.docTabs.length <= 1) return false;
+  ev.preventDefault();
+  const total = state.docTabs.length;
+  const curIdx = state.docTabs.findIndex((tab) => tab.tabId === state.activeDocTabId);
+  const nextIdx = curIdx < 0 ? 0 : (curIdx + (ev.shiftKey ? -1 : 1) + total) % total;
+  const nextTab = state.docTabs[nextIdx];
+  if (nextTab) switchDocTabWithSetupSync(state, nextTab.tabId);
+  return true;
+}
+
 function handleSaveModShortcuts(ev: KeyboardEvent, state: AppRuntimeState, keyLower: string): boolean {
   if (keyLower !== "s" || ev.altKey) return false;
   ev.preventDefault();
@@ -2766,6 +2777,7 @@ function handleCommonModShortcut(ev: KeyboardEvent, state: AppRuntimeState): boo
     else triggerActiveTabUndo(state);
     return true;
   }
+  if (tryHandleTabCycleShortcut(ev, state)) return true;
   if (handleSaveModShortcuts(ev, state, keyLower)) return true;
   if (handleFileAndPrintModShortcuts(ev, state, keyLower)) return true;
   if ((keyLower === "f" || keyLower === "h" || keyLower === "g") && !ev.shiftKey && !ev.altKey) {
