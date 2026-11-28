@@ -2034,6 +2034,40 @@ function syncSidebarAndSelectSlide(
   onSelectSlide(nextSlideIndex);
 }
 
+let copiedLayerStyleSnapshot: Pick<
+  WppStageLayer,
+  "fillHex" | "borderHex" | "textColor" | "fontFamily" | "fontSizePt" | "isBold" | "isItalic" | "isUnderline" | "textAlign" | "opacityPct"
+> | null = null;
+
+function tryHandleWppLayerStyleBrushShortcut(
+  ev: KeyboardEvent,
+  activeTargets: readonly WppStageLayer[],
+  rebuildStage: () => void
+): boolean {
+  if (!(ev.ctrlKey || ev.metaKey) || !ev.shiftKey || ev.altKey || activeTargets.length === 0) return false;
+  const keyLower = ev.key.toLowerCase();
+  if (keyLower === "c") {
+    ev.preventDefault();
+    const src = activeTargets[0]!;
+    copiedLayerStyleSnapshot = {
+      fillHex: src.fillHex, borderHex: src.borderHex, textColor: src.textColor,
+      fontFamily: src.fontFamily, fontSizePt: src.fontSizePt, isBold: src.isBold,
+      isItalic: src.isItalic, isUnderline: src.isUnderline, textAlign: src.textAlign, opacityPct: src.opacityPct
+    };
+    return true;
+  }
+  if (keyLower === "v" && copiedLayerStyleSnapshot) {
+    if (isWppSlideEditingLocked()) return false;
+    ev.preventDefault();
+    wppBeforeMutateListener?.();
+    for (const target of activeTargets) Object.assign(target, copiedLayerStyleSnapshot);
+    wppMutationListener?.();
+    rebuildStage();
+    return true;
+  }
+  return false;
+}
+
 function handleWppClipboardAndDuplicateKeys(
   ev: KeyboardEvent,
   viewportEl: HTMLElement,
@@ -2043,9 +2077,10 @@ function handleWppClipboardAndDuplicateKeys(
   rebuildStage: () => void,
   onSelectSlide: (idx: number) => void
 ): boolean {
+  const activeTargets = resolveTargetLayersForArrange(currentSlide.stageLayers ?? []);
+  if (tryHandleWppLayerStyleBrushShortcut(ev, activeTargets, rebuildStage)) return true;
   if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey) return false;
   const keyLower = ev.key.toLowerCase();
-  const activeTargets = resolveTargetLayersForArrange(currentSlide.stageLayers ?? []);
   if (keyLower === "c") {
     ev.preventDefault();
     if (activeTargets.length > 0) {

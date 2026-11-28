@@ -127,6 +127,7 @@ function computeAggregateFunction(fnName: string, values: readonly number[]): nu
   if (values.length === 0) return 0;
   const upperFn = fnName.toUpperCase();
   if (upperFn === "SUM") return values.reduce((acc, item) => acc + item, 0);
+  if (upperFn === "PRODUCT") return values.reduce((acc, item) => acc * item, 1);
   if (upperFn === "AVERAGE") return values.reduce((acc, item) => acc + item, 0) / values.length;
   if (upperFn === "MAX") return Math.max(...values);
   if (upperFn === "MIN") return Math.min(...values);
@@ -227,7 +228,7 @@ export class WriterTableFormulaDependencyEngine {
     expr: string,
     cellValues: ReadonlyMap<string, number>
   ): number {
-    let processed = expr.replace(/\b(SUM|AVERAGE|MAX|MIN|COUNT)\(([^)]+)\)/gi, (_match, fnName: string, inner: string) => {
+    let processed = expr.replace(/\b(SUM|PRODUCT|AVERAGE|MAX|MIN|COUNT)\(([^)]+)\)/gi, (_match, fnName: string, inner: string) => {
       const values = collectAggregateValues(inner, cellValues);
       return String(computeAggregateFunction(fnName, values));
     });

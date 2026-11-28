@@ -190,7 +190,16 @@ export function parseLegacyXlsBiff8Bytes(bytes: Uint8Array): LegacyXlsSheetResul
     if (recId === 0x0085 && payload.length >= 8) {
       sheetNames.push(readBiff8BoundSheetName(payload, sheetNames.length + 1));
     } else if (recId === 0x00fc) {
-      sst = parseBiff8SstRecord(payload);
+      const sstParts: Uint8Array[] = [payload];
+      while (pos + 4 <= wb.length && readU16(wb, pos) === 0x003c) {
+        const contLen = readU16(wb, pos + 2);
+        sstParts.push(wb.subarray(pos + 4, Math.min(wb.length, pos + 4 + contLen)));
+        pos += 4 + contLen;
+      }
+      const combinedSst = new Uint8Array(sstParts.reduce((acc, part) => acc + part.length, 0));
+      let sstOff = 0;
+      for (const part of sstParts) { combinedSst.set(part, sstOff); sstOff += part.length; }
+      sst = parseBiff8SstRecord(combinedSst);
     } else if (recId === 0x0809 && payload.length >= 4 && readU16(payload, 2) === 0x0010) {
       curSheet = { sheetName: sheetNames[sheets.length] ?? `Sheet${sheets.length + 1}`, cells: {}, merges: [], colWidths: {} };
       sheets.push(curSheet);
@@ -236,6 +245,17 @@ function parseA1Coord(ref: string): { row: number; col: number } | null {
   return { row: Number.parseInt(m[2], 10) - 1, col: col - 1 };
 }
 
+const BIFF8_MAX_RECORD_PAYLOAD = 8224;
+
+function encodeBiff8SstStringEntry(rawStr: string): number[] {
+  const bytes: number[] = [rawStr.length & 0xff, (rawStr.length >>> 8) & 0xff, 1];
+  for (let i = 0; i < rawStr.length; i += 1) {
+    const code = rawStr.charCodeAt(i);
+    bytes.push(code & 0xff, (code >>> 8) & 0xff);
+  }
+  return bytes;
+}
+
 function buildBiff8SstTable(cells: Readonly<Record<string, string>>): {
   sstRecord: Uint8Array;
   strIndex: Map<string, number>;
@@ -248,12 +268,24 @@ function buildBiff8SstTable(cells: Readonly<Record<string, string>>): {
       strList.push(val);
     }
   }
-  const sstChunks: number[] = [strList.length & 0xff, (strList.length >>> 8) & 0xff, 0, 0, strList.length & 0xff, (strList.length >>> 8) & 0xff, 0, 0];
-  for (const s of strList) {
-    sstChunks.push(s.length & 0xff, (s.length >>> 8) & 0xff, 1);
-    for (let i = 0; i < s.length; i += 1) { const code = s.charCodeAt(i); sstChunks.push(code & 0xff, (code >>> 8) & 0xff); }
+  const records: Uint8Array[] = [];
+  let currentBytes: number[] = [
+    strList.length & 0xff, (strList.length >>> 8) & 0xff, (strList.length >>> 16) & 0xff, (strList.length >>> 24) & 0xff,
+    strList.length & 0xff, (strList.length >>> 8) & 0xff, (strList.length >>> 16) & 0xff, (strList.length >>> 24) & 0xff
+  ];
+  for (const itemStr of strList) {
+    const entryBytes = encodeBiff8SstStringEntry(itemStr);
+    if (currentBytes.length > 0 && currentBytes.length + entryBytes.length > BIFF8_MAX_RECORD_PAYLOAD) {
+      records.push(makeBiff8Record(records.length === 0 ? 0x00fc : 0x003c, Uint8Array.from(currentBytes)));
+      currentBytes = [];
+    }
+    currentBytes.push(...entryBytes);
   }
-  return { sstRecord: makeBiff8Record(0x00fc, Uint8Array.from(sstChunks)), strIndex };
+  records.push(makeBiff8Record(records.length === 0 ? 0x00fc : 0x003c, Uint8Array.from(currentBytes)));
+  const merged = new Uint8Array(records.reduce((acc, rec) => acc + rec.length, 0));
+  let offset = 0;
+  for (const rec of records) { merged.set(rec, offset); offset += rec.length; }
+  return { sstRecord: merged, strIndex };
 }
 
 function buildBiff8BoundSheetRecord(sheetName: string, bofByteOffset: number): Uint8Array {
