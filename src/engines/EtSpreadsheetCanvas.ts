@@ -3702,6 +3702,37 @@ function executeGuardedEtInsertSheetShortcut(
   onNavigateRange(state.selectedCoord, state.selectionEndCoord);
 }
 
+function tryHandleEtQuickDateTimeShortcut(
+  ev: KeyboardEvent,
+  state: EtSpreadsheetState,
+  sheet: EtWorksheetData,
+  onNavigateRange: (startCoord: string, endCoord: string) => void
+): boolean {
+  if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return false;
+  if (ev.key !== ";" && ev.key !== ":" && ev.code !== "Semicolon") return false;
+  ev.preventDefault();
+  const targetCoords = listSelectedCoords(state, true);
+  if (isEtCellEditLockedBySessionRole() || hasLockedCellInCoords(sheet, targetCoords)) {
+    showCommandExecutionToast(
+      isEtCellEditLockedBySessionRole()
+        ? t("docspace.editor.readOnlyBadge")
+        : t("et.sheets.protectedShortToast", { sheetName: sheet.sheetName })
+    );
+    return true;
+  }
+  const now = new Date();
+  const pad2 = (num: number): string => String(num).padStart(2, "0");
+  const stamp = ev.shiftKey
+    ? `${pad2(now.getHours())}:${pad2(now.getMinutes())}`
+    : `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+  etBeforeMutateCallback?.();
+  bumpEtRenderRevision();
+  for (const coord of targetCoords) sheet.cells[coord] = stamp;
+  etMutateCallback?.();
+  onNavigateRange(state.selectedCoord, state.selectionEndCoord);
+  return true;
+}
+
 function dispatchEtGridNativeShortcut(
   ev: KeyboardEvent,
   state: EtSpreadsheetState,
@@ -3713,6 +3744,7 @@ function dispatchEtGridNativeShortcut(
     executeGuardedEtInsertSheetShortcut(state, onNavigateRange);
     return true;
   }
+  if (tryHandleEtQuickDateTimeShortcut(ev, state, sheet, onNavigateRange)) return true;
   const keyLower = ev.key.toLowerCase();
   const isFilterShortcutAllowed = (ev.ctrlKey || ev.metaKey) && ev.shiftKey && keyLower === "l" && isEtCustomFilterOnlyRole();
   const isBrowseShortcutAllowed = (ev.ctrlKey || ev.metaKey) && ["g", "`", "home", "end", "c"].includes(keyLower);

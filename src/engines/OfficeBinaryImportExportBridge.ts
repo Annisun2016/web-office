@@ -74,7 +74,12 @@ export async function buildLegacyXlsFromCellsLazy(
 }
 
 export async function buildLegacyXlsFromSheetsLazy(
-  sheets: ReadonlyArray<{ readonly sheetName: string; readonly cells: Readonly<Record<string, string>> }>
+  sheets: ReadonlyArray<{
+    readonly sheetName: string;
+    readonly cells: Readonly<Record<string, string>>;
+    readonly merges?: Readonly<Record<string, { readonly rowSpan: number; readonly colSpan: number }>>;
+    readonly colWidths?: Readonly<Record<number, number>>;
+  }>
 ): Promise<Uint8Array> {
   const { buildLegacyXlsMultiSheetBiff8Bytes } = await import("./LegacyOfficeBinaryCodecs");
   return buildLegacyXlsMultiSheetBiff8Bytes(sheets);

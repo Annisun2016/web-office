@@ -1207,6 +1207,40 @@ function countSlidesInSection(slides: readonly WppSlideData[], startIdx: number,
   return count;
 }
 
+function startInlineSectionRename(
+  secBar: HTMLElement,
+  slides: readonly WppSlideData[],
+  curSection: string,
+  onToggleRefresh: () => void
+): void {
+  if (isWppSlideEditingLocked()) return;
+  const input = document.createElement("input");
+  input.type = "text";
+  input.value = curSection;
+  input.style.cssText = "width:100%;font-size:11px;padding:1px 4px;border:1px solid #3b82f6;border-radius:3px;outline:none;";
+  secBar.textContent = "";
+  secBar.appendChild(input);
+  input.focus();
+  input.select();
+  const commit = (): void => {
+    const nextTitle = input.value.trim();
+    if (nextTitle && nextTitle !== curSection) {
+      wppBeforeMutateListener?.();
+      for (const sld of slides) {
+        if ((sld.sectionTitle ?? "").trim() === curSection) sld.sectionTitle = nextTitle;
+      }
+      if (collapsedWppSections.delete(curSection)) collapsedWppSections.add(nextTitle);
+      wppMutationListener?.();
+    }
+    onToggleRefresh();
+  };
+  input.addEventListener("blur", commit);
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") { ev.preventDefault(); input.blur(); }
+    if (ev.key === "Escape") { ev.preventDefault(); input.value = curSection; input.blur(); }
+  });
+}
+
 function appendSectionHeaderIfChanged(
   sidebarEl: HTMLElement,
   slides: readonly WppSlideData[],
@@ -1223,10 +1257,15 @@ function appendSectionHeaderIfChanged(
   secBar.dataset.wppSection = curSection;
   secBar.style.cssText = "font-size:11px;font-weight:600;color:var(--text-secondary,#64748b);padding:6px 4px 2px;display:flex;align-items:center;gap:4px;cursor:pointer;user-select:none;";
   secBar.textContent = `${isCollapsed ? "▸" : "▾"} ${curSection} (${secCount})`;
-  secBar.addEventListener("click", () => {
+  secBar.addEventListener("click", (ev) => {
+    if ((ev.target as HTMLElement)?.tagName === "INPUT") return;
     if (collapsedWppSections.has(curSection)) collapsedWppSections.delete(curSection);
     else collapsedWppSections.add(curSection);
     onToggleRefresh();
+  });
+  secBar.addEventListener("dblclick", (ev) => {
+    ev.stopPropagation();
+    startInlineSectionRename(secBar, slides, curSection, onToggleRefresh);
   });
   sidebarEl.appendChild(secBar);
   return curSection;

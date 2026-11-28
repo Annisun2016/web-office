@@ -283,15 +283,64 @@ function buildBiff8BoundSheetRecord(sheetName: string, bofByteOffset: number): U
   return makeBiff8Record(0x0085, bsPayload);
 }
 
+export interface LegacyXlsExportSheetInput {
+  readonly sheetName: string;
+  readonly cells: Readonly<Record<string, string>>;
+  readonly merges?: Readonly<Record<string, { readonly rowSpan: number; readonly colSpan: number }>>;
+  readonly colWidths?: Readonly<Record<number, number>>;
+}
+
+function buildBiff8ColInfoRecords(colWidths?: Readonly<Record<number, number>>): Uint8Array[] {
+  if (!colWidths) return [];
+  const out: Uint8Array[] = [];
+  for (const [colKey, widthPx] of Object.entries(colWidths)) {
+    const colIdx = Number.parseInt(colKey, 10);
+    if (!Number.isFinite(colIdx) || colIdx < 0 || !Number.isFinite(widthPx) || widthPx <= 0) continue;
+    const buf = new Uint8Array(12);
+    const dv = new DataView(buf.buffer);
+    dv.setUint16(0, colIdx, true);
+    dv.setUint16(2, colIdx, true);
+    dv.setUint16(4, Math.max(256, Math.min(65280, Math.round((widthPx / 8) * 256))), true);
+    out.push(makeBiff8Record(0x007d, buf));
+  }
+  return out;
+}
+
+function buildBiff8MergedCellsRecord(
+  merges?: Readonly<Record<string, { readonly rowSpan: number; readonly colSpan: number }>>
+): Uint8Array | null {
+  if (!merges) return null;
+  const entries: Array<[number, number, number, number]> = [];
+  for (const [anchor, span] of Object.entries(merges)) {
+    const pos = parseA1Coord(anchor);
+    if (!pos) continue;
+    const r2 = pos.row + Math.max(1, span.rowSpan) - 1;
+    const c2 = pos.col + Math.max(1, span.colSpan) - 1;
+    if (r2 > pos.row || c2 > pos.col) entries.push([pos.row, r2, pos.col, c2]);
+  }
+  if (entries.length === 0) return null;
+  const buf = new Uint8Array(2 + entries.length * 8);
+  const dv = new DataView(buf.buffer);
+  dv.setUint16(0, entries.length, true);
+  entries.forEach(([r1, r2, c1, c2], idx) => {
+    const base = 2 + idx * 8;
+    dv.setUint16(base, r1, true);
+    dv.setUint16(base + 2, r2, true);
+    dv.setUint16(base + 4, c1, true);
+    dv.setUint16(base + 6, c2, true);
+  });
+  return makeBiff8Record(0x00e5, buf);
+}
+
 function buildBiff8SingleSheetSubstream(
-  cells: Readonly<Record<string, string>>,
+  sheet: LegacyXlsExportSheetInput,
   strIndex: ReadonlyMap<string, number>,
   eofRec: Uint8Array
 ): Uint8Array {
   const shBof = new Uint8Array(16);
   shBof[1] = 0x06; shBof[2] = 0x10;
-  const subRecs: Uint8Array[] = [makeBiff8Record(0x0809, shBof)];
-  for (const [ref, val] of Object.entries(cells)) {
+  const subRecs: Uint8Array[] = [makeBiff8Record(0x0809, shBof), ...buildBiff8ColInfoRecords(sheet.colWidths)];
+  for (const [ref, val] of Object.entries(sheet.cells)) {
     const pos = parseA1Coord(ref);
     if (!pos) continue;
     const numVal = Number(val);
@@ -307,6 +356,8 @@ function buildBiff8SingleSheetSubstream(
       subRecs.push(makeBiff8Record(0x00fd, strBuf));
     }
   }
+  const mergeRec = buildBiff8MergedCellsRecord(sheet.merges);
+  if (mergeRec) subRecs.push(mergeRec);
   subRecs.push(eofRec);
   const subStream = new Uint8Array(subRecs.reduce((acc, rec) => acc + rec.length, 0));
   let offset = 0;
@@ -314,10 +365,9 @@ function buildBiff8SingleSheetSubstream(
   return subStream;
 }
 
-export function buildLegacyXlsMultiSheetBiff8Bytes(
-  sheets: ReadonlyArray<{ readonly sheetName: string; readonly cells: Readonly<Record<string, string>> }>
-): Uint8Array {
-  const safeSheets = sheets.length > 0 ? sheets : [{ sheetName: "Sheet1", cells: {} }];
+export function buildLegacyXlsMultiSheetBiff8Bytes(sheets: ReadonlyArray<LegacyXlsExportSheetInput>): Uint8Array {
+  const safeSheets: ReadonlyArray<LegacyXlsExportSheetInput> =
+    sheets.length > 0 ? sheets : [{ sheetName: "Sheet1", cells: {} }];
   const mergedCellsForSst: Record<string, string> = {};
   let seq = 0;
   for (const sh of safeSheets) {
@@ -328,7 +378,7 @@ export function buildLegacyXlsMultiSheetBiff8Bytes(
   wbBof[1] = 0x06; wbBof[2] = 0x05;
   const wbBofRec = makeBiff8Record(0x0809, wbBof);
   const eofRec = makeBiff8Record(0x000a, new Uint8Array(0));
-  const subStreams = safeSheets.map((sh) => buildBiff8SingleSheetSubstream(sh.cells, strIndex, eofRec));
+  const subStreams = safeSheets.map((sh) => buildBiff8SingleSheetSubstream(sh, strIndex, eofRec));
   const bsTotalLen = safeSheets.reduce((acc, sh) => acc + buildBiff8BoundSheetRecord(sh.sheetName, 0).length, 0);
   let cursorOffset = wbBofRec.length + bsTotalLen + sstRecord.length + eofRec.length;
   const boundSheetRecs = safeSheets.map((sh, idx) => {
