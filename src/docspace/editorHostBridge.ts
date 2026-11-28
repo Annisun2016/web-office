@@ -1,3 +1,4 @@
+import { LwwSheetCellCrdtMap, RemoteCursorPresenceTracker } from "../engines/RealtimeCrdtCollabEngine";
 import { getLocale, onLocaleChange, t } from "../i18n/core";
 import { openSingleInputModal } from "./adminModals";
 import { closeWorkspaceAiChatDrawer, openAiChatDrawer } from "./aiChatDrawer";
@@ -157,6 +158,9 @@ function hostText(i18nKey: string, zhFallback: string, enFallback: string): stri
 
 export class DocSpaceEditorSessionController {
   private collabSocket: DocSpaceCollabSocket | null = null;
+  private readonly sheetCellCrdt = new LwwSheetCellCrdtMap();
+  private readonly remotePresenceTracker = new RemoteCursorPresenceTracker();
+  private readonly crdtSiteId = `site-${Math.random().toString(36).slice(2, 10)}`;
   private watermarkGuard: TamperProofWatermarkGuard | null = null;
   private policyGuard: EditorPolicyGuard | null = null;
   private collaborators: CollabPeerInfo[] = [];
@@ -578,6 +582,18 @@ export class DocSpaceEditorSessionController {
       return;
     }
     if (this.pendingConflictRemoteVersion > 0) return;
+    const coord = typeof payload.coord === "string" ? payload.coord : "";
+    if (coord && opKind.toLowerCase().includes("cell")) {
+      const ts = Date.now();
+      this.sheetCellCrdt.applyUpdate({
+        coord: `${String(payload.sheetName ?? payload.sheetIdx ?? 0)}!${coord}`,
+        value: String(payload.value ?? ""),
+        timestamp: ts,
+        siteId: this.crdtSiteId
+      });
+      this.collabSocket?.sendOperation(opKind, { ...payload, crdtTs: ts, crdtSiteId: this.crdtSiteId });
+      return;
+    }
     this.collabSocket?.sendOperation(opKind, payload);
   }
 
@@ -1029,6 +1045,19 @@ export class DocSpaceEditorSessionController {
     this.bridge.showToast(this.resolvePolicyUpdateToastText());
   }
 
+  private acceptIncomingCellCrdtIfApplicable(msg: CollabSocketMessage): boolean {
+    const coord = typeof msg.payload?.coord === "string" ? msg.payload.coord : "";
+    if (!coord || !(msg.opKind ?? "").toLowerCase().includes("cell")) return true;
+    const crdtTs = typeof msg.payload?.crdtTs === "number" ? msg.payload.crdtTs : Date.now();
+    const remoteSite = typeof msg.payload?.crdtSiteId === "string" ? msg.payload.crdtSiteId : (msg.actorLabel ?? "remote");
+    return this.sheetCellCrdt.applyUpdate({
+      coord: `${String(msg.payload?.sheetName ?? msg.payload?.sheetIdx ?? 0)}!${coord}`,
+      value: String(msg.payload?.value ?? ""),
+      timestamp: crdtTs,
+      siteId: remoteSite
+    });
+  }
+
   private dispatchCollabPresenceOrDelta(msg: CollabSocketMessage): void {
     if (msg.type === "collab:roster" && msg.collaborators) {
       this.collaborators = msg.collaborators;
@@ -1040,11 +1069,15 @@ export class DocSpaceEditorSessionController {
       return;
     }
     if (msg.type === "collab:cursor") {
+      const peerId = msg.actorLabel || "peer";
+      this.remotePresenceTracker.upsertPeer({ userId: peerId, displayName: peerId, colorHex: "#2563eb", anchorOffset: 0, focusOffset: 0, updatedAtMs: Date.now() });
+      this.remotePresenceTracker.pruneStalePeers(Date.now());
       const hint = typeof msg.payload?.hint === "string" && msg.payload.hint ? ` (${msg.payload.hint})` : "";
       this.showActivePeerTypingIndicator(`${msg.actorLabel || biText("协作者", "Collaborator")}${hint}`);
       return;
     }
     if (msg.type === "collab:op" && msg.opKind && msg.payload) {
+      if (!this.acceptIncomingCellCrdtIfApplicable(msg)) return;
       this.bridge.applyRemoteDeltaToKernel(msg.opKind, msg.payload);
       if (msg.actorLabel) this.showActivePeerTypingIndicator(msg.actorLabel);
       return;

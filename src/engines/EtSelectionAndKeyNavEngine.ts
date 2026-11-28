@@ -23,7 +23,7 @@ export type EtCommitMoveDirection =
   | "fillSelection"
   | "none";
 
-const MAX_DYNAMIC_GRID_ROWS = 2000;
+const MAX_DYNAMIC_GRID_ROWS = 10000;
 const MAX_DYNAMIC_GRID_COLS = 120;
 const MAX_RENDERED_MERGE_ROW_SPAN = 500;
 

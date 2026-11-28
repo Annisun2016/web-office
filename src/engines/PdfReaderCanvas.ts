@@ -1769,6 +1769,32 @@ function syncActivePdfFindMarkFocus(cards: readonly HTMLElement[], shouldScroll 
   }
 }
 
+function mountPdfPageVectorUnderlayCanvas(
+  pageArticle: HTMLElement,
+  curPage: PdfPageModel,
+  canvasW: number,
+  canvasH: number
+): void {
+  const vectorCanvas = Object.assign(document.createElement("canvas"), {
+    width: canvasW,
+    height: canvasH,
+    className: "wo-pdf-vector-underlay"
+  });
+  vectorCanvas.dataset.pdfVectorBg = "1";
+  vectorCanvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;";
+  const ctx = vectorCanvas.getContext?.("2d");
+  if (ctx && typeof ctx.measureText === "function" && typeof ctx.fillText === "function") {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvasW, canvasH);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "14px sans-serif";
+    const plainLines = curPage.bodyHtml.replace(/<[^>]+>/g, "\n").split(/\n+/).map((ln) => ln.trim()).filter(Boolean);
+    plainLines.slice(0, 48).forEach((ln, idx) => ctx.fillText(ln.slice(0, 96), 44, 68 + idx * 20));
+  }
+  if (typeof pageArticle.insertBefore === "function") pageArticle.insertBefore(vectorCanvas, pageArticle.firstChild);
+  else pageArticle.appendChild(vectorCanvas);
+}
+
 function createPdfPageArticle(
   curPage: PdfPageModel,
   zoomPercent: number,
@@ -1801,6 +1827,7 @@ function createPdfPageArticle(
     onRefreshAll();
   });
   const { canvasW, canvasH } = getActivePdfAnnotCanvasDims(normRot);
+  mountPdfPageVectorUnderlayCanvas(pageArticle, curPage, canvasW, canvasH);
   const annotCanvas = Object.assign(document.createElement("canvas"), {
     width: canvasW,
     height: canvasH,

@@ -69,8 +69,15 @@ export interface PersistedWorkspacePayload {
   recordsByTabId: Record<string, PerTabDocumentRecord>;
 }
 
+interface HistoryStringDeltaPatch {
+  readonly prefixLen: number;
+  readonly suffixLen: number;
+  readonly middleText: string;
+}
+
 interface HistorySnapshotEntry {
-  serializedRecord: string;
+  serializedRecord?: string;
+  deltaFromPrev?: HistoryStringDeltaPatch;
   byteLength: number;
 }
 
@@ -81,6 +88,7 @@ const IDB_VERSION = 1;
 const MAX_HISTORY_STEPS = 50;
 const MIN_RETAINED_HISTORY_STEPS = 2;
 export const MAX_TAB_HISTORY_BYTES = 24 * 1024 * 1024;
+const DELTA_COMPRESSION_RATIO_LIMIT = 0.75;
 
 const undoStacksByTab = new Map<string, HistorySnapshotEntry[]>();
 const redoStacksByTab = new Map<string, HistorySnapshotEntry[]>();
@@ -100,8 +108,73 @@ function measureUtf8ByteLength(text: string): number {
   return bytes;
 }
 
-function createHistoryEntry(serializedRecord: string): HistorySnapshotEntry {
+function computeStringDeltaPatch(baseStr: string, targetStr: string): HistoryStringDeltaPatch {
+  const minLen = Math.min(baseStr.length, targetStr.length);
+  let prefixLen = 0;
+  while (prefixLen < minLen && baseStr.charCodeAt(prefixLen) === targetStr.charCodeAt(prefixLen)) {
+    prefixLen += 1;
+  }
+  let suffixLen = 0;
+  const maxSuffix = minLen - prefixLen;
+  while (
+    suffixLen < maxSuffix &&
+    baseStr.charCodeAt(baseStr.length - 1 - suffixLen) === targetStr.charCodeAt(targetStr.length - 1 - suffixLen)
+  ) {
+    suffixLen += 1;
+  }
+  return {
+    prefixLen,
+    suffixLen,
+    middleText: targetStr.slice(prefixLen, targetStr.length - suffixLen)
+  };
+}
+
+function applyStringDeltaPatch(baseStr: string, patch: HistoryStringDeltaPatch): string {
+  const tail = patch.suffixLen > 0 ? baseStr.slice(baseStr.length - patch.suffixLen) : "";
+  return `${baseStr.slice(0, patch.prefixLen)}${patch.middleText}${tail}`;
+}
+
+function materializeHistoryStackStrings(stack: readonly HistorySnapshotEntry[]): string[] {
+  const result: string[] = [];
+  let prev = "";
+  for (const entry of stack) {
+    const fullStr = entry.serializedRecord ?? (entry.deltaFromPrev ? applyStringDeltaPatch(prev, entry.deltaFromPrev) : "");
+    result.push(fullStr);
+    prev = fullStr;
+  }
+  return result;
+}
+
+const DELTA_MAX_SOURCE_CHARS = 4 * 1024 * 1024;
+
+function createHistoryEntry(serializedRecord: string, prevSerialized?: string): HistorySnapshotEntry {
+  if (
+    prevSerialized !== undefined &&
+    prevSerialized.length > 0 &&
+    serializedRecord.length <= DELTA_MAX_SOURCE_CHARS
+  ) {
+    const patch = computeStringDeltaPatch(prevSerialized, serializedRecord);
+    if (patch.middleText.length < serializedRecord.length * DELTA_COMPRESSION_RATIO_LIMIT) {
+      return { deltaFromPrev: patch, byteLength: measureUtf8ByteLength(patch.middleText) + 16 };
+    }
+  }
   return { serializedRecord, byteLength: measureUtf8ByteLength(serializedRecord) };
+}
+
+function shiftHistoryStackSafely(stack: HistorySnapshotEntry[]): number {
+  const dropped = stack.shift();
+  if (!dropped) return 0;
+  let bytesDelta = -dropped.byteLength;
+  const nextBase = stack[0];
+  if (nextBase && nextBase.serializedRecord === undefined && nextBase.deltaFromPrev) {
+    const restoredFull = applyStringDeltaPatch(dropped.serializedRecord ?? "", nextBase.deltaFromPrev);
+    const oldBytes = nextBase.byteLength;
+    nextBase.serializedRecord = restoredFull;
+    nextBase.deltaFromPrev = undefined;
+    nextBase.byteLength = measureUtf8ByteLength(restoredFull);
+    bytesDelta += nextBase.byteLength - oldBytes;
+  }
+  return bytesDelta;
 }
 
 function sumStackBytes(stack: readonly HistorySnapshotEntry[] | undefined): number {
@@ -120,18 +193,14 @@ function enforceTabHistoryByteBudget(tabId: string): void {
   const redoStack = redoStacksByTab.get(tabId) ?? [];
   let totalBytes = sumStackBytes(undoStack) + sumStackBytes(redoStack);
   while (totalBytes > MAX_TAB_HISTORY_BYTES && undoStack.length > MIN_RETAINED_HISTORY_STEPS) {
-    const dropped = undoStack.shift();
-    if (!dropped) break;
-    totalBytes -= dropped.byteLength;
+    totalBytes += shiftHistoryStackSafely(undoStack);
   }
   while (
     totalBytes > MAX_TAB_HISTORY_BYTES &&
     redoStack.length > 0 &&
     undoStack.length + redoStack.length > MIN_RETAINED_HISTORY_STEPS
   ) {
-    const droppedRedo = redoStack.shift();
-    if (!droppedRedo) break;
-    totalBytes -= droppedRedo.byteLength;
+    totalBytes += shiftHistoryStackSafely(redoStack);
   }
 }
 
@@ -294,16 +363,26 @@ function deserializeTabRecordFromHistory(
   return hydrated;
 }
 
+function rebuildHistoryStackFromStrings(stack: HistorySnapshotEntry[], fullStrings: readonly string[]): void {
+  stack.length = 0;
+  let prevStr: string | undefined;
+  for (const fullStr of fullStrings) {
+    stack.push(createHistoryEntry(fullStr, prevStr));
+    prevStr = fullStr;
+  }
+}
+
 export function pushTabUndoSnapshot(tabId: string, currentRecord: PerTabDocumentRecord): void {
   const serialized = serializeTabRecordForHistory(tabId, currentRecord);
   const stack = undoStacksByTab.get(tabId) ?? [];
-  const topEntry = stack[stack.length - 1];
-  if (topEntry && topEntry.serializedRecord === serialized) {
+  const materialized = stack.length > 0 ? materializeHistoryStackStrings(stack) : [];
+  const topSerialized = materialized[materialized.length - 1];
+  if (topSerialized !== undefined && topSerialized === serialized) {
     return;
   }
-  stack.push(createHistoryEntry(serialized));
+  stack.push(createHistoryEntry(serialized, topSerialized));
   if (stack.length > MAX_HISTORY_STEPS) {
-    stack.shift();
+    shiftHistoryStackSafely(stack);
   }
   undoStacksByTab.set(tabId, stack);
   redoStacksByTab.set(tabId, []);
@@ -316,14 +395,17 @@ export function performTabUndo(
 ): PerTabDocumentRecord | null {
   const undoStack = undoStacksByTab.get(tabId);
   if (!undoStack || undoStack.length === 0) return null;
-  const previous = undoStack.pop();
-  if (!previous) return null;
+  const materializedUndo = materializeHistoryStackStrings(undoStack);
+  const previousSerialized = materializedUndo[materializedUndo.length - 1];
+  undoStack.pop();
+  if (previousSerialized === undefined) return null;
   const redoStack = redoStacksByTab.get(tabId) ?? [];
-  redoStack.push(createHistoryEntry(serializeTabRecordForHistory(tabId, currentRecord)));
-  if (redoStack.length > MAX_HISTORY_STEPS) redoStack.shift();
+  const redoPrev = redoStack.length > 0 ? materializeHistoryStackStrings(redoStack).pop() : undefined;
+  redoStack.push(createHistoryEntry(serializeTabRecordForHistory(tabId, currentRecord), redoPrev));
+  if (redoStack.length > MAX_HISTORY_STEPS) shiftHistoryStackSafely(redoStack);
   redoStacksByTab.set(tabId, redoStack);
   enforceTabHistoryByteBudget(tabId);
-  return deserializeTabRecordFromHistory(tabId, previous.serializedRecord, currentRecord.rawPdfBytes);
+  return deserializeTabRecordFromHistory(tabId, previousSerialized, currentRecord.rawPdfBytes);
 }
 
 export function performTabRedo(
@@ -332,14 +414,17 @@ export function performTabRedo(
 ): PerTabDocumentRecord | null {
   const redoStack = redoStacksByTab.get(tabId);
   if (!redoStack || redoStack.length === 0) return null;
-  const nextEntry = redoStack.pop();
-  if (!nextEntry) return null;
+  const materializedRedo = materializeHistoryStackStrings(redoStack);
+  const nextSerialized = materializedRedo[materializedRedo.length - 1];
+  redoStack.pop();
+  if (nextSerialized === undefined) return null;
   const undoStack = undoStacksByTab.get(tabId) ?? [];
-  undoStack.push(createHistoryEntry(serializeTabRecordForHistory(tabId, currentRecord)));
-  if (undoStack.length > MAX_HISTORY_STEPS) undoStack.shift();
+  const undoPrev = undoStack.length > 0 ? materializeHistoryStackStrings(undoStack).pop() : undefined;
+  undoStack.push(createHistoryEntry(serializeTabRecordForHistory(tabId, currentRecord), undoPrev));
+  if (undoStack.length > MAX_HISTORY_STEPS) shiftHistoryStackSafely(undoStack);
   undoStacksByTab.set(tabId, undoStack);
   enforceTabHistoryByteBudget(tabId);
-  return deserializeTabRecordFromHistory(tabId, nextEntry.serializedRecord, currentRecord.rawPdfBytes);
+  return deserializeTabRecordFromHistory(tabId, nextSerialized, currentRecord.rawPdfBytes);
 }
 
 export function getTabHistoryCounts(tabId: string): { undoCount: number; redoCount: number } {
@@ -364,26 +449,26 @@ function patchHistoryStackForRemoteEtCell(
   sheetName?: string
 ): void {
   if (!stack || stack.length === 0) return;
-  for (const entry of stack) {
+  const fullStrings = materializeHistoryStackStrings(stack);
+  let didMutate = false;
+  for (let i = 0; i < fullStrings.length; i += 1) {
     try {
-      const parsed = deserializeTabRecordFromHistory(tabId, entry.serializedRecord);
+      const parsed = deserializeTabRecordFromHistory(tabId, fullStrings[i]!);
       const sheets = parsed.etState?.sheets;
       if (!sheets || sheets.length === 0) continue;
       const matchedByName = sheetName ? sheets.find((item) => item.sheetName === sheetName) : undefined;
       const targetSheet = matchedByName ?? sheets[sheetIdx] ?? sheets[parsed.etState?.activeSheetIndex ?? 0];
       if (!targetSheet) continue;
-      if (cellValue === "") {
-        delete targetSheet.cells[targetCoord];
-      } else {
-        targetSheet.cells[targetCoord] = cellValue;
-      }
+      if (cellValue === "") delete targetSheet.cells[targetCoord];
+      else targetSheet.cells[targetCoord] = cellValue;
       delete targetSheet.externalFormulaCache?.[targetCoord];
-      entry.serializedRecord = serializeTabRecordForHistory(tabId, parsed);
-      entry.byteLength = measureUtf8ByteLength(entry.serializedRecord);
+      fullStrings[i] = serializeTabRecordForHistory(tabId, parsed);
+      didMutate = true;
     } catch (patchErr: unknown) {
       if (patchErr instanceof Error && patchErr.message.length < 0) return;
     }
   }
+  if (didMutate) rebuildHistoryStackFromStrings(stack, fullStrings);
 }
 
 export function patchTabHistoryForRemoteEtCell(
@@ -411,16 +496,19 @@ function mutateHistoryStacksInPlace(
 ): void {
   for (const stack of [undoStacksByTab.get(tabId), redoStacksByTab.get(tabId)]) {
     if (!stack || stack.length === 0) continue;
-    for (const entry of stack) {
+    const fullStrings = materializeHistoryStackStrings(stack);
+    let didMutate = false;
+    for (let i = 0; i < fullStrings.length; i += 1) {
       try {
-        const parsed = deserializeTabRecordFromHistory(tabId, entry.serializedRecord);
+        const parsed = deserializeTabRecordFromHistory(tabId, fullStrings[i]!);
         if (!mutator(parsed)) continue;
-        entry.serializedRecord = serializeTabRecordForHistory(tabId, parsed);
-        entry.byteLength = measureUtf8ByteLength(entry.serializedRecord);
+        fullStrings[i] = serializeTabRecordForHistory(tabId, parsed);
+        didMutate = true;
       } catch (err: unknown) {
         if (err instanceof Error && err.message.length < 0) return;
       }
     }
+    if (didMutate) rebuildHistoryStackFromStrings(stack, fullStrings);
   }
   enforceTabHistoryByteBudget(tabId);
 }
