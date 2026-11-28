@@ -94,9 +94,83 @@ function resolveLayerCenterInClientCoords(
   };
 }
 
+interface LayerOrbitOrigin {
+  readonly layer: WppStageLayer;
+  readonly leftPx: number;
+  readonly topPx: number;
+  readonly widthPx: number;
+  readonly heightPx: number;
+  readonly rotationDeg: number;
+}
+
+function resolveGroupMembersForTransform(
+  layerModel: WppStageLayer,
+  peerLayers?: readonly WppStageLayer[]
+): WppStageLayer[] {
+  if (!layerModel.groupId || !peerLayers || peerLayers.length <= 1) return [layerModel];
+  const members = peerLayers.filter((item) => item.groupId === layerModel.groupId);
+  return members.length > 1 ? members : [layerModel];
+}
+
+function applyGroupOrbitRotation(
+  stageEl: HTMLElement | null,
+  origins: readonly LayerOrbitOrigin[],
+  deltaDeg: number
+): void {
+  const minX = Math.min(...origins.map((item) => item.leftPx));
+  const minY = Math.min(...origins.map((item) => item.topPx));
+  const maxX = Math.max(...origins.map((item) => item.leftPx + item.widthPx));
+  const maxY = Math.max(...origins.map((item) => item.topPx + item.heightPx));
+  const groupCx = (minX + maxX) / 2;
+  const groupCy = (minY + maxY) / 2;
+  const rad = (deltaDeg * Math.PI) / 180;
+  const cosVal = Math.cos(rad);
+  const sinVal = Math.sin(rad);
+  for (const item of origins) {
+    const relX = item.leftPx + item.widthPx / 2 - groupCx;
+    const relY = item.topPx + item.heightPx / 2 - groupCy;
+    const nextCx = groupCx + relX * cosVal - relY * sinVal;
+    const nextCy = groupCy + relX * sinVal + relY * cosVal;
+    item.layer.leftPx = Math.round(nextCx - item.widthPx / 2);
+    item.layer.topPx = Math.round(nextCy - item.heightPx / 2);
+    item.layer.rotationDeg = (((item.rotationDeg + deltaDeg) % 360) + 360) % 360;
+    const domEl = stageEl?.querySelector<HTMLElement>(`.wpp-free-layer[data-layer-id="${item.layer.layerId}"]`);
+    if (domEl) {
+      domEl.style.left = `${item.layer.leftPx}px`;
+      domEl.style.top = `${item.layer.topPx}px`;
+      domEl.style.transform = buildStageLayerTransformCssValue(item.layer);
+    }
+  }
+}
+
+function applyGroupProportionalResize(
+  stageEl: HTMLElement | null,
+  primaryId: string,
+  primaryOrig: { leftPx: number; topPx: number; widthPx: number; heightPx: number },
+  nextRect: { leftPx: number; topPx: number; widthPx: number; heightPx: number },
+  origins: readonly LayerOrbitOrigin[],
+  minDimPx: number
+): void {
+  const scaleX = nextRect.widthPx / Math.max(1, primaryOrig.widthPx);
+  const scaleY = nextRect.heightPx / Math.max(1, primaryOrig.heightPx);
+  for (const item of origins) {
+    if (item.layer.layerId === primaryId) continue;
+    const peerRect = {
+      leftPx: Math.round(nextRect.leftPx + (item.leftPx - primaryOrig.leftPx) * scaleX),
+      topPx: Math.round(nextRect.topPx + (item.topPx - primaryOrig.topPx) * scaleY),
+      widthPx: Math.max(minDimPx, Math.round(item.widthPx * scaleX)),
+      heightPx: Math.max(minDimPx, Math.round(item.heightPx * scaleY))
+    };
+    const domEl = stageEl?.querySelector<HTMLElement>(`.wpp-free-layer[data-layer-id="${item.layer.layerId}"]`);
+    if (domEl) applyLayerRectToModelAndDom(item.layer, domEl, peerRect);
+    else Object.assign(item.layer, peerRect);
+  }
+}
+
 export function createAndBindLayerRotateGrip(opts: {
   layerDom: HTMLElement;
   layerModel: WppStageLayer;
+  peerLayers?: readonly WppStageLayer[];
   isLocked: () => boolean;
   getZoomScale: () => number;
   onBeforeMutate?: () => void;
@@ -116,17 +190,22 @@ export function createAndBindLayerRotateGrip(opts: {
     const hasStartPos = !(downEv.clientX === 0 && downEv.clientY === 0 && (centerX !== 0 || centerY !== 0));
     const startRad = hasStartPos ? Math.atan2(downEv.clientY - centerY, downEv.clientX - centerX) : -Math.PI / 2;
     const origRot = opts.layerModel.rotationDeg ?? 0;
+    const groupMembers = resolveGroupMembersForTransform(opts.layerModel, opts.peerLayers);
+    const groupOrigins: LayerOrbitOrigin[] = groupMembers.map((item) => ({
+      layer: item, leftPx: item.leftPx, topPx: item.topPx, widthPx: item.widthPx, heightPx: item.heightPx, rotationDeg: item.rotationDeg ?? 0
+    }));
     let hasRotated = false;
     const onRotateMove = (moveEv: MouseEvent): void => {
       if (opts.isLocked()) return;
-      const curRad = Math.atan2(moveEv.clientY - centerY, moveEv.clientX - centerX);
-      const deltaDeg = ((curRad - startRad) * 180) / Math.PI;
+      const deltaDeg = ((Math.atan2(moveEv.clientY - centerY, moveEv.clientX - centerX) - startRad) * 180) / Math.PI;
       if (!hasRotated && Math.abs(deltaDeg) < 0.5) return;
       if (!hasRotated) { hasRotated = true; opts.onBeforeMutate?.(); }
-      const rawNext = origRot + deltaDeg;
-      const snappedDeg = moveEv.shiftKey ? Math.round(rawNext / 15) * 15 : Math.round(rawNext);
-      const nextRot = ((snappedDeg % 360) + 360) % 360;
-      opts.layerModel.rotationDeg = nextRot;
+      const snappedDeg = moveEv.shiftKey ? Math.round((origRot + deltaDeg) / 15) * 15 : Math.round(origRot + deltaDeg);
+      if (groupOrigins.length > 1) {
+        applyGroupOrbitRotation(opts.layerDom.parentElement, groupOrigins, snappedDeg - origRot);
+        return;
+      }
+      opts.layerModel.rotationDeg = ((snappedDeg % 360) + 360) % 360;
       opts.layerDom.style.transform = buildStageLayerTransformCssValue(opts.layerModel);
     };
     const onRotateEnd = (): void => {
@@ -159,6 +238,7 @@ export function bindInverseTransformResizeGrip(opts: {
   layerDom: HTMLElement;
   gripDom: HTMLElement;
   layerModel: WppStageLayer;
+  peerLayers?: readonly WppStageLayer[];
   minDimPx: number;
   dir?: WppResizeGripDir;
   isLocked: () => boolean;
@@ -175,6 +255,10 @@ export function bindInverseTransformResizeGrip(opts: {
       leftPx: opts.layerModel.leftPx, topPx: opts.layerModel.topPx, widthPx: opts.layerModel.widthPx, heightPx: opts.layerModel.heightPx,
       rotationDeg: opts.layerModel.rotationDeg, flipX: opts.layerModel.flipX, flipY: opts.layerModel.flipY, lockAspectRatio: opts.layerModel.lockAspectRatio
     };
+    const groupMembers = resolveGroupMembersForTransform(opts.layerModel, opts.peerLayers);
+    const groupOrigins: LayerOrbitOrigin[] = groupMembers.map((item) => ({
+      layer: item, leftPx: item.leftPx, topPx: item.topPx, widthPx: item.widthPx, heightPx: item.heightPx, rotationDeg: item.rotationDeg ?? 0
+    }));
     let hasResized = false;
     const onResizeMove = (moveEv: MouseEvent): void => {
       const [rawDx, rawDy] = [moveEv.clientX - startX, moveEv.clientY - startY];
@@ -182,7 +266,11 @@ export function bindInverseTransformResizeGrip(opts: {
       if (!hasResized) { hasResized = true; opts.onBeforeMutate?.(); }
       const zoomScale = opts.getZoomScale();
       const effectiveSnap = moveEv.shiftKey ? { ...snapBox, lockAspectRatio: true } : snapBox;
-      applyLayerRectToModelAndDom(opts.layerModel, opts.layerDom, computeInverseTransformedResize(effectiveSnap, rawDx / zoomScale, rawDy / zoomScale, opts.minDimPx, opts.dir ?? "se"));
+      const nextRect = computeInverseTransformedResize(effectiveSnap, rawDx / zoomScale, rawDy / zoomScale, opts.minDimPx, opts.dir ?? "se");
+      applyLayerRectToModelAndDom(opts.layerModel, opts.layerDom, nextRect);
+      if (groupOrigins.length > 1) {
+        applyGroupProportionalResize(opts.layerDom.parentElement, opts.layerModel.layerId, snapBox, nextRect, groupOrigins, opts.minDimPx);
+      }
     };
     const onResizeStop = (): void => {
       window.removeEventListener("mousemove", onResizeMove);

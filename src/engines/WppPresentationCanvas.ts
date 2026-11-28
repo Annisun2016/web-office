@@ -683,12 +683,14 @@ function bindLayerResizeGrip(
   layerDom: HTMLElement,
   gripDom: HTMLElement,
   layerModel: WppStageLayer,
+  allLayers: readonly WppStageLayer[],
   dir: WppResizeGripDir = "se"
 ): void {
   bindInverseTransformResizeGrip({
     layerDom,
     gripDom,
     layerModel,
+    peerLayers: allLayers,
     minDimPx: MIN_LAYER_DIM_PX,
     dir,
     isLocked: () => isWppSlideEditingLocked(),
@@ -698,7 +700,12 @@ function bindLayerResizeGrip(
   });
 }
 
-function appendWppEightDirectionResizeGrips(box: HTMLElement, layer: WppStageLayer, isLocked: boolean): void {
+function appendWppEightDirectionResizeGrips(
+  box: HTMLElement,
+  layer: WppStageLayer,
+  allLayers: readonly WppStageLayer[],
+  isLocked: boolean
+): void {
   const gripSpecs: ReadonlyArray<readonly [WppResizeGripDir, string, string]> = [
     ["se", "grip-se", ""],
     ["nw", "grip-nw", "left:-4px;top:-4px;right:auto;bottom:auto;cursor:nwse-resize;"],
@@ -714,7 +721,7 @@ function appendWppEightDirectionResizeGrips(box: HTMLElement, layer: WppStageLay
     grip.className = `writer-obj-grip ${cls}`;
     if (posCss) grip.style.cssText = posCss;
     if (isLocked) grip.style.display = "none";
-    bindLayerResizeGrip(box, grip, layer, dir);
+    bindLayerResizeGrip(box, grip, layer, allLayers, dir);
     box.appendChild(grip);
   }
 }
@@ -1065,12 +1072,13 @@ function createStageFreeLayerElement(
   const rotateGrip = createAndBindLayerRotateGrip({
     layerDom: box,
     layerModel: layer,
+    peerLayers: allLayers,
     isLocked: () => isWppSlideEditingLocked(),
     getZoomScale: () => getEffectiveWppStageZoomScale(),
     onBeforeMutate: () => wppBeforeMutateListener?.(),
     onMutate: () => wppMutationListener?.()
   });
-  appendWppEightDirectionResizeGrips(box, layer, isLocked);
+  appendWppEightDirectionResizeGrips(box, layer, allLayers, isLocked);
   box.appendChild(rotateGrip);
   bindLayerMoveDrag(box, layer, allLayers, (isShift) => handleStageFreeLayerSelect(layer, isShift, onRefreshSelection));
   bindFreeLayerDoubleClickEdit(box, layer);
@@ -1163,17 +1171,39 @@ function createLazySlideThumbImage(slide: WppSlideData): HTMLImageElement | null
   return thumbImg;
 }
 
+const collapsedWppSections = new Set<string>();
+
+function countSlidesInSection(slides: readonly WppSlideData[], startIdx: number, sectionTitle: string): number {
+  let count = 0;
+  for (let i = startIdx; i < slides.length; i += 1) {
+    const nextSec = (slides[i].sectionTitle ?? "").trim();
+    if (i > startIdx && nextSec && nextSec !== sectionTitle) break;
+    count += 1;
+  }
+  return count;
+}
+
 function appendSectionHeaderIfChanged(
   sidebarEl: HTMLElement,
-  slide: WppSlideData,
-  prevSection: string
+  slides: readonly WppSlideData[],
+  slideIdx: number,
+  prevSection: string,
+  onToggleRefresh: () => void
 ): string {
-  const curSection = (slide.sectionTitle ?? "").trim();
+  const curSection = (slides[slideIdx].sectionTitle ?? "").trim();
   if (!curSection || curSection === prevSection) return curSection || prevSection;
+  const isCollapsed = collapsedWppSections.has(curSection);
+  const secCount = countSlidesInSection(slides, slideIdx, curSection);
   const secBar = document.createElement("div");
-  secBar.className = "wpp-section-header";
-  secBar.style.cssText = "font-size:11px;font-weight:600;color:var(--text-secondary,#64748b);padding:6px 4px 2px;display:flex;align-items:center;gap:4px;";
-  secBar.textContent = `▾ ${curSection}`;
+  secBar.className = isCollapsed ? "wpp-section-header is-collapsed" : "wpp-section-header";
+  secBar.dataset.wppSection = curSection;
+  secBar.style.cssText = "font-size:11px;font-weight:600;color:var(--text-secondary,#64748b);padding:6px 4px 2px;display:flex;align-items:center;gap:4px;cursor:pointer;user-select:none;";
+  secBar.textContent = `${isCollapsed ? "▸" : "▾"} ${curSection} (${secCount})`;
+  secBar.addEventListener("click", () => {
+    if (collapsedWppSections.has(curSection)) collapsedWppSections.delete(curSection);
+    else collapsedWppSections.add(curSection);
+    onToggleRefresh();
+  });
   sidebarEl.appendChild(secBar);
   return curSection;
 }
@@ -1187,7 +1217,8 @@ function buildSlideSidebar(
   sidebarEl.className = "wpp-slides-sidebar";
   let lastSection = "";
   slides.forEach((slide, idx) => {
-    lastSection = appendSectionHeaderIfChanged(sidebarEl, slide, lastSection);
+    lastSection = appendSectionHeaderIfChanged(sidebarEl, slides, idx, lastSection, () => onSelectSlide(activeSlideIndex));
+    if (lastSection && collapsedWppSections.has(lastSection)) return;
     const thumbEl = document.createElement("div");
     thumbEl.className = idx === activeSlideIndex ? "wpp-slide-thumb active" : "wpp-slide-thumb";
     const effBg = slide.themeBgColor ?? slideMasterConfig.themeBgColor;

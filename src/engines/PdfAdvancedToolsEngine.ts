@@ -659,6 +659,58 @@ function encodePdfOutlineTitleHex(title: string): string {
   return `<${hex}>`;
 }
 
+function resolveStrokeAnnotSubtypeAndExtra(
+  stroke: PdfStrokeRecord,
+  minX: number,
+  minY: number,
+  maxX: number,
+  maxY: number
+): { subtype: string; extra: string } {
+  const quadStr = ` /QuadPoints [${minX} ${maxY} ${maxX} ${maxY} ${minX} ${minY} ${maxX} ${minY}]`;
+  if (stroke.tool === "highlight") return { subtype: "/Highlight", extra: quadStr };
+  if (stroke.tool === "underline") return { subtype: "/Underline", extra: quadStr };
+  if (stroke.tool === "strikeout") return { subtype: "/StrikeOut", extra: quadStr };
+  if (stroke.tool === "note") return { subtype: "/Text", extra: " /Name /Comment" };
+  if (stroke.tool === "freetext") return { subtype: "/FreeText", extra: " /DA (/F1 11 Tf 0 0 0 rg)" };
+  if (stroke.tool === "stamp") return { subtype: "/Stamp", extra: " /Name /Approved" };
+  return { subtype: "/Ink", extra: "" };
+}
+
+function appendPageStrokeAnnotationSpecs(
+  pg: PdfPageModel,
+  pageObjId: number,
+  hideAnnotations: boolean,
+  allocId: () => number,
+  specs: BinaryPdfObjectSpec[]
+): string[] {
+  if (hideAnnotations || pg.strokes.length === 0) return [];
+  const refs: string[] = [];
+  for (const stroke of pg.strokes) {
+    if (stroke.points.length === 0) continue;
+    const denomW = stroke.basisSideways ? PDF_CANVAS_HEIGHT_PX : PDF_CANVAS_WIDTH_PX;
+    const denomH = stroke.basisSideways ? PDF_CANVAS_WIDTH_PX : PDF_CANVAS_HEIGHT_PX;
+    const scaleX = PDF_A4_WIDTH_PT / denomW;
+    const scaleY = PDF_A4_HEIGHT_PT / denomH;
+    const xs = stroke.points.map((pt) => Number((pt.x * scaleX).toFixed(2)));
+    const ys = stroke.points.map((pt) => Number((PDF_A4_HEIGHT_PT - pt.y * scaleY).toFixed(2)));
+    const minX = Math.min(...xs);
+    const maxX = Math.max(minX + 12, ...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(minY + 12, ...ys);
+    const { subtype, extra } = resolveStrokeAnnotSubtypeAndExtra(stroke, minX, minY, maxX, maxY);
+    const rgbExpr = parseHexColorToPdfRgb(stroke.colorHex, "1 0.85 0");
+    const rawTxt = (stroke.freeText ?? stroke.labelText ?? "").trim();
+    const contentPart = rawTxt ? ` /Contents ${encodePdfUtf16BeHex(rawTxt)}` : "";
+    const annotId = allocId();
+    specs.push({
+      objId: annotId,
+      dictInnerText: `/Type /Annot /Subtype ${subtype} /Rect [${minX} ${minY} ${maxX} ${maxY}] /P ${pageObjId} 0 R /C [${rgbExpr}] /F 4${extra}${contentPart}`
+    });
+    refs.push(`${annotId} 0 R`);
+  }
+  return refs;
+}
+
 function appendPdfOutlinesTreeSpecs(
   specs: BinaryPdfObjectSpec[],
   pageRefs: readonly string[],
@@ -739,7 +791,9 @@ function serializeBinaryRichPdf14Bytes(
       specs.push(...acro.modifiedObjects);
       rootFieldRefs.push(...acro.newRootFieldRefs);
       const xobjBlock = xobjRefs.length > 0 && sliceIdx === 0 ? ` /XObject << ${xobjRefs.join(" ")} >>` : "";
-      const annotBlock = acro.extraPageAnnotRefs.length > 0 ? ` /Annots [${acro.extraPageAnnotRefs.join(" ")}]` : "";
+      const strokeAnnotRefs = sliceIdx === 0 ? appendPageStrokeAnnotationSpecs(pg, pageObjId, hideAnnotations, allocId, specs) : [];
+      const allAnnotRefs = [...acro.extraPageAnnotRefs, ...strokeAnnotRefs];
+      const annotBlock = allAnnotRefs.length > 0 ? ` /Annots [${allAnnotRefs.join(" ")}]` : "";
       specs.push(
         { objId: pageObjId, dictInnerText: `/Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate ${pageRot} /Contents ${contentObjId} 0 R${annotBlock} /Resources << /Font << /F1 3 0 R /F2 4 0 R /WoF1 3 0 R /WoF2 4 0 R >> /ExtGState << ${gsDictStr} >>${xobjBlock} >>` },
         { objId: contentObjId, dictInnerText: "", streamBytes: encoder.encode(streamBody) }
