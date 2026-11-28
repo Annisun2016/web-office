@@ -72,10 +72,13 @@ import {
   applyNestedGroupOrUngroupToggle,
   applyRigidLayerZOrderCommand,
   bindInverseTransformResizeGrip,
+  bindWppStageMarqueeSelect,
   buildStageChartVisualPreviewElement,
   buildStageLayerTransformCssValue,
+  computeSmartAlignSnapForLayer,
   createAndBindLayerRotateGrip,
-  remapClonedLayerNestedGroups
+  remapClonedLayerNestedGroups,
+  renderWppSmartGuidesOverlay
 } from "./WppGeometryAndArrangeEngine";
 import {
   buildWppExtendedShapeSvgElement,
@@ -636,8 +639,19 @@ function bindLayerMoveDrag(
       if (!hasMoved && Math.abs(rawDx) < 1 && Math.abs(rawDy) < 1) return;
       if (!hasMoved) { hasMoved = true; wppBeforeMutateListener?.(); }
       const zoomScale = getEffectiveWppStageZoomScale();
-      const stageDx = Math.round(rawDx / zoomScale);
-      const stageDy = Math.round(rawDy / zoomScale);
+      let stageDx = Math.round(rawDx / zoomScale);
+      let stageDy = Math.round(rawDy / zoomScale);
+      const stageW = slideMasterConfig.aspectRatio === "4:3" ? 720 : 960;
+      const movingIds = new Set(movingSet.map((item) => item.layerId));
+      const snap = computeSmartAlignSnapForLayer(
+        { leftPx: origins[0].origX + stageDx, topPx: origins[0].origY + stageDy, widthPx: origins[0].ly.widthPx, heightPx: origins[0].ly.heightPx },
+        allLayers.filter((ly) => !movingIds.has(ly.layerId)),
+        stageW,
+        540
+      );
+      stageDx += snap.snapDx;
+      stageDy += snap.snapDy;
+      renderWppSmartGuidesOverlay(layerDom.parentElement, snap.guideX, snap.guideY);
       for (const item of origins) {
         item.ly.leftPx = Math.max(MIN_BLEED_COORD_PX, item.origX + stageDx);
         item.ly.topPx = Math.max(MIN_BLEED_COORD_PX, item.origY + stageDy);
@@ -648,6 +662,7 @@ function bindLayerMoveDrag(
     const onUp = (): void => {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseup", onUp);
+      renderWppSmartGuidesOverlay(layerDom.parentElement, null, null);
       if (hasMoved) wppMutationListener?.();
     };
     window.addEventListener("mousemove", onMove);
@@ -3319,6 +3334,17 @@ function bindStageCanvasContextMenu(
   onSelectSlide: (idx: number) => void,
   onRefreshStage: () => void
 ): void {
+  bindWppStageMarqueeSelect(
+    canvasEl,
+    () => slides[activeSlideIndex]?.stageLayers ?? [],
+    () => getEffectiveWppStageZoomScale(),
+    () => isWppSlideEditingLocked(),
+    (hitIds) => {
+      selectWppStageLayers(hitIds);
+      wppContextListener?.(["CT_DrawingTools", "CT_TextTools"], false);
+      onRefreshStage();
+    }
+  );
   canvasEl.addEventListener("contextmenu", (ctxEv) => {
     ctxEv.preventDefault();
     const layerHitEl = (ctxEv.target as HTMLElement | null)?.closest<HTMLElement>(".wpp-free-layer");

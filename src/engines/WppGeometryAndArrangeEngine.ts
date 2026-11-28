@@ -168,6 +168,120 @@ export function bindInverseTransformResizeGrip(opts: {
   });
 }
 
+export interface SmartAlignSnapResult {
+  readonly snapDx: number;
+  readonly snapDy: number;
+  readonly guideX: number | null;
+  readonly guideY: number | null;
+}
+
+export function computeSmartAlignSnapForLayer(
+  movingRect: { leftPx: number; topPx: number; widthPx: number; heightPx: number },
+  peerLayers: readonly WppStageLayer[],
+  stageWidth: number,
+  stageHeight: number,
+  thresholdPx = 6
+): SmartAlignSnapResult {
+  const xAnchors: number[] = [stageWidth / 2];
+  const yAnchors: number[] = [stageHeight / 2];
+  for (const peer of peerLayers) {
+    xAnchors.push(peer.leftPx, peer.leftPx + peer.widthPx / 2, peer.leftPx + peer.widthPx);
+    yAnchors.push(peer.topPx, peer.topPx + peer.heightPx / 2, peer.topPx + peer.heightPx);
+  }
+  const movXs = [movingRect.leftPx, movingRect.leftPx + movingRect.widthPx / 2, movingRect.leftPx + movingRect.widthPx];
+  const movYs = [movingRect.topPx, movingRect.topPx + movingRect.heightPx / 2, movingRect.topPx + movingRect.heightPx];
+  let bestDx = 0;
+  let bestDistX = thresholdPx + 1;
+  let guideX: number | null = null;
+  for (const mx of movXs) {
+    for (const ax of xAnchors) {
+      const dist = Math.abs(ax - mx);
+      if (dist < bestDistX) { bestDistX = dist; bestDx = Math.round(ax - mx); guideX = ax; }
+    }
+  }
+  let bestDy = 0;
+  let bestDistY = thresholdPx + 1;
+  let guideY: number | null = null;
+  for (const my of movYs) {
+    for (const ay of yAnchors) {
+      const dist = Math.abs(ay - my);
+      if (dist < bestDistY) { bestDistY = dist; bestDy = Math.round(ay - my); guideY = ay; }
+    }
+  }
+  return { snapDx: guideX !== null ? bestDx : 0, snapDy: guideY !== null ? bestDy : 0, guideX, guideY };
+}
+
+export function renderWppSmartGuidesOverlay(stageEl: HTMLElement | null, guideX: number | null, guideY: number | null): void {
+  if (!stageEl) return;
+  stageEl.querySelectorAll("[data-wpp-smart-guide]").forEach((node) => node.remove());
+  if (guideX !== null) {
+    const vLine = document.createElement("div");
+    vLine.dataset.wppSmartGuide = "x";
+    vLine.style.cssText = `position:absolute;left:${guideX}px;top:0;bottom:0;width:1px;border-left:1px dashed #ef4444;pointer-events:none;z-index:20;`;
+    stageEl.appendChild(vLine);
+  }
+  if (guideY !== null) {
+    const hLine = document.createElement("div");
+    hLine.dataset.wppSmartGuide = "y";
+    hLine.style.cssText = `position:absolute;top:${guideY}px;left:0;right:0;height:1px;border-top:1px dashed #ef4444;pointer-events:none;z-index:20;`;
+    stageEl.appendChild(hLine);
+  }
+}
+
+function updateMarqueeBoxGeometry(boxEl: HTMLElement, x1: number, y1: number, x2: number, y2: number): void {
+  boxEl.style.left = `${Math.min(x1, x2)}px`;
+  boxEl.style.top = `${Math.min(y1, y2)}px`;
+  boxEl.style.width = `${Math.abs(x2 - x1)}px`;
+  boxEl.style.height = `${Math.abs(y2 - y1)}px`;
+}
+
+function collectMarqueeHitLayerIds(layers: readonly WppStageLayer[], x1: number, y1: number, x2: number, y2: number): string[] {
+  const [minX, maxX] = [Math.min(x1, x2), Math.max(x1, x2)];
+  const [minY, maxY] = [Math.min(y1, y2), Math.max(y1, y2)];
+  return layers
+    .filter((ly) => ly.leftPx <= maxX && ly.leftPx + ly.widthPx >= minX && ly.topPx <= maxY && ly.topPx + ly.heightPx >= minY)
+    .map((ly) => ly.layerId);
+}
+
+export function bindWppStageMarqueeSelect(
+  stageEl: HTMLElement,
+  getLayers: () => readonly WppStageLayer[],
+  getZoomScale: () => number,
+  isLocked: () => boolean,
+  onCommitSelectedIds: (ids: string[]) => void
+): void {
+  stageEl.addEventListener("mousedown", (downEv) => {
+    if (downEv.button !== 0 || isLocked()) return;
+    const targetEl = downEv.target as HTMLElement | null;
+    if (targetEl?.closest?.(".wpp-free-layer, [contenteditable='true'], button, input")) return;
+    const stageRect = stageEl.getBoundingClientRect();
+    const zoom = Math.max(0.1, getZoomScale());
+    const [startX, startY] = [(downEv.clientX - stageRect.left) / zoom, (downEv.clientY - stageRect.top) / zoom];
+    let boxEl: HTMLDivElement | null = null;
+    let [curX, curY] = [startX, startY];
+    const onMove = (moveEv: MouseEvent): void => {
+      [curX, curY] = [(moveEv.clientX - stageRect.left) / zoom, (moveEv.clientY - stageRect.top) / zoom];
+      if (!boxEl && Math.hypot(curX - startX, curY - startY) < 4) return;
+      if (!boxEl) {
+        boxEl = Object.assign(document.createElement("div"), { style: "position:absolute;border:1px solid #2563eb;background:rgba(37,99,235,0.12);pointer-events:none;z-index:25;" });
+        boxEl.dataset.wppMarqueeBox = "1";
+        stageEl.appendChild(boxEl);
+      }
+      updateMarqueeBoxGeometry(boxEl, startX, startY, curX, curY);
+    };
+    const onUp = (): void => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      if (!boxEl) return;
+      boxEl.remove();
+      const hitIds = collectMarqueeHitLayerIds(getLayers(), startX, startY, curX, curY);
+      if (hitIds.length > 0) onCommitSelectedIds(hitIds);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  });
+}
+
 export function applyRigidLayerZOrderCommand(
   layers: WppStageLayer[],
   targets: readonly WppStageLayer[],
