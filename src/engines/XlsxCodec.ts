@@ -717,7 +717,7 @@ function extractRowsAndCellsFromXml(
   const nonFormulaCoords = new Set<string>();
   const sharedFormulas = prescanSharedFormulaMastersFromXml(xml);
 
-  for (const rowMatch of xml.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/gi)) {
+  for (const rowMatch of xml.matchAll(/<(?:[a-zA-Z0-9_-]+:)?row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:[a-zA-Z0-9_-]+:)?row>)/gi)) {
     const rAttrs = rowMatch[1];
     const rNum = Number(readXmlAttr(rAttrs, "r") ?? "0");
     const htVal = Number(readXmlAttr(rAttrs, "ht") ?? "0");
@@ -726,7 +726,7 @@ function extractRowsAndCellsFromXml(
       hiddenRows[rNum] = true;
     }
     const rowBody = rowMatch[2] ?? "";
-    for (const cMatch of rowBody.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/gi)) {
+    for (const cMatch of rowBody.matchAll(/<(?:[a-zA-Z0-9_-]+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:[a-zA-Z0-9_-]+:)?c>)/gi)) {
       parseSingleCellTagMatch(cMatch[1], cMatch[2] ?? "", sharedStrings, stylesCatalog, isDate1904, cells, styles, sharedFormulas, formulaCachedVals, externalFormulaCache, externalFormulaStrCoords, nonFormulaCoords);
     }
   }
@@ -738,7 +738,7 @@ function resolveCellFormulaFromTag(
   cInner: string,
   sharedFormulas: Map<string, { coord: string; expr: string }>
 ): string | null {
-  const fTagMatch = cInner.match(/<f\b([^>]*?)(?:\/>|>([\s\S]*?)<\/f>)/i);
+  const fTagMatch = cInner.match(/<(?:[a-zA-Z0-9_-]+:)?f\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:[a-zA-Z0-9_-]+:)?f>)/i);
   if (!fTagMatch) return null;
   const fAttrs = fTagMatch[1] ?? "";
   const fBody = (fTagMatch[2] ?? "").trim();
@@ -779,8 +779,8 @@ function applyNonFormulaCellScalarValue(
     const boolStr = vRaw.trim() === "1" ? "TRUE" : "FALSE";
     cells[coord] = hasQuotePrefix ? `'${boolStr}` : boolStr;
   } else if (cType === "inlineStr" || cType === "str") {
-    const withoutPhonetics = cInner.replace(/<rPh\b[\s\S]*?<\/rPh>/gi, "");
-    const tNodes = Array.from(withoutPhonetics.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/gi)).map((mItem) => decodeXmlEntities(mItem[1]));
+    const withoutPhonetics = cInner.replace(/<(?:[a-zA-Z0-9_-]+:)?rPh\b[\s\S]*?<\/(?:[a-zA-Z0-9_-]+:)?rPh>/gi, "");
+    const tNodes = Array.from(withoutPhonetics.matchAll(/<(?:[a-zA-Z0-9_-]+:)?t\b[^>]*>([\s\S]*?)<\/(?:[a-zA-Z0-9_-]+:)?t>/gi)).map((mItem) => decodeXmlEntities(mItem[1]));
     const joined = tNodes.length > 0 ? tNodes.join("") : decodeXmlEntities(vRaw ?? "");
     cells[coord] = restoreImportedStringCellValue(joined, hasQuotePrefix);
   } else if (cType === "e" && vRaw !== undefined) {

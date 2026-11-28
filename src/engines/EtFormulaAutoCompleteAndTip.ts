@@ -479,10 +479,23 @@ export function isFormulaExpectingCellReference(): boolean {
   return ["=", "(", ",", ";", "+", "-", "*", "/", "^", "&", ">", "<", ":"].includes(lastChar);
 }
 
-export function injectPointedRangeIntoActiveFormula(startCoord: string, endCoord: string): boolean {
+function formatCrossSheetPrefix(sheetName?: string): string {
+  const clean = (sheetName ?? "").trim();
+  if (!clean) return "";
+  if (/^[A-Za-z0-9_\u4e00-\u9fa5]+$/.test(clean)) return `${clean}!`;
+  return `'${clean.replace(/'/g, "''")}'!`;
+}
+
+export function injectPointedRangeIntoActiveFormula(
+  startCoord: string,
+  endCoord: string,
+  sheetName?: string
+): boolean {
   if (!currentSession || !isFormulaExpectingCellReference()) return false;
   const inputEl = currentSession.primaryInput;
-  const rangeToken = startCoord === endCoord ? startCoord : `${startCoord}:${endCoord}`;
+  const sheetPrefix = formatCrossSheetPrefix(sheetName);
+  const rawRange = startCoord === endCoord ? startCoord : `${startCoord}:${endCoord}`;
+  const rangeToken = `${sheetPrefix}${rawRange}`;
   const curVal = inputEl.value;
   const span = currentSession.pointedRangeSpan;
   const insertStart = span ? span.startIdx : (inputEl.selectionStart ?? curVal.length);
