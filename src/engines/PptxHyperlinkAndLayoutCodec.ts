@@ -212,8 +212,32 @@ export function buildPptxExportLayoutPlan(slides: readonly WppSlideData[]): Pptx
   return { specs, layoutIndexByType };
 }
 
+function buildPptxPlaceholderShapeXml(
+  id: number,
+  name: string,
+  phType: string,
+  phIdx: number | undefined,
+  offX: number,
+  offY: number,
+  extCx: number,
+  extCy: number
+): string {
+  const idxAttr = phIdx !== undefined ? ` idx="${phIdx}"` : "";
+  return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${escapeXmlAttr(name)}"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="${phType}"${idxAttr}/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="${offX}" y="${offY}"/><a:ext cx="${extCx}" cy="${extCy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="zh-CN"/></a:p></p:txBody></p:sp>`;
+}
+
+function buildPptxLayoutPlaceholderShapesXml(ooxmlType: string): string {
+  if (ooxmlType === "blank") return "";
+  const titleSp = buildPptxPlaceholderShapeXml(2, "Title 1", ooxmlType === "title" ? "ctrTitle" : "title", undefined, 457200, 274638, 8229600, 1143000);
+  if (ooxmlType === "titleOnly") return titleSp;
+  const bodyType = ooxmlType === "title" ? "subTitle" : "body";
+  const bodySp = buildPptxPlaceholderShapeXml(3, "Content Placeholder 2", bodyType, 1, 457200, 1600200, 8229600, 4525963);
+  return `${titleSp}${bodySp}`;
+}
+
 export function buildStandardSlideLayoutPartXml(spec: PptxExportLayoutSpec): string {
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sldLayout type="${spec.ooxmlType}" preserve="1" xmlns:a="${NS_DML}" xmlns:r="${NS_REL_DOC}" xmlns:p="${NS_PML}"><p:cSld name="${escapeXmlAttr(spec.displayName)}"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
+  const phShapes = buildPptxLayoutPlaceholderShapesXml(spec.ooxmlType);
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sldLayout type="${spec.ooxmlType}" preserve="1" xmlns:a="${NS_DML}" xmlns:r="${NS_REL_DOC}" xmlns:p="${NS_PML}"><p:cSld name="${escapeXmlAttr(spec.displayName)}"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${phShapes}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
 }
 
 export function buildSlideMasterWithLayoutsXml(
@@ -228,7 +252,8 @@ export function buildSlideMasterWithLayoutsXml(
     .join("");
   const layoutList = `<p:sldLayoutIdLst>${layoutIds}</p:sldLayoutIdLst>`;
   const txStyles = `<p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles>`;
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sldMaster xmlns:a="${NS_DML}" xmlns:r="${NS_REL_DOC}" xmlns:p="${NS_PML}"><p:cSld name="${escapeXmlAttr(masterCfg.masterName || "Office Theme")}">${bgXml}<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>${clrMap}${layoutList}${txStyles}</p:sldMaster>`;
+  const masterPh = buildPptxLayoutPlaceholderShapesXml("obj");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sldMaster xmlns:a="${NS_DML}" xmlns:r="${NS_REL_DOC}" xmlns:p="${NS_PML}"><p:cSld name="${escapeXmlAttr(masterCfg.masterName || "Office Theme")}">${bgXml}<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${masterPh}</p:spTree></p:cSld>${clrMap}${layoutList}${txStyles}</p:sldMaster>`;
 }
 
 export function buildSlideMasterRelsWithLayoutsXml(layoutPlan: PptxExportLayoutPlan, nsRel: string, relTheme: string): string {

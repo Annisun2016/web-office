@@ -558,6 +558,12 @@ function appendEastAsiaTypoImportAttrs(pPr: LiteElement | undefined, attrs: stri
     if (defaultOn && !isOn) attrs.push(`${htmlAttr}="0"`);
     else if (!defaultOn && isOn) attrs.push(`${htmlAttr}="1"`);
   }
+  const pPrChange = findChildByLocal(pPr, "pPrChange");
+  if (pPrChange) {
+    const revAuthor = escapeXml(getAttrByLocal(pPrChange, "author") ?? "Reviewer");
+    const revDate = escapeXml(getAttrByLocal(pPrChange, "date") ?? "");
+    attrs.push(`data-wo-rev-pfmt="1"`, `data-rev-author="${revAuthor}"`, `data-rev-time="${revDate}"`);
+  }
 }
 
 function extractPaginationAttrsAndStyles(

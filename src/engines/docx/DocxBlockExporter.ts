@@ -244,9 +244,23 @@ function buildParagraphPropsXml(
   const bgHex = normalizeHexColor(css.get("background-color") ?? css.get("background"));
   if (bgHex) props.push(`<w:shd w:val="clear" w:color="auto" w:fill="${bgHex}"/>`);
   if (tag !== "blockquote") props.push(buildParagraphBordersXml(css));
-  props.push(buildCustomTabsXml(blockEl), buildSpacingAndIndXml(css, Boolean(effectiveBind), blockEl.getAttribute("data-wo-line-rule")), buildParagraphMarkerDelXml(blockEl, ctx));
+  props.push(
+    buildCustomTabsXml(blockEl),
+    buildSpacingAndIndXml(css, Boolean(effectiveBind), blockEl.getAttribute("data-wo-line-rule")),
+    buildParagraphMarkerDelXml(blockEl, ctx),
+    buildParagraphFormatRevXml(blockEl, ctx)
+  );
   const nonEmptyProps = props.filter(Boolean);
   return nonEmptyProps.length > 0 ? `<w:pPr>${nonEmptyProps.join("")}</w:pPr>` : "";
+}
+
+function buildParagraphFormatRevXml(blockEl: LiteElement, ctx: DocxExportContext): string {
+  const cls = blockEl.getAttribute("class") ?? "";
+  if (blockEl.getAttribute("data-wo-rev-pfmt") !== "1" && !cls.includes("wo-rev-pfmt")) return "";
+  const revId = ctx.nextRevisionId++;
+  const author = escapeXml(blockEl.getAttribute("data-rev-author") ?? "Reviewer");
+  const dateStr = escapeXml(blockEl.getAttribute("data-rev-time") ?? new Date().toISOString().replace(/\.\d{3}Z$/, "Z"));
+  return `<w:pPrChange w:id="${revId}" w:author="${author}" w:date="${dateStr}"><w:pPr/></w:pPrChange>`;
 }
 
 function buildCustomTabsXml(blockEl: LiteElement): string {
@@ -1168,6 +1182,22 @@ function serializeGenericShapeOrSmartArtElement(el: LiteElement, ctx: DocxExport
   return `<w:p>${drawingRunXml}</w:p>`;
 }
 
+const REL_TYPE_CHART = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart";
+const MIME_DRAWINGML_CHART = "application/vnd.openxmlformats-officedocument.drawingml.chart+xml";
+
+function buildStandardDrawingMlChartXml(resolvedType: string, rawChartData: string): string {
+  const norm = resolvedType.toLowerCase();
+  const chartTag = norm.includes("line") ? "lineChart" : norm.includes("pie") ? "pieChart" : "barChart";
+  const barDir = chartTag === "barChart" ? `<c:barDir val="${norm.includes("bar") ? "bar" : "col"}"/><c:grouping val="clustered"/>` : "";
+  const nums = rawChartData.match(/-?\d+(?:\.\d+)?/g)?.map(Number).filter(Number.isFinite) ?? [];
+  const vals = nums.length > 0 ? nums.slice(0, 12) : [35, 68, 52, 84];
+  const catPts = vals.map((_v, idx) => `<c:pt idx="${idx}"><c:v>Q${idx + 1}</c:v></c:pt>`).join("");
+  const valPts = vals.map((val, idx) => `<c:pt idx="${idx}"><c:v>${val}</c:v></c:pt>`).join("");
+  const axIds = chartTag === "pieChart" ? "" : `<c:axId val="1001"/><c:axId val="1002"/>`;
+  const axesXml = chartTag === "pieChart" ? "" : `<c:catAx><c:axId val="1001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="1002"/></c:catAx><c:valAx><c:axId val="1002"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:crossAx val="1001"/></c:valAx>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:${chartTag}>${barDir}<c:ser><c:idx val="0"/><c:order val="0"/><c:cat><c:strLit><c:ptCount val="${vals.length}"/>${catPts}</c:strLit></c:cat><c:val><c:numLit><c:ptCount val="${vals.length}"/>${valPts}</c:numLit></c:val></c:ser>${axIds}</c:${chartTag}>${axesXml}</c:plotArea></c:chart></c:chartSpace>`;
+}
+
 function serializeWriterChartBlockElement(el: LiteElement, ctx: DocxExportContext): string {
   const docPrId = ctx.nextDocPrId++;
   const rawTag = el.localName.toLowerCase() === "div" ? "div" : "figure";
@@ -1176,7 +1206,17 @@ function serializeWriterChartBlockElement(el: LiteElement, ctx: DocxExportContex
   const chartData = el.getAttribute("data-wo-chart-data") ?? "";
   const encodedMeta = encodeURIComponent(JSON.stringify({ tag: rawTag, chartAttr, chartType, chartData }));
   const resolvedType = chartType ?? (chartAttr !== "1" ? chartAttr : "column");
-  return `<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="3429000" cy="2286000"/><wp:docPr id="${docPrId}" name="WoChart_${escapeXml(resolvedType)}" descr="wo-chart-meta:${escapeXml(encodedMeta)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  ctx.hfEntries = ctx.hfEntries ?? [];
+  ctx.hfOverrides = ctx.hfOverrides ?? [];
+  const chartNum = ctx.hfEntries.filter((entry) => entry.fileName.startsWith("word/charts/")).length + 1;
+  const chartRelId = `rId${ctx.nextRelSeq++}`;
+  ctx.rels.push({ id: chartRelId, type: REL_TYPE_CHART, target: `charts/chart${chartNum}.xml` });
+  ctx.hfEntries.push({
+    fileName: `word/charts/chart${chartNum}.xml`,
+    content: new TextEncoder().encode(buildStandardDrawingMlChartXml(resolvedType, chartData))
+  });
+  ctx.hfOverrides.push({ partName: `/word/charts/chart${chartNum}.xml`, contentType: MIME_DRAWINGML_CHART });
+  return `<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="3429000" cy="2286000"/><wp:docPr id="${docPrId}" name="WoChart_${escapeXml(resolvedType)}" descr="wo-chart-meta:${escapeXml(encodedMeta)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="${chartRelId}"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
 }
 
 function collectTocRowElements(root: LiteElement): LiteElement[] {
