@@ -142,11 +142,10 @@ export function handleWriterExtendedShortcut(
   }
   if (!isMod) return false;
   if (ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === "v") {
-    if (dispatch.applyBrushPaste?.()) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      return true;
-    }
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (dispatch.applyBrushPaste?.()) return true;
+    return dispatch.triggerCommand("ExpandPasteText");
   }
   const cmdId = resolveModShiftCommand(ev) ?? resolveSimpleModCommand(ev);
   if (!cmdId) return false;

@@ -283,20 +283,14 @@ function buildBiff8BoundSheetRecord(sheetName: string, bofByteOffset: number): U
   return makeBiff8Record(0x0085, bsPayload);
 }
 
-/** B-03: 构建标准 BIFF8 (.xls) CFBF 二进制工作簿（支持中文表名 UTF-16LE、真实 BOUNDSHEET 偏移与文本/数值往返）。 */
-export function buildLegacyXlsBiff8Bytes(sheetName: string, cells: Readonly<Record<string, string>>): Uint8Array {
-  const wbBof = new Uint8Array(16);
-  wbBof[1] = 0x06; wbBof[2] = 0x05;
-  const wbBofRec = makeBiff8Record(0x0809, wbBof);
-  const { sstRecord, strIndex } = buildBiff8SstTable(cells);
-  const eofRec = makeBiff8Record(0x000a, new Uint8Array(0));
-  const placeholderBs = buildBiff8BoundSheetRecord(sheetName, 0);
-  const sheetBofOffset = wbBofRec.length + placeholderBs.length + sstRecord.length + eofRec.length;
-  const boundSheetRec = buildBiff8BoundSheetRecord(sheetName, sheetBofOffset);
-  const recs: Uint8Array[] = [wbBofRec, boundSheetRec, sstRecord, eofRec];
+function buildBiff8SingleSheetSubstream(
+  cells: Readonly<Record<string, string>>,
+  strIndex: ReadonlyMap<string, number>,
+  eofRec: Uint8Array
+): Uint8Array {
   const shBof = new Uint8Array(16);
   shBof[1] = 0x06; shBof[2] = 0x10;
-  recs.push(makeBiff8Record(0x0809, shBof));
+  const subRecs: Uint8Array[] = [makeBiff8Record(0x0809, shBof)];
   for (const [ref, val] of Object.entries(cells)) {
     const pos = parseA1Coord(ref);
     if (!pos) continue;
@@ -305,19 +299,53 @@ export function buildLegacyXlsBiff8Bytes(sheetName: string, cells: Readonly<Reco
       const numBuf = new Uint8Array(14);
       const dv = new DataView(numBuf.buffer);
       dv.setUint16(0, pos.row, true); dv.setUint16(2, pos.col, true); dv.setFloat64(6, numVal, true);
-      recs.push(makeBiff8Record(0x0203, numBuf));
+      subRecs.push(makeBiff8Record(0x0203, numBuf));
     } else if (strIndex.has(val)) {
       const strBuf = new Uint8Array(10);
       const dv = new DataView(strBuf.buffer);
       dv.setUint16(0, pos.row, true); dv.setUint16(2, pos.col, true); dv.setUint32(6, strIndex.get(val)!, true);
-      recs.push(makeBiff8Record(0x00fd, strBuf));
+      subRecs.push(makeBiff8Record(0x00fd, strBuf));
     }
   }
-  recs.push(eofRec);
-  const wbStream = new Uint8Array(recs.reduce((acc, rec) => acc + rec.length, 0));
+  subRecs.push(eofRec);
+  const subStream = new Uint8Array(subRecs.reduce((acc, rec) => acc + rec.length, 0));
+  let offset = 0;
+  for (const rec of subRecs) { subStream.set(rec, offset); offset += rec.length; }
+  return subStream;
+}
+
+export function buildLegacyXlsMultiSheetBiff8Bytes(
+  sheets: ReadonlyArray<{ readonly sheetName: string; readonly cells: Readonly<Record<string, string>> }>
+): Uint8Array {
+  const safeSheets = sheets.length > 0 ? sheets : [{ sheetName: "Sheet1", cells: {} }];
+  const mergedCellsForSst: Record<string, string> = {};
+  let seq = 0;
+  for (const sh of safeSheets) {
+    for (const val of Object.values(sh.cells)) mergedCellsForSst[`k${seq++}`] = val;
+  }
+  const { sstRecord, strIndex } = buildBiff8SstTable(mergedCellsForSst);
+  const wbBof = new Uint8Array(16);
+  wbBof[1] = 0x06; wbBof[2] = 0x05;
+  const wbBofRec = makeBiff8Record(0x0809, wbBof);
+  const eofRec = makeBiff8Record(0x000a, new Uint8Array(0));
+  const subStreams = safeSheets.map((sh) => buildBiff8SingleSheetSubstream(sh.cells, strIndex, eofRec));
+  const bsTotalLen = safeSheets.reduce((acc, sh) => acc + buildBiff8BoundSheetRecord(sh.sheetName, 0).length, 0);
+  let cursorOffset = wbBofRec.length + bsTotalLen + sstRecord.length + eofRec.length;
+  const boundSheetRecs = safeSheets.map((sh, idx) => {
+    const rec = buildBiff8BoundSheetRecord(sh.sheetName, cursorOffset);
+    cursorOffset += subStreams[idx].length;
+    return rec;
+  });
+  const allParts: Uint8Array[] = [wbBofRec, ...boundSheetRecs, sstRecord, eofRec, ...subStreams];
+  const wbStream = new Uint8Array(allParts.reduce((acc, part) => acc + part.length, 0));
   let off = 0;
-  for (const rec of recs) { wbStream.set(rec, off); off += rec.length; }
+  for (const part of allParts) { wbStream.set(part, off); off += part.length; }
   return buildCfbfArchive([{ name: "Workbook", content: wbStream }]);
+}
+
+/** B-03: 构建标准 BIFF8 (.xls) CFBF 二进制工作簿（支持中文表名 UTF-16LE、真实 BOUNDSHEET 偏移与文本/数值往返）。 */
+export function buildLegacyXlsBiff8Bytes(sheetName: string, cells: Readonly<Record<string, string>>): Uint8Array {
+  return buildLegacyXlsMultiSheetBiff8Bytes([{ sheetName, cells }]);
 }
 
 function collectPptTextsInRange(stream: Uint8Array, start: number, end: number, out: string[]): void {

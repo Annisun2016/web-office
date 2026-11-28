@@ -1271,6 +1271,7 @@ function buildSlideSidebar(
     bindSlideDragReorderEvents(thumbEl, slides, idx, activeSlideIndex, onSelectSlide);
     bindSlideThumbSelectionAndContext(thumbEl, slides, idx, onSelectSlide);
     sidebarEl.appendChild(thumbEl);
+    if (idx === activeSlideIndex) queueMicrotask(() => thumbEl.scrollIntoView?.({ block: "nearest" }));
   });
   return sidebarEl;
 }

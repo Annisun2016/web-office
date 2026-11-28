@@ -74,7 +74,7 @@ import {
 import {
   buildLegacyDocFromHtmlLazy,
   buildLegacyPptFromSlidesLazy,
-  buildLegacyXlsFromCellsLazy,
+  buildLegacyXlsFromSheetsLazy,
   decryptPdfBytesByPasswordLazy,
   inspectZipVbaAndActiveXAssetsLazy
 } from "./engines/OfficeBinaryImportExportBridge";
@@ -883,8 +883,7 @@ function exportLegacyBinaryFormat(state: AppRuntimeState, customBase: string, ch
   }
   if (chosenFmt === "xls") {
     const etState = getActiveTabRecord(state).etState ?? ensureTabRecord(state, "doc-et-1", "et").etState!;
-    const activeSheet = etState.sheets[etState.activeSheetIndex] ?? etState.sheets[0];
-    void buildLegacyXlsFromCellsLazy(activeSheet?.sheetName ?? "Sheet1", activeSheet?.cells ?? {}).then((bytes) => {
+    void buildLegacyXlsFromSheetsLazy(etState.sheets).then((bytes) => {
       downloadBinaryAsFile(bytes, "application/vnd.ms-excel", `${customBase}.xls`);
       recordRecentDocumentEntry(`${customBase}.xls`, "et");
       renderApp(state);
