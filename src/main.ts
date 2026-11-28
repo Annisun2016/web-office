@@ -2689,6 +2689,11 @@ function handleFileAndPrintModShortcuts(ev: KeyboardEvent, state: AppRuntimeStat
     triggerActiveComponentPrintPreview(state);
     return true;
   }
+  if (keyLower === "w" && !hasActiveDocSpaceEditorSession() && state.docTabs.length > 1) {
+    ev.preventDefault();
+    closeDocTabWithDirtyGuard(state, state.activeDocTabId);
+    return true;
+  }
   if (keyLower === "n") {
     ev.preventDefault();
     if (hasActiveDocSpaceEditorSession()) {

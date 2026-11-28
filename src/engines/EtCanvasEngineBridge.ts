@@ -480,6 +480,28 @@ export class EtCanvasEngineBridge {
     }
   }
 
+  private rangeEvalCache = new WeakMap<Record<string, string>, Map<string, string[]>>();
+
+  private buildRangeRawContentSignature(rangeExpr: string, cells: Record<string, string>): string {
+    const parts: string[] = [rangeExpr.trim()];
+    for (const seg of rangeExpr.trim().split(/\s+/)) {
+      if (!seg) continue;
+      const cleanSeg = (seg.includes("!") ? seg.split("!").pop()! : seg).replace(/\$/g, "").toUpperCase();
+      const bounds = cleanSeg.split(":");
+      const p1 = parseCellCoordString(bounds[0] ?? "");
+      const p2 = parseCellCoordString(bounds[1] ?? bounds[0] ?? "");
+      if (!p1 || !p2) continue;
+      for (let i = Math.min(p1.row, p2.row); i <= Math.max(p1.row, p2.row); i += 1) {
+        for (let j = Math.min(p1.col, p2.col); j <= Math.max(p1.col, p2.col); j += 1) {
+          const coordKey = buildCellCoordString(i, j);
+          const rawVal = cells[coordKey];
+          if (rawVal !== undefined) parts.push(`${coordKey}=${rawVal}`);
+        }
+      }
+    }
+    return parts.join("|");
+  }
+
   private collectRangeEvaluatedValues(
     rangeExpr: string,
     sheet: EtWorksheetData,
@@ -487,6 +509,15 @@ export class EtCanvasEngineBridge {
     definedNames?: Readonly<Record<string, string>>,
     allSheets?: readonly EtWorksheetData[]
   ): string[] {
+    const cacheKey = this.buildRangeRawContentSignature(rangeExpr, sheet.cells);
+    let sheetCache = this.rangeEvalCache.get(sheet.cells);
+    if (!sheetCache) {
+      sheetCache = new Map<string, string[]>();
+      this.rangeEvalCache.set(sheet.cells, sheetCache);
+    }
+    const cached = sheetCache.get(cacheKey);
+    if (cached) return cached;
+    if (sheetCache.size > 64) sheetCache.clear();
     const calcOpts = buildUnifiedFormulaCalcOptions(sheet, allSheets);
     const values: string[] = [];
     for (const seg of rangeExpr.trim().split(/\s+/)) {
@@ -503,6 +534,7 @@ export class EtCanvasEngineBridge {
         }
       }
     }
+    sheetCache.set(cacheKey, values);
     return values;
   }
 

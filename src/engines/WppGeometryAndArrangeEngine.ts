@@ -98,7 +98,9 @@ export function createAndBindLayerRotateGrip(opts: {
       const deltaDeg = ((curRad - startRad) * 180) / Math.PI;
       if (!hasRotated && Math.abs(deltaDeg) < 0.5) return;
       if (!hasRotated) { hasRotated = true; opts.onBeforeMutate?.(); }
-      const nextRot = (((Math.round(origRot + deltaDeg) % 360) + 360) % 360);
+      const rawNext = origRot + deltaDeg;
+      const snappedDeg = moveEv.shiftKey ? Math.round(rawNext / 15) * 15 : Math.round(rawNext);
+      const nextRot = ((snappedDeg % 360) + 360) % 360;
       opts.layerModel.rotationDeg = nextRot;
       opts.layerDom.style.transform = buildStageLayerTransformCssValue(opts.layerModel);
     };
@@ -153,7 +155,8 @@ export function bindInverseTransformResizeGrip(opts: {
       if (!hasResized && Math.abs(rawDx) < 1 && Math.abs(rawDy) < 1) return;
       if (!hasResized) { hasResized = true; opts.onBeforeMutate?.(); }
       const zoomScale = opts.getZoomScale();
-      applyLayerRectToModelAndDom(opts.layerModel, opts.layerDom, computeInverseTransformedSeResize(snapBox, rawDx / zoomScale, rawDy / zoomScale, opts.minDimPx));
+      const effectiveSnap = moveEv.shiftKey ? { ...snapBox, lockAspectRatio: true } : snapBox;
+      applyLayerRectToModelAndDom(opts.layerModel, opts.layerDom, computeInverseTransformedSeResize(effectiveSnap, rawDx / zoomScale, rawDy / zoomScale, opts.minDimPx));
     };
     const onResizeStop = (): void => {
       window.removeEventListener("mousemove", onResizeMove);

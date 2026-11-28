@@ -637,7 +637,8 @@ function serializeFreeGraphicOrPicLayer(
 function serializeSingleFreeLayer(
   layer: WppStageLayer,
   idx: number,
-  exportCtx: PptxSlideExportPartsCtx
+  exportCtx: PptxSlideExportPartsCtx,
+  emittedLayerSpIds?: Map<string, number>
 ): string {
   const posEmu = {
     left: Math.round(layer.leftPx * exportCtx.scale.emuPerPxX),
@@ -646,6 +647,7 @@ function serializeSingleFreeLayer(
     height: Math.round(layer.heightPx * exportCtx.scale.emuPerPxY)
   };
   const shapeId = exportCtx.nextShapeId();
+  emittedLayerSpIds?.set(layer.layerId, shapeId);
   const animDescr = buildLayerDescrMeta(layer, idx) || undefined;
   const cNvPrHlinkXml = buildPptxHlinkClickElementXml(
     layer.actionTarget,
@@ -678,12 +680,13 @@ function serializeSingleFreeLayer(
 
 function serializeSlideFreeLayers(
   slide: WppSlideData,
-  exportCtx: PptxSlideExportPartsCtx
+  exportCtx: PptxSlideExportPartsCtx,
+  emittedLayerSpIds?: Map<string, number>
 ): string[] {
   const allLayers = slide.stageLayers ?? [];
   const nodes = wrapNestedGroupedLayerTree(
     allLayers,
-    (cand, candIdx) => serializeSingleFreeLayer(cand, candIdx, exportCtx),
+    (cand, candIdx) => serializeSingleFreeLayer(cand, candIdx, exportCtx, emittedLayerSpIds),
     exportCtx.scale.emuPerPxX,
     exportCtx.scale.emuPerPxY,
     exportCtx.nextShapeId
@@ -764,9 +767,20 @@ function buildSlideMainPlaceholderShapes(
   return shapes;
 }
 
-function buildStandardSlideTimingXml(slide: WppSlideData, baseSpIdStart: number): string {
+function resolveOoxmlAnimPresetId(animationType?: string): number {
+  if (animationType === "fadeIn") return 10;
+  if (animationType === "flyIn") return 2;
+  if (animationType === "zoomIn") return 23;
+  return 1;
+}
+
+function buildStandardSlideTimingXml(
+  slide: WppSlideData,
+  baseSpIdStart: number,
+  emittedLayerSpIds?: ReadonlyMap<string, number>
+): string {
   const animLayers = (slide.stageLayers ?? [])
-    .map((layer, idx) => ({ layer, spId: baseSpIdStart + idx }))
+    .map((layer, idx) => ({ layer, spId: emittedLayerSpIds?.get(layer.layerId) ?? (baseSpIdStart + idx) }))
     .filter((item) => item.layer.animationType && item.layer.animationType !== "none");
   if (animLayers.length === 0) return "";
   let ctnId = 3;
@@ -774,11 +788,17 @@ function buildStandardSlideTimingXml(slide: WppSlideData, baseSpIdStart: number)
     const outerId = ctnId++;
     const innerId = ctnId++;
     const trigRaw = (layer as { animationTrigger?: string }).animationTrigger ?? "onClick";
-    const nodeType = trigRaw === "withPrev" ? "withEffect" : trigRaw === "afterPrev" ? "afterEffect" : "clickEffect";
+    const nodeType = (trigRaw === "withPrev" || trigRaw === "withPrevious")
+      ? "withEffect"
+      : (trigRaw === "afterPrev" || trigRaw === "afterPrevious")
+        ? "afterEffect"
+        : "clickEffect";
+    const presetId = resolveOoxmlAnimPresetId(layer.animationType);
     const durMs = Math.max(100, Math.round(((layer as { animationDurationSec?: number }).animationDurationSec ?? 0.5) * 1000));
+    const delayMs = Math.max(0, Math.round(((layer as { animationDelaySec?: number }).animationDelaySec ?? 0) * 1000));
     return (
-      `<p:par><p:cTn id="${outerId}" presetID="1" presetClass="entr" fill="hold" nodeType="${nodeType}">` +
-      `<p:stCondLst><p:cond delay="0"/></p:stCondLst>` +
+      `<p:par><p:cTn id="${outerId}" presetID="${presetId}" presetClass="entr" fill="hold" nodeType="${nodeType}">` +
+      `<p:stCondLst><p:cond delay="${delayMs}"/></p:stCondLst>` +
       `<p:childTnLst><p:set><p:cBhvr><p:cTn id="${innerId}" dur="${durMs}" fill="hold"/>` +
       `<p:tgtEl><p:spTgt spid="${spId}"/></p:tgtEl>` +
       `<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr>` +
@@ -813,11 +833,12 @@ function buildSingleSlideXml(
   const nextShapeId = (): number => { shapeIdSeq += 1; return shapeIdSeq; };
   const mainShapes = buildSlideMainPlaceholderShapes(slide, bodyPt, exportCtx.scale, styleOpts, nextShapeId);
   const freeLayerBaseSpId = shapeIdSeq + 1;
+  const emittedLayerSpIds = new Map<string, number>();
   const shapes: string[] = [
     ...mainShapes,
-    ...serializeSlideFreeLayers(slide, { ...exportCtx, nextShapeId })
+    ...serializeSlideFreeLayers(slide, { ...exportCtx, nextShapeId }, emittedLayerSpIds)
   ];
-  const timingXml = buildStandardSlideTimingXml(slide, freeLayerBaseSpId);
+  const timingXml = buildStandardSlideTimingXml(slide, freeLayerBaseSpId, emittedLayerSpIds);
   const cSldAttr = slide.layoutType ? ` name="layout:${escapeXmlEntities(slide.layoutType)}"` : "";
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld${showAttr} xmlns:a="${NS_DML}" xmlns:r="${SCHEMA_ROOT}/officeDocument/2006/relationships" xmlns:p="${NS_PML}"><p:cSld${cSldAttr}>${bgXml}<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${shapes.join("")}</p:spTree></p:cSld>${transTag}${timingXml}${extXml}</p:sld>`;
 }

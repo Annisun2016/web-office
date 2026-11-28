@@ -923,6 +923,8 @@ function applyStageLayerBoxStylesAndMeta(box: HTMLElement, layer: WppStageLayer,
     box.dataset.wppAnim = layer.animationType;
     box.dataset.wppAnimDur = String(layer.animationDurationSec ?? 0.6);
     if (layer.animationDelaySec) box.dataset.wppAnimDelay = String(layer.animationDelaySec);
+    const trig = (layer as { animationTrigger?: string }).animationTrigger;
+    if (trig) box.dataset.wppAnimTrigger = trig;
   }
   const usesSvg = layer.layerKind === "shape" && isExtendedSvgShapePreset(layer.shapePreset, layer.isConnector);
   const radius = usesSvg ? "0" : layer.shapePreset === "oval" ? "50%" : layer.shapePreset === "roundRect" ? "18px" : "6px";
@@ -1224,10 +1226,11 @@ function resetWppLayerEntranceInitialState(el: HTMLElement): void {
   else el.style.transform = origTf;
 }
 
-function triggerWppLayerEntranceAnim(el: HTMLElement): void {
+function triggerWppLayerEntranceAnim(el: HTMLElement, extraDelaySec = 0): number {
   const animKind = el.dataset.wppAnim ?? "appear";
   const dur = Number.parseFloat(el.dataset.wppAnimDur ?? "0.5") || 0.5;
-  const delaySec = Math.max(0, Number.parseFloat(el.dataset.wppAnimDelay ?? "0") || 0);
+  const baseDelay = Math.max(0, Number.parseFloat(el.dataset.wppAnimDelay ?? "0") || 0);
+  const delaySec = Math.round((baseDelay + extraDelaySec) * 1000) / 1000;
   if (animKind === "appear") {
     el.style.transition = delaySec > 0 ? `opacity 0s linear ${delaySec}s` : "none";
   } else {
@@ -1236,6 +1239,7 @@ function triggerWppLayerEntranceAnim(el: HTMLElement): void {
   el.style.transitionDelay = `${delaySec}s`;
   el.style.opacity = "1";
   el.style.transform = el.dataset.origTransform ?? "";
+  return delaySec + (animKind === "appear" ? 0 : dur);
 }
 
 function prepareSlideAnimatedElements(stageDom: HTMLElement, revealAll = false): HTMLElement[] {
@@ -1655,6 +1659,13 @@ function executePresenterShapeAction(
   }
 }
 
+function isChainedWppAnimTrigger(el: HTMLElement): "with" | "after" | null {
+  const trig = el.dataset.wppAnimTrigger ?? "";
+  if (trig === "withPrevious" || trig === "withPrev") return "with";
+  if (trig === "afterPrevious" || trig === "afterPrev") return "after";
+  return null;
+}
+
 function stepPresenterSlideOrAnim(
   slides: WppSlideData[],
   curIdx: number,
@@ -1663,11 +1674,23 @@ function stepPresenterSlideOrAnim(
   onMoveToSlide: (nextIdx: number, revealAll: boolean) => void
 ): boolean {
   if (delta === 1 && animState.animCursor < animState.animQueue.length) {
-    triggerWppLayerEntranceAnim(animState.animQueue[animState.animCursor++]);
+    let chainEndSec = triggerWppLayerEntranceAnim(animState.animQueue[animState.animCursor++], 0);
+    while (animState.animCursor < animState.animQueue.length) {
+      const nextEl = animState.animQueue[animState.animCursor];
+      const chainMode = isChainedWppAnimTrigger(nextEl);
+      if (!chainMode) break;
+      animState.animCursor += 1;
+      const startOffset = chainMode === "after" ? chainEndSec : 0;
+      chainEndSec = Math.max(chainEndSec, triggerWppLayerEntranceAnim(nextEl, startOffset));
+    }
     return false;
   }
   if (delta === -1 && animState.animCursor > 0) {
-    resetWppLayerEntranceInitialState(animState.animQueue[--animState.animCursor]);
+    while (animState.animCursor > 0) {
+      const targetEl = animState.animQueue[--animState.animCursor];
+      resetWppLayerEntranceInitialState(targetEl);
+      if (!isChainedWppAnimTrigger(targetEl)) break;
+    }
     return false;
   }
   const next = findNextVisibleSlideIndex(slides, curIdx, delta);
