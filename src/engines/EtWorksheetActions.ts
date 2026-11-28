@@ -11,7 +11,9 @@ import {
   evaluateFormulaCellWithAst,
   hasIdentifierLeftBoundary,
   parseCellCoordString,
+  rewriteFormulaCellTokensSafely,
   shiftFormulaReferences,
+  zeroIndexToColLetters,
   type EtNumberFormatKind
 } from "./EtFormulaEvaluator";
 import {
@@ -980,6 +982,25 @@ function shiftSingleLineCoordRecord<T>(
   return out;
 }
 
+function rewriteFormulasAfterSingleLineShift(
+  cells: Record<string, string>,
+  anchorRow: number,
+  anchorCol: number,
+  direction: "up" | "left" | "down" | "right"
+): void {
+  for (const [coordKey, rawVal] of Object.entries(cells)) {
+    if (!rawVal.startsWith("=")) continue;
+    cells[coordKey] = rewriteFormulaCellTokensSafely(rawVal, ({ sheetPrefix, colAbs, colLetters, rowAbs, rowDigits }) => {
+      if (sheetPrefix) return `${colAbs}${colLetters}${rowAbs}${rowDigits}`;
+      const mapped = mapSingleLineShiftedCoord(`${colLetters.toUpperCase()}${rowDigits}`, anchorRow, anchorCol, direction);
+      if (!mapped) return "#REF!";
+      const parsed = parseCellCoordString(mapped);
+      if (!parsed) return "#REF!";
+      return `${colAbs}${zeroIndexToColLetters(parsed.col)}${rowAbs}${parsed.row}`;
+    });
+  }
+}
+
 export function shiftCellsInSingleRowOrCol(
   sheet: EtWorksheetData,
   anchorRow: number,
@@ -995,6 +1016,7 @@ export function shiftCellsInSingleRowOrCol(
     return false;
   }
   sheet.cells = shiftSingleLineCoordRecord(sheet.cells, anchorRow, anchorCol, direction) ?? {};
+  rewriteFormulasAfterSingleLineShift(sheet.cells, anchorRow, anchorCol, direction);
   sheet.styles = shiftSingleLineCoordRecord(sheet.styles, anchorRow, anchorCol, direction) ?? {};
   sheet.externalFormulaCache = shiftSingleLineCoordRecord(sheet.externalFormulaCache, anchorRow, anchorCol, direction);
   sheet.comments = shiftSingleLineCoordRecord(sheet.comments, anchorRow, anchorCol, direction);

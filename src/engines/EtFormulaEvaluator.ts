@@ -132,7 +132,7 @@ function colLettersToZeroIndex(letters: string): number {
   return colIdx - 1;
 }
 
-function zeroIndexToColLetters(colIdx: number): string {
+export function zeroIndexToColLetters(colIdx: number): string {
   let num = colIdx + 1;
   let out = "";
   while (num > 0) {
@@ -301,17 +301,14 @@ export function rewriteFormulaCellTokensSafely(
 
 export function shiftFormulaReferences(rawFormula: string, rowDelta: number, colDelta: number): string {
   if (!rawFormula.startsWith("=") || (rowDelta === 0 && colDelta === 0)) return rawFormula;
-  return rewriteFormulaCellTokensSafely(
+  const rewritten = rewriteFormulaCellTokensSafely(
     rawFormula,
-    ({ sheetPrefix, colAbs, colLetters, rowAbs, rowDigits, isRangeEndpoint }) => {
+    ({ colAbs, colLetters, rowAbs, rowDigits }) => {
       const origCol = colLettersToZeroIndex(colLetters.toUpperCase());
       const origRow = Number.parseInt(rowDigits, 10);
       const nextCol = colAbs ? origCol : origCol + colDelta;
       const nextRow = rowAbs ? origRow : origRow + rowDelta;
       if (nextCol < 0 || nextCol > MAX_EXCEL_COL_ZERO || nextRow < 1 || nextRow > MAX_EXCEL_ROW) {
-        if (!isRangeEndpoint && sheetPrefix && !sheetPrefix.startsWith("]")) {
-          return "#REF!";
-        }
         return "#REF!";
       }
       return `${colAbs}${zeroIndexToColLetters(nextCol)}${rowAbs}${nextRow}`;
@@ -323,6 +320,7 @@ export function shiftFormulaReferences(rawFormula: string, rowDelta: number, col
       return sLeft === "#REF!" || sRight === "#REF!" ? "#REF!" : `${sLeft}:${sRight}`;
     }
   );
+  return rewritten.replace(/(?:'(?:[^']|'')+'|[A-Za-z0-9_\u4e00-\u9fa5.]+)!#REF!/g, "#REF!");
 }
 
 function readQuotedOrSheetToken(expr: string, startPos: number, quoteChar: string): { text: string; nextPos: number } {

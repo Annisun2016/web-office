@@ -301,14 +301,38 @@ export class EtCanvasEngineBridge {
   ): IEtCellVisualOverlay {
     const rules = sheet.runtimeObjects?.conditionalRules;
     if (!rules || rules.length === 0) return {};
+    const hasExplicitPriority = rules.some((ruleItem) => typeof (ruleItem as IEtExtendedConditionalRule & { priority?: number }).priority === "number");
+    const orderedRules = hasExplicitPriority
+      ? rules
+          .map((ruleItem, originalIndex) => ({
+            ruleItem,
+            originalIndex,
+            priority: (ruleItem as IEtExtendedConditionalRule & { priority?: number }).priority ?? Number.MAX_SAFE_INTEGER
+          }))
+          .sort((left, right) => (left.priority !== right.priority ? left.priority - right.priority : left.originalIndex - right.originalIndex))
+          .map((entry) => entry.ruleItem)
+      : rules;
     const overlay: IEtCellVisualOverlay = {};
-    for (const ruleItem of rules) {
+    for (const ruleItem of orderedRules) {
       if (!isCoordInsideRangeString(coord, ruleItem.range)) continue;
-      const prevSnap = `${overlay.highlightBg ?? ""}|${overlay.dataBarPercent ?? ""}|${overlay.colorScaleBg ?? ""}|${overlay.iconBadge ?? ""}`;
-      this.applySingleRuleToOverlay(coord, ruleItem, sheet, evaluatedDisplay, overlay, allSheetsMap, definedNames, allSheets);
-      const nextSnap = `${overlay.highlightBg ?? ""}|${overlay.dataBarPercent ?? ""}|${overlay.colorScaleBg ?? ""}|${overlay.iconBadge ?? ""}`;
-      if (nextSnap !== prevSnap && (ruleItem as IEtExtendedConditionalRule).stopIfTrue) {
-        break;
+      const probeOverlay: IEtCellVisualOverlay = {};
+      this.applySingleRuleToOverlay(coord, ruleItem, sheet, evaluatedDisplay, probeOverlay, allSheetsMap, definedNames, allSheets);
+      const matched =
+        probeOverlay.highlightBg !== undefined ||
+        probeOverlay.highlightTextColor !== undefined ||
+        probeOverlay.dataBarPercent !== undefined ||
+        probeOverlay.colorScaleBg !== undefined ||
+        probeOverlay.iconBadge !== undefined;
+      if (matched) {
+        if ((!hasExplicitPriority || overlay.highlightBg === undefined) && probeOverlay.highlightBg !== undefined) overlay.highlightBg = probeOverlay.highlightBg;
+        if ((!hasExplicitPriority || overlay.highlightTextColor === undefined) && probeOverlay.highlightTextColor !== undefined) overlay.highlightTextColor = probeOverlay.highlightTextColor;
+        if ((!hasExplicitPriority || overlay.dataBarPercent === undefined) && probeOverlay.dataBarPercent !== undefined) {
+          overlay.dataBarPercent = probeOverlay.dataBarPercent;
+          overlay.dataBarColor = probeOverlay.dataBarColor;
+        }
+        if ((!hasExplicitPriority || overlay.colorScaleBg === undefined) && probeOverlay.colorScaleBg !== undefined) overlay.colorScaleBg = probeOverlay.colorScaleBg;
+        if ((!hasExplicitPriority || overlay.iconBadge === undefined) && probeOverlay.iconBadge !== undefined) overlay.iconBadge = probeOverlay.iconBadge;
+        if ((ruleItem as IEtExtendedConditionalRule).stopIfTrue) break;
       }
     }
     return overlay;

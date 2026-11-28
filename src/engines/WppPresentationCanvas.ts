@@ -2829,7 +2829,28 @@ function applySelectedLayerArrangeAndTransform(curSlide: WppSlideData, normCmd: 
   return false;
 }
 
-function setMasterAspectRatioCleanly(nextRatio: "16:9" | "4:3"): void {
+function rescaleSlideLayersForAspectRatio(
+  slides: WppSlideData[],
+  prevRatio: "16:9" | "4:3",
+  nextRatio: "16:9" | "4:3"
+): void {
+  if (prevRatio === nextRatio) return;
+  const prevWidth = prevRatio === "4:3" ? 720 : 960;
+  const nextWidth = nextRatio === "4:3" ? 720 : 960;
+  const scaleX = nextWidth / prevWidth;
+  for (const slideItem of slides) {
+    for (const layer of slideItem.stageLayers ?? []) {
+      const scaledWidth = Math.max(24, Math.round(layer.widthPx * scaleX));
+      const scaledLeft = Math.round(layer.leftPx * scaleX);
+      layer.widthPx = Math.min(scaledWidth, nextWidth);
+      layer.leftPx = Math.max(0, Math.min(scaledLeft, nextWidth - layer.widthPx));
+    }
+  }
+}
+
+function setMasterAspectRatioCleanly(nextRatio: "16:9" | "4:3", slides?: WppSlideData[]): void {
+  const prevRatio = slideMasterConfig.aspectRatio ?? "16:9";
+  if (slides) rescaleSlideLayersForAspectRatio(slides, prevRatio, nextRatio);
   slideMasterConfig.aspectRatio = nextRatio;
   slideMasterConfig.sldCxEmu = undefined;
   slideMasterConfig.sldCyEmu = undefined;
@@ -2837,18 +2858,18 @@ function setMasterAspectRatioCleanly(nextRatio: "16:9" | "4:3"): void {
   slideMasterConfig.emuPerPxY = undefined;
 }
 
-function applySlideSizeCommand(normCmd: string, payloadValue?: string): boolean {
+function applySlideSizeCommand(slides: WppSlideData[], normCmd: string, payloadValue?: string): boolean {
   const combined = `${normCmd} ${(payloadValue ?? "").toLowerCase()}`;
   if (normCmd === "standscreen4:3" || combined.includes("standscreen4:3") || normCmd === "slidesize4:3") {
-    setMasterAspectRatioCleanly("4:3");
+    setMasterAspectRatioCleanly("4:3", slides);
     return true;
   }
   if (normCmd === "widescreen16:9" || combined.includes("widescreen16:9") || normCmd === "slidesize16:9") {
-    setMasterAspectRatioCleanly("16:9");
+    setMasterAspectRatioCleanly("16:9", slides);
     return true;
   }
   if (normCmd.includes("slidesize") || normCmd === "changeslideaspectratio" || normCmd === "customsize") {
-    setMasterAspectRatioCleanly(slideMasterConfig.aspectRatio === "4:3" ? "16:9" : "4:3");
+    setMasterAspectRatioCleanly(slideMasterConfig.aspectRatio === "4:3" ? "16:9" : "4:3", slides);
     return true;
   }
   return false;
@@ -2925,7 +2946,7 @@ function applyPresentationViewCommand(slides: WppSlideData[], activeIndex: numbe
     return true;
   }
   if (normCmd.includes("showorhideguides") || normCmd === "guides" || normCmd.includes("ruler")) { slideMasterConfig.showGuides = !slideMasterConfig.showGuides; return true; }
-  if (applySlideSizeCommand(normCmd, payloadValue)) return true;
+  if (applySlideSizeCommand(slides, normCmd, payloadValue)) return true;
   if (!normCmd.includes("replacelayout") && (normCmd.includes("find") || normCmd.includes("replace"))) {
     isWppFindOpen = true;
     scheduleFocusWppFindInput(20);

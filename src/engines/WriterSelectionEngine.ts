@@ -518,27 +518,62 @@ export function sanitizeLegacyNestedSpansInPage(pageEl: HTMLElement): boolean {
   return pageEl.innerHTML !== beforeHtml;
 }
 
+function createClippedBlockSubRange(blk: HTMLElement, range: Range, isFirst: boolean, isLast: boolean): Range {
+  const subRange = document.createRange();
+  subRange.selectNodeContents(blk);
+  if (isFirst && blk.contains(range.startContainer)) {
+    subRange.setStart(range.startContainer, range.startOffset);
+  }
+  if (isLast && blk.contains(range.endContainer)) {
+    subRange.setEnd(range.endContainer, range.endOffset);
+  }
+  return subRange;
+}
+
+function isRangeCoveringEntireBlock(blk: HTMLElement, subRange: Range): boolean {
+  const blockClean = (blk.textContent ?? "").replace(/[\s\u200B]+/g, "");
+  const subClean = subRange.toString().replace(/[\s\u200B]+/g, "");
+  return blockClean.length === 0 || subClean.length >= blockClean.length;
+}
+
+function applyStyleToSingleSlicedBlock(
+  blk: HTMLElement,
+  subRange: Range,
+  cssMap: Record<string, string>,
+  propsToStrip: string[]
+): HTMLElement {
+  if (isRangeCoveringEntireBlock(blk, subRange)) {
+    stripConflictingChildStyles(blk, propsToStrip);
+    const wrapSpan = document.createElement("span");
+    applyCssMapToElement(wrapSpan, cssMap);
+    while (blk.firstChild) wrapSpan.appendChild(blk.firstChild);
+    blk.appendChild(wrapSpan);
+    if (propsToStrip.includes("font-size")) syncBlockStrutWithInlineRuns(blk, wrapSpan);
+    return wrapSpan;
+  }
+  const topSpan = findTopInlineSpanInBlock(subRange.commonAncestorContainer, blk, propsToStrip);
+  const focusSpan = wrapOrSplitSingleBlockRange(topSpan, subRange, cssMap, propsToStrip);
+  if (propsToStrip.includes("font-size")) syncBlockStrutWithInlineRuns(blk, focusSpan);
+  return focusSpan;
+}
+
 function applyStyleToMultiBlockSelection(
+  range: Range,
   blocks: HTMLElement[],
   cssMap: Record<string, string>,
   propsToStrip: string[]
 ): void {
-  for (const blk of blocks) {
-    stripConflictingChildStyles(blk, propsToStrip);
-    const wrapSpan = document.createElement("span");
-    applyCssMapToElement(wrapSpan, cssMap);
-    while (blk.firstChild) {
-      wrapSpan.appendChild(blk.firstChild);
-    }
-    blk.appendChild(wrapSpan);
-    if (propsToStrip.includes("font-size")) {
-      syncBlockStrutWithInlineRuns(blk, wrapSpan);
-    }
-  }
+  const subRanges = blocks.map((blk, idx) =>
+    createClippedBlockSubRange(blk, range, idx === 0, idx === blocks.length - 1)
+  );
+  const touchedNodes = blocks.map((blk, idx) =>
+    applyStyleToSingleSlicedBlock(blk, subRanges[idx], cssMap, propsToStrip)
+  );
+  const firstNode = touchedNodes[0];
+  const lastNode = touchedNodes[touchedNodes.length - 1];
   const multiRange = document.createRange();
-  multiRange.setStartBefore(blocks[0].firstChild ?? blocks[0]);
-  const lastBlock = blocks[blocks.length - 1];
-  multiRange.setEndAfter(lastBlock.lastChild ?? lastBlock);
+  multiRange.setStartBefore(firstNode);
+  multiRange.setEndAfter(lastNode);
   const sel = window.getSelection();
   if (sel) {
     sel.removeAllRanges();
@@ -612,7 +647,7 @@ export function applyInlineCssToSelection(
   }
   const selectedBlocks = getSelectedBlockElements(pageEl);
   if (selectedBlocks.length > 1) {
-    applyStyleToMultiBlockSelection(selectedBlocks, cssMap, propsToStrip);
+    applyStyleToMultiBlockSelection(range, selectedBlocks, cssMap, propsToStrip);
     return;
   }
   const hostBlock = selectedBlocks[0] ?? pageEl;
@@ -666,13 +701,20 @@ function clearBlockInlineAndRevertToNormal(blk: HTMLElement): HTMLElement {
   return blk;
 }
 
+function areAllSelectedBlocksFullyCovered(blocks: HTMLElement[], range: Range): boolean {
+  if (blocks.length === 0) return false;
+  return blocks.every((blk, idx) => {
+    const subRange = createClippedBlockSubRange(blk, range, idx === 0, idx === blocks.length - 1);
+    return isRangeCoveringEntireBlock(blk, subRange);
+  });
+}
+
 export function clearFormattingInSelection(pageEl: HTMLElement): void {
   const prevRange = peekWriterRange(pageEl);
   const wasCollapsed = prevRange ? prevRange.collapsed : false;
   if (prevRange && !prevRange.collapsed) {
     const blocks = getSelectedBlockElements(pageEl);
-    const isWholeSingleBlock = blocks.length === 1 && prevRange.toString().trim().length >= (blocks[0].textContent ?? "").trim().length;
-    if (blocks.length > 1 || isWholeSingleBlock) {
+    if (areAllSelectedBlocksFullyCovered(blocks, prevRange)) {
       const cleaned = blocks.map(clearBlockInlineAndRevertToNormal);
       if (cleaned.length > 0) selectNodeAndSaveRange(cleaned[0]);
       return;
@@ -680,8 +722,6 @@ export function clearFormattingInSelection(pageEl: HTMLElement): void {
     const clearCss: Record<string, string> = {};
     for (const prop of ALL_CLEARABLE_INLINE_PROPS) clearCss[prop] = "";
     applyInlineCssToSelection(pageEl, clearCss, ALL_CLEARABLE_INLINE_PROPS);
-    const curBlocks = getSelectedBlockElements(pageEl);
-    curBlocks.forEach(unwrapLegacyInlineTags);
     return;
   }
   restoreWriterSelection(pageEl);

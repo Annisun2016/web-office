@@ -383,7 +383,7 @@ function restoreActiveTabRuntimeState(state: AppRuntimeState): void {
   } else if (nextTab.kind === "wpp") {
     restoreWppTabUiState(rec.wppViewMode, rec.wppZoomPercent, rec.wppMasterJson);
   } else if (nextTab.kind === "pdf") {
-    restorePdfTabSnapshot(rec.pdfState);
+    restorePdfTabSnapshot(rec.pdfState, rec.rawPdfBytes);
   }
 }
 
@@ -1993,7 +1993,10 @@ function buildWppWorkspaceElement(state: AppRuntimeState, rec: PerTabDocumentRec
       scheduleWorkspaceAutosave(state);
     },
     () => {
-      if (!isDocSpaceSessionReadOnly()) pushTabUndoSnapshot(state.activeDocTabId, getActiveTabRecord(state));
+      if (!isDocSpaceSessionReadOnly()) {
+        syncDomWriterHtmlIntoRecord(state);
+        pushTabUndoSnapshot(state.activeDocTabId, getActiveTabRecord(state));
+      }
     }
   );
 }

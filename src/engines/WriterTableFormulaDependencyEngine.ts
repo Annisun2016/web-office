@@ -1,9 +1,175 @@
 export interface CellFormulaNode {
-  coord: string; // 如 "C1"
-  formula: string; // 如 "= A1 + B1" 或 "= SUM(A1:A3)"
+  coord: string;
+  formula: string;
   dependencies: string[];
   evaluatedValue: number | string;
   hasError?: boolean;
+}
+
+interface ArithmeticParserState {
+  readonly source: string;
+  pos: number;
+}
+
+function indexToColLabel(colIndex: number): string {
+  let rem = colIndex + 1;
+  let label = "";
+  while (rem > 0) {
+    const mod = (rem - 1) % 26;
+    label = String.fromCharCode(65 + mod) + label;
+    rem = Math.floor((rem - 1) / 26);
+  }
+  return label;
+}
+
+function skipWhitespace(state: ArithmeticParserState): void {
+  while (state.pos < state.source.length && /\s/.test(state.source[state.pos])) {
+    state.pos += 1;
+  }
+}
+
+function parseArithmeticExpression(state: ArithmeticParserState): number {
+  let value = parseArithmeticTerm(state);
+  while (true) {
+    skipWhitespace(state);
+    const ch = state.source[state.pos];
+    if (ch !== "+" && ch !== "-") break;
+    state.pos += 1;
+    const right = parseArithmeticTerm(state);
+    value = ch === "+" ? value + right : value - right;
+  }
+  return value;
+}
+
+function parseArithmeticTerm(state: ArithmeticParserState): number {
+  let value = parseArithmeticFactor(state);
+  while (true) {
+    skipWhitespace(state);
+    const ch = state.source[state.pos];
+    if (ch !== "*" && ch !== "/") break;
+    state.pos += 1;
+    const right = parseArithmeticFactor(state);
+    if (ch === "/") {
+      value = right === 0 ? 0 : value / right;
+    } else {
+      value *= right;
+    }
+  }
+  return value;
+}
+
+function parseArithmeticFactor(state: ArithmeticParserState): number {
+  skipWhitespace(state);
+  const ch = state.source[state.pos];
+  if (ch === "+") {
+    state.pos += 1;
+    return parseArithmeticFactor(state);
+  }
+  if (ch === "-") {
+    state.pos += 1;
+    return -parseArithmeticFactor(state);
+  }
+  if (ch === "(") {
+    state.pos += 1;
+    const inner = parseArithmeticExpression(state);
+    skipWhitespace(state);
+    if (state.source[state.pos] === ")") state.pos += 1;
+    return inner;
+  }
+  const rest = state.source.slice(state.pos);
+  const numMatch = rest.match(/^\d+(?:\.\d+)?/);
+  if (!numMatch) {
+    throw new Error(`Invalid token in formula at position ${state.pos}`);
+  }
+  state.pos += numMatch[0].length;
+  return Number(numMatch[0]);
+}
+
+function evaluateSafeArithmetic(expr: string): number {
+  const cleaned = expr.replace(/^=/, "").trim();
+  if (!cleaned) return 0;
+  try {
+    const parserState: ArithmeticParserState = { source: cleaned, pos: 0 };
+    const result = parseArithmeticExpression(parserState);
+    skipWhitespace(parserState);
+    if (parserState.pos < cleaned.length || !Number.isFinite(result)) return 0;
+    return Math.round(result * 100) / 100;
+  } catch (err: unknown) {
+    console.warn("Writer table formula evaluation fallback:", err);
+    return 0;
+  }
+}
+
+function collectAggregateValues(
+  innerArgs: string,
+  cellValues: ReadonlyMap<string, number>
+): number[] {
+  const values: number[] = [];
+  for (const part of innerArgs.split(",")) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    if (trimmed.includes(":")) {
+      const [startRef, endRef] = trimmed.split(":");
+      for (const coord of WriterTableFormulaDependencyEngine.expandRange(startRef, endRef)) {
+        values.push(cellValues.get(coord.toUpperCase()) ?? 0);
+      }
+    } else if (/^[A-Z]+\d+$/i.test(trimmed)) {
+      values.push(cellValues.get(trimmed.toUpperCase()) ?? 0);
+    } else {
+      const literalNum = Number(trimmed);
+      if (Number.isFinite(literalNum)) values.push(literalNum);
+    }
+  }
+  return values;
+}
+
+function computeAggregateFunction(fnName: string, values: readonly number[]): number {
+  if (values.length === 0) return 0;
+  const upperFn = fnName.toUpperCase();
+  if (upperFn === "SUM") return values.reduce((acc, item) => acc + item, 0);
+  if (upperFn === "AVERAGE") return values.reduce((acc, item) => acc + item, 0) / values.length;
+  if (upperFn === "MAX") return Math.max(...values);
+  if (upperFn === "MIN") return Math.min(...values);
+  return values.length;
+}
+
+function buildTopologicalOrder(nodeMap: ReadonlyMap<string, CellFormulaNode>): {
+  ordered: string[];
+  cyclic: Set<string>;
+} {
+  const inDegree = new Map<string, number>();
+  const dependents = new Map<string, string[]>();
+  for (const coord of nodeMap.keys()) {
+    inDegree.set(coord, 0);
+    dependents.set(coord, []);
+  }
+  for (const [coord, node] of nodeMap.entries()) {
+    const uniqueDeps = new Set(node.dependencies.filter((dep) => nodeMap.has(dep)));
+    inDegree.set(coord, uniqueDeps.size);
+    for (const dep of uniqueDeps) {
+      dependents.get(dep)?.push(coord);
+    }
+  }
+  const queue: string[] = [];
+  for (const [coord, deg] of inDegree.entries()) {
+    if (deg === 0) queue.push(coord);
+  }
+  const ordered: string[] = [];
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    ordered.push(current);
+    for (const nextCoord of dependents.get(current) ?? []) {
+      const nextDeg = (inDegree.get(nextCoord) ?? 1) - 1;
+      inDegree.set(nextCoord, nextDeg);
+      if (nextDeg === 0) queue.push(nextCoord);
+    }
+  }
+  const orderedSet = new Set(ordered);
+  const cyclic = new Set<string>();
+  for (const coord of nodeMap.keys()) {
+    if (!orderedSet.has(coord)) cyclic.add(coord);
+  }
+  return { ordered, cyclic };
 }
 
 export class WriterTableFormulaDependencyEngine {
@@ -28,17 +194,14 @@ export class WriterTableFormulaDependencyEngine {
     const start = WriterTableFormulaDependencyEngine.parseCoord(startCoord);
     const end = WriterTableFormulaDependencyEngine.parseCoord(endCoord);
     if (!start || !end) return [];
-
-    const minR = Math.min(start.row, end.row);
-    const maxR = Math.max(start.row, end.row);
-    const minC = Math.min(start.col, end.col);
-    const maxC = Math.max(start.col, end.col);
-
+    const minRow = Math.min(start.row, end.row);
+    const maxRow = Math.max(start.row, end.row);
+    const minCol = Math.min(start.col, end.col);
+    const maxCol = Math.max(start.col, end.col);
     const result: string[] = [];
-    for (let r = minR; r <= maxR; r++) {
-      for (let c = minC; c <= maxC; c++) {
-        const colLetter = String.fromCharCode(65 + c);
-        result.push(`${colLetter}${r + 1}`);
+    for (let rowIdx = minRow; rowIdx <= maxRow; rowIdx++) {
+      for (let colIdx = minCol; colIdx <= maxCol; colIdx++) {
+        result.push(`${indexToColLabel(colIdx)}${rowIdx + 1}`);
       }
     }
     return result;
@@ -46,19 +209,16 @@ export class WriterTableFormulaDependencyEngine {
 
   public static extractDependencies(formula: string): string[] {
     const deps = new Set<string>();
-    // 匹配范围引用 A1:B3
     const rangeRegex = /([A-Z]+\d+):([A-Z]+\d+)/gi;
-    let rMatch: RegExpExecArray | null;
-    while ((rMatch = rangeRegex.exec(formula)) !== null) {
-      const expanded = WriterTableFormulaDependencyEngine.expandRange(rMatch[1], rMatch[2]);
-      expanded.forEach((c) => deps.add(c));
+    let rangeMatch: RegExpExecArray | null;
+    while ((rangeMatch = rangeRegex.exec(formula)) !== null) {
+      const expanded = WriterTableFormulaDependencyEngine.expandRange(rangeMatch[1], rangeMatch[2]);
+      expanded.forEach((coord) => deps.add(coord));
     }
-
-    // 匹配单独单元格引用
     const cellRegex = /\b([A-Z]+\d+)\b/gi;
-    let cMatch: RegExpExecArray | null;
-    while ((cMatch = cellRegex.exec(formula)) !== null) {
-      deps.add(cMatch[1].toUpperCase());
+    let cellMatch: RegExpExecArray | null;
+    while ((cellMatch = cellRegex.exec(formula)) !== null) {
+      deps.add(cellMatch[1].toUpperCase());
     }
     return Array.from(deps);
   }
@@ -67,30 +227,15 @@ export class WriterTableFormulaDependencyEngine {
     expr: string,
     cellValues: ReadonlyMap<string, number>
   ): number {
-    // 替换 SUM(A1:A3)
-    let processed = expr.replace(/SUM\(([^)]+)\)/gi, (_m, inner) => {
-      const coords = inner.includes(":")
-        ? WriterTableFormulaDependencyEngine.expandRange(...(inner.split(":") as [string, string]))
-        : [inner.trim()];
-      const sum = coords.reduce((acc: number, c: string) => acc + (cellValues.get(c.toUpperCase()) || 0), 0);
-      return String(sum);
+    let processed = expr.replace(/\b(SUM|AVERAGE|MAX|MIN|COUNT)\(([^)]+)\)/gi, (_match, fnName: string, inner: string) => {
+      const values = collectAggregateValues(inner, cellValues);
+      return String(computeAggregateFunction(fnName, values));
     });
-
-    // 替换单个坐标
-    processed = processed.replace(/\b([A-Z]+\d+)\b/gi, (_m, coord) => {
-      const v = cellValues.get(coord.toUpperCase()) || 0;
-      return String(v);
+    processed = processed.replace(/\b([A-Z]+\d+)\b/gi, (_match, coord: string) => {
+      const cellVal = cellValues.get(coord.toUpperCase()) ?? 0;
+      return String(cellVal);
     });
-
-    // 替换去除等号
-    const cleanMath = processed.replace(/^=/, "").trim();
-    try {
-      const fn = new Function(`return (${cleanMath});`);
-      const res = Number(fn());
-      return isNaN(res) ? 0 : Math.round(res * 100) / 100;
-    } catch {
-      return 0;
-    }
+    return evaluateSafeArithmetic(processed);
   }
 
   public static recalculateGraph(
@@ -99,35 +244,31 @@ export class WriterTableFormulaDependencyEngine {
   ): Map<string, CellFormulaNode> {
     const nodeMap = new Map<string, CellFormulaNode>();
     const cellValues = new Map<string, number>();
-
-    for (const [k, v] of rawGrid.entries()) {
-      const num = Number(v.replace(/[¥$,\s%]/g, ""));
-      cellValues.set(k.toUpperCase(), isNaN(num) ? 0 : num);
+    for (const [coordKey, rawText] of rawGrid.entries()) {
+      const parsedNum = Number(rawText.replace(/[¥$,\s%]/g, ""));
+      cellValues.set(coordKey.toUpperCase(), Number.isNaN(parsedNum) ? 0 : parsedNum);
     }
-
     for (const [coord, form] of formulaCells.entries()) {
       const upCoord = coord.toUpperCase();
-      const deps = WriterTableFormulaDependencyEngine.extractDependencies(form);
       nodeMap.set(upCoord, {
         coord: upCoord,
         formula: form,
-        dependencies: deps,
+        dependencies: WriterTableFormulaDependencyEngine.extractDependencies(form),
         evaluatedValue: 0
       });
     }
-
-    // 拓扑排序更新
-    for (const [coord, node] of nodeMap.entries()) {
-      if (node.dependencies.includes(coord)) {
-        node.hasError = true;
-        node.evaluatedValue = "#CIRCULAR!";
-        continue;
-      }
-      const val = WriterTableFormulaDependencyEngine.evaluateExpression(node.formula, cellValues);
-      node.evaluatedValue = val;
-      cellValues.set(coord, val);
+    const { ordered, cyclic } = buildTopologicalOrder(nodeMap);
+    for (const coord of ordered) {
+      const node = nodeMap.get(coord)!;
+      const evaluated = WriterTableFormulaDependencyEngine.evaluateExpression(node.formula, cellValues);
+      node.evaluatedValue = evaluated;
+      cellValues.set(coord, evaluated);
     }
-
+    for (const coord of cyclic) {
+      const node = nodeMap.get(coord)!;
+      node.hasError = true;
+      node.evaluatedValue = "#CIRCULAR!";
+    }
     return nodeMap;
   }
 }

@@ -50,7 +50,11 @@ export interface EtLexicalBinding<TToken = unknown> {
 export type EtLexicalEnv<TToken = unknown> = ReadonlyMap<string, EtLexicalBinding<TToken>>;
 
 let activeCalcEpochCounter = 1;
-let activeFrameRandomSaltStack: number[] = [];
+let activeFrameRandomSaltStack: Array<{ seed: number; callSeq: number }> = [];
+
+export function getEtCalcEpoch(): number {
+  return activeCalcEpochCounter;
+}
 
 export function bumpEtCalcEpoch(): number {
   activeCalcEpochCounter += 1;
@@ -58,7 +62,8 @@ export function bumpEtCalcEpoch(): number {
 }
 
 export function withDeterministicFrameRandomScope<TResult>(seedBase: number, callback: () => TResult): TResult {
-  activeFrameRandomSaltStack.push(seedBase >>> 0);
+  const epochSeed = ((seedBase >>> 0) ^ Math.imul(activeCalcEpochCounter, 0x9e3779b1)) >>> 0;
+  activeFrameRandomSaltStack.push({ seed: epochSeed, callSeq: 0 });
   try {
     return callback();
   } finally {
@@ -70,11 +75,14 @@ export function nextEtFrameConsistentRandom(channelTag: string, stepIndex: numbe
   if (activeFrameRandomSaltStack.length === 0) {
     return Math.random();
   }
-  let stateHash = (activeFrameRandomSaltStack[activeFrameRandomSaltStack.length - 1]! ^ 0x9e3779b9) >>> 0;
+  const topScope = activeFrameRandomSaltStack[activeFrameRandomSaltStack.length - 1]!;
+  topScope.callSeq += 1;
+  const effectiveStep = stepIndex + topScope.callSeq;
+  let stateHash = (topScope.seed ^ 0x9e3779b9) >>> 0;
   for (let i = 0; i < channelTag.length; i += 1) {
     stateHash = Math.imul(stateHash ^ channelTag.charCodeAt(i), 16777619) >>> 0;
   }
-  stateHash = Math.imul(stateHash ^ ((stepIndex + 1) * 0x85ebca6b), 0xc2b2ae35) >>> 0;
+  stateHash = Math.imul(stateHash ^ ((effectiveStep + 1) * 0x85ebca6b), 0xc2b2ae35) >>> 0;
   stateHash ^= stateHash >>> 16;
   return (stateHash >>> 0) / 4294967296;
 }

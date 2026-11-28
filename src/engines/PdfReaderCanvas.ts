@@ -401,9 +401,10 @@ export function restorePdfTabSnapshot(snap?: {
   ebookFontMode?: PdfEbookFontMode;
   measureStateJson?: string;
   signatureText?: string;
-}): void {
+}, sourcePdfBytes?: Uint8Array): void {
   pdfTabSessionEpoch += 1;
   resetPdfContextEngineRuntime();
+  setActiveTabSourcePdfBytes(sourcePdfBytes);
   activePdfPageIdx = snap?.activePageIdx ?? 0;
   currentPdfRotationDeg = ((snap?.rotationDeg ?? 0) % 360 + 360) % 360;
   loadedPdfInitialRotationDeg = ((snap?.initialRotationDeg ?? 0) % 360 + 360) % 360;
@@ -2709,9 +2710,17 @@ function dispatchPdfMutatingOrStructureCmd(norm: string, payloadValue?: string):
   );
 }
 
-function captureActivePdfCanvasRgba(): { width: number; height: number; rgba: Uint8Array } | null {
+function findActivePdfPageHostElement(): HTMLElement | null {
   if (typeof document === "undefined") return null;
-  const activeCanvas = document.querySelector<HTMLCanvasElement>(`.wo-pdf-page-card[data-pdf-page="${activePdfPageIdx}"] canvas`);
+  return (
+    document.querySelector<HTMLElement>(`.writer-a4-page[data-pdf-page-idx="${activePdfPageIdx}"]`) ??
+    document.querySelector<HTMLElement>(`.wo-pdf-page-card[data-pdf-page="${activePdfPageIdx}"]`)
+  );
+}
+
+function captureActivePdfCanvasRgba(): { width: number; height: number; rgba: Uint8Array } | null {
+  const host = findActivePdfPageHostElement();
+  const activeCanvas = host?.querySelector<HTMLCanvasElement>("canvas") ?? null;
   const ctx = activeCanvas?.getContext("2d");
   if (!activeCanvas || !ctx || activeCanvas.width <= 0 || activeCanvas.height <= 0) return null;
   const imgData = ctx.getImageData(0, 0, activeCanvas.width, activeCanvas.height);
@@ -2728,7 +2737,7 @@ function tryDispatchPdfFrontierPanelCmd(norm: string): boolean {
     openPdfOfflineOcrModal({
       captureCurrentPageImage: captureActivePdfCanvasRgba,
       onMountOverlayHtml: (ocrResult) => {
-        const host = document.querySelector<HTMLElement>(`.wo-pdf-page-card[data-pdf-page="${activePdfPageIdx}"]`);
+        const host = findActivePdfPageHostElement();
         if (!host) return;
         host.querySelector("[data-wo-ocr-layer]")?.remove();
         const wrap = document.createElement("div");
@@ -2744,7 +2753,10 @@ function tryDispatchPdfFrontierPanelCmd(norm: string): boolean {
     const initialText = currentPage?.bodyHtml.replace(/<[^>]+>/g, " ").trim() ?? "";
     openPdfParagraphReflowEditorModal(initialText, ({ text, fontFamily, fontSizePt }) => {
       if (!currentPage) return;
+      emitPdfBeforeMutateGuarded();
       currentPage.bodyHtml = `<p style="font-family:${fontFamily};font-size:${fontSizePt}pt;line-height:1.6;">${text}</p>`;
+      pdfMutateCallback?.();
+      pdfRefreshHook?.();
       showCommandExecutionToast(isEnglishLocale() ? "PDF paragraph reflow applied" : "PDF 段落图文重排已应用");
     });
     return true;

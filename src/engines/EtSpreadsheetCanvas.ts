@@ -4193,11 +4193,31 @@ function handleFillHandleDoubleClick(state: EtSpreadsheetState, sheet: EtWorkshe
   etLiveRefreshCallback?.();
 }
 
+function findVisibleCornerCellForSelection(
+  tableEl: HTMLTableElement,
+  sheet: EtWorksheetData,
+  maxRow: number,
+  maxCol: number
+): HTMLTableCellElement | null {
+  const cornerCoord = buildCellCoordString(maxRow, maxCol);
+  const directTd = tableEl.querySelector<HTMLTableCellElement>(`td[data-coord="${cornerCoord}"]`);
+  if (directTd) return directTd;
+  for (const [originCoord, span] of Object.entries(sheet.merges ?? {})) {
+    const originPos = parseCellCoordString(originCoord);
+    if (!originPos) continue;
+    const endRow = originPos.row + span.rowSpan - 1;
+    const endCol = originPos.col + span.colSpan - 1;
+    if (maxRow >= originPos.row && maxRow <= endRow && maxCol >= originPos.col && maxCol <= endCol) {
+      return tableEl.querySelector<HTMLTableCellElement>(`td[data-coord="${originCoord}"]`);
+    }
+  }
+  return null;
+}
+
 function syncFillHandleDotInTable(tableEl: HTMLTableElement, state: EtSpreadsheetState, sheet: EtWorksheetData): void {
   tableEl.querySelectorAll(".et-fill-handle-dot").forEach((dotNode) => dotNode.remove());
   const selRect = getNormalizedSelectionRect(state);
-  const cornerCoord = buildCellCoordString(selRect.maxRow, selRect.maxCol);
-  const cornerTd = tableEl.querySelector<HTMLTableCellElement>(`td[data-coord="${cornerCoord}"]`);
+  const cornerTd = findVisibleCornerCellForSelection(tableEl, sheet, selRect.maxRow, selRect.maxCol);
   if (!cornerTd) return;
   const fillDot = Object.assign(document.createElement("span"), { className: "et-fill-handle-dot", title: t("et.grid.fillHandleTooltip") });
   if (isEtCellEditLockedBySessionRole()) {
