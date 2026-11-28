@@ -760,10 +760,17 @@ function tryExtractEmbeddedWoModelPages(
   const markerMatches = Array.from(latinRaw.matchAll(/%WO_MODEL_JSON:([A-Za-z0-9+/=]+)\r?\n/g));
   const markerMatch = markerMatches[markerMatches.length - 1];
   if (!markerMatch) return null;
-  const parsed = decodeBase64Utf8Json(markerMatch[1]);
+  const parsed = decodeBase64Utf8Json(markerMatch[1]) as (ReturnType<typeof decodeBase64Utf8Json> & {
+    bookmarks?: Array<{ title?: string; pageIdx?: number }>;
+  }) | null;
   if (!parsed || !Array.isArray(parsed.pages) || parsed.pages.length === 0) return null;
   const effRot = typeof parsed.rotationDeg === "number" ? parsed.rotationDeg : fallbackRot;
   const effWm = parsed.watermarkText || undefined;
+  const restoredBookmarks = Array.isArray(parsed.bookmarks)
+    ? parsed.bookmarks
+        .filter((item): item is { title: string; pageIdx: number } => typeof item?.title === "string" && typeof item?.pageIdx === "number")
+        .map((item) => ({ title: item.title, pageIdx: item.pageIdx }))
+    : undefined;
   return parsed.pages.map((pg, idx) => {
     const cleanTitle = pg.pageTitle ?? "";
     const rawParas = Array.isArray(pg.plainParagraphs) ? [...pg.plainParagraphs] : [];
@@ -774,7 +781,7 @@ function tryExtractEmbeddedWoModelPages(
     const freeTexts = strokes
       .map((st) => (st.tool === "freetext" ? (st.freeText ?? st.labelText ?? "").trim() : ""))
       .filter(Boolean);
-    const pageItem: ExtractedPdfPageData = {
+    const pageItem: ExtractedPdfPageData & { bookmarks?: Array<{ title: string; pageIdx: number }> } = {
       pageNumber: idx + 1,
       sourcePageIndex: pg.sourcePageIndex ?? idx,
       sourceDocId,
@@ -784,7 +791,8 @@ function tryExtractEmbeddedWoModelPages(
       tableRows: Array.isArray(pg.tableRows) ? pg.tableRows.map((row) => [...row]) : [],
       strokes,
       watermarkText: effWm,
-      rotationDeg: typeof pg.pageRotationDeg === "number" ? pg.pageRotationDeg : effRot
+      rotationDeg: typeof pg.pageRotationDeg === "number" ? pg.pageRotationDeg : effRot,
+      ...(idx === 0 && restoredBookmarks && restoredBookmarks.length > 0 ? { bookmarks: restoredBookmarks } : {})
     };
     attachNonEnumerableExternalBytes(pageItem, pdfBytes);
     return pageItem;

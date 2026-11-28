@@ -899,18 +899,18 @@ function extractColsAndMergesFromSheetXml(xml: string): {
 } {
   const colWidths: Record<number, number> = {};
   const hiddenCols: Record<number, boolean> = {};
-  for (const colMatch of xml.matchAll(/<col\b([^>]*)\/?>/gi)) {
+  for (const colMatch of xml.matchAll(/<(?:[a-zA-Z0-9_-]+:)?col\b([^>]*)\/?>/gi)) {
     const minCol = Number.parseInt(readXmlAttr(colMatch[1], "min") ?? "0", 10);
     const maxCol = Number.parseInt(readXmlAttr(colMatch[1], "max") ?? String(minCol), 10);
     const widthChars = Number.parseFloat(readXmlAttr(colMatch[1], "width") ?? "0");
     const isHid = readXmlAttr(colMatch[1], "hidden") === "1" || readXmlAttr(colMatch[1], "hidden") === "true";
-    for (let cOne = minCol; cOne <= Math.min(maxCol, minCol + 256); cOne += 1) {
+    for (let cOne = minCol; cOne <= Math.min(maxCol, minCol + 1024); cOne += 1) {
       if (cOne >= 1 && widthChars > 0) colWidths[cOne - 1] = Math.round(widthChars * 8);
       if (cOne >= 1 && isHid) hiddenCols[cOne - 1] = true;
     }
   }
   const merges: Record<string, EtMergeSpan> = {};
-  for (const mMatch of xml.matchAll(/<mergeCell\b([^>]*)\/?>/gi)) {
+  for (const mMatch of xml.matchAll(/<(?:[a-zA-Z0-9_-]+:)?mergeCell\b([^>]*)\/?>/gi)) {
     const refParts = (readXmlAttr(mMatch[1], "ref") ?? "").toUpperCase().split(":");
     const pStart = parseCellCoordString(refParts[0] ?? "");
     const pEnd = parseCellCoordString(refParts[1] ?? "");

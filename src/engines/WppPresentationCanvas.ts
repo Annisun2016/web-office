@@ -695,6 +695,27 @@ function bindLayerResizeGrip(
   });
 }
 
+function appendWppEightDirectionResizeGrips(box: HTMLElement, layer: WppStageLayer, isLocked: boolean): void {
+  const gripSpecs: ReadonlyArray<readonly [string, string]> = [
+    ["grip-se", ""],
+    ["grip-nw", "left:-4px;top:-4px;right:auto;bottom:auto;cursor:nwse-resize;"],
+    ["grip-ne", "right:-4px;top:-4px;bottom:auto;cursor:nesw-resize;"],
+    ["grip-sw", "left:-4px;bottom:-4px;right:auto;cursor:nesw-resize;"],
+    ["grip-n", "left:calc(50% - 4px);top:-4px;right:auto;bottom:auto;cursor:ns-resize;"],
+    ["grip-s", "left:calc(50% - 4px);bottom:-4px;right:auto;cursor:ns-resize;"],
+    ["grip-w", "left:-4px;top:calc(50% - 4px);right:auto;bottom:auto;cursor:ew-resize;"],
+    ["grip-e", "right:-4px;top:calc(50% - 4px);bottom:auto;cursor:ew-resize;"]
+  ];
+  for (const [cls, posCss] of gripSpecs) {
+    const grip = document.createElement("div");
+    grip.className = `writer-obj-grip ${cls}`;
+    if (posCss) grip.style.cssText = posCss;
+    if (isLocked) grip.style.display = "none";
+    bindLayerResizeGrip(box, grip, layer);
+    box.appendChild(grip);
+  }
+}
+
 function resolveCssAlignPair(
   textAlign?: "left" | "center" | "right",
   justifyMode?: "justify" | "distribute"
@@ -1038,9 +1059,6 @@ function createStageFreeLayerElement(
     box.style.cursor = "default";
     box.querySelectorAll<HTMLElement>("[contenteditable]").forEach((el) => { el.contentEditable = "false"; });
   }
-  const resizeGrip = document.createElement("div");
-  resizeGrip.className = "writer-obj-grip grip-se";
-  if (isLocked) resizeGrip.style.display = "none";
   const rotateGrip = createAndBindLayerRotateGrip({
     layerDom: box,
     layerModel: layer,
@@ -1049,10 +1067,10 @@ function createStageFreeLayerElement(
     onBeforeMutate: () => wppBeforeMutateListener?.(),
     onMutate: () => wppMutationListener?.()
   });
-  box.append(resizeGrip, rotateGrip);
+  appendWppEightDirectionResizeGrips(box, layer, isLocked);
+  box.appendChild(rotateGrip);
   bindLayerMoveDrag(box, layer, allLayers, (isShift) => handleStageFreeLayerSelect(layer, isShift, onRefreshSelection));
   bindFreeLayerDoubleClickEdit(box, layer);
-  bindLayerResizeGrip(box, resizeGrip, layer);
   return box;
 }
 

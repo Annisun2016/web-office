@@ -1441,7 +1441,7 @@ export function sortWorksheetRowsPreserveRecords(
 }
 
 function buildSortRuleRowControls(
-  bounds: { minCol: number; maxCol: number },
+  bounds: { minRow?: number; minCol: number; maxCol: number },
   sheet: EtWorksheetData,
   initialCol: number,
   allowNone: boolean
@@ -1451,8 +1451,9 @@ function buildSortRuleRowControls(
   const colSel = document.createElement("select");
   colSel.style.cssText = "flex:1;height:26px;border:1px solid #cbd5e1;border-radius:4px;";
   if (allowNone) colSel.appendChild(Object.assign(document.createElement("option"), { value: "-1", textContent: t("et.dialogs.noneOption") }));
+  const headerRow = Math.max(1, bounds.minRow ?? 1);
   for (let j = bounds.minCol; j <= Math.max(bounds.maxCol, bounds.minCol + 3); j += 1) {
-    const colHdr = sheet.cells[buildCellCoordString(1, j)] || buildCellCoordString(1, j).replace(/\d+$/, "");
+    const colHdr = sheet.cells[buildCellCoordString(headerRow, j)] || sheet.cells[buildCellCoordString(1, j)] || buildCellCoordString(1, j).replace(/\d+$/, "");
     colSel.appendChild(Object.assign(document.createElement("option"), { value: String(j), textContent: colHdr, selected: !allowNone && j === initialCol }));
   }
   const modeSel = document.createElement("select");

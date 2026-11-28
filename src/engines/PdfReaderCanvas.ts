@@ -37,6 +37,7 @@ import {
   parsePageRangeSpec,
   renderPdfPageToImageDataUrl,
   serializePagesSubsetToPdf14Bytes,
+  setActivePdfExportBookmarks,
   triggerBrowserBytesDownload,
   triggerBrowserDataUrlDownload,
   type PdfPageModel,
@@ -439,6 +440,7 @@ function restorePdfPagesAndBookmarksJson(pagesJson?: string, bookmarksJson?: str
     try {
       const bookmarks = JSON.parse(bookmarksJson) as PdfBookmarkEntry[];
       pdfBookmarksStore.push(...bookmarks);
+      setActivePdfExportBookmarks(pdfBookmarksStore);
     } catch (bmErr: unknown) {
       if (bmErr instanceof Error && bmErr.message.length === 0) return;
     }
@@ -586,6 +588,7 @@ export function addPdfBookmark(titleText?: string, targetPageIdx = activePdfPage
   const bmTitle = titleText?.trim() || `${curPg?.pageTitle || `P.${clampedIdx + 1}`} (${pdfBookmarksStore.length + 1})`;
   emitPdfBeforeMutateGuarded();
   pdfBookmarksStore.push({ id: `bm_${Date.now()}_${pdfBookmarksStore.length + 1}`, title: bmTitle, pageIdx: clampedIdx });
+  setActivePdfExportBookmarks(pdfBookmarksStore);
   pdfSidebarTab = "bookmarks";
   pdfMutateCallback?.();
   pdfRefreshHook?.();
@@ -833,13 +836,24 @@ function ensurePdfPagesReady(): void {
   }
 }
 
+function restoreBookmarksFromExtractedPages(extractedPages: readonly ExtractedPdfPageData[]): void {
+  pdfBookmarksStore.length = 0;
+  const embeddedBookmarks = (extractedPages[0] as (ExtractedPdfPageData & { bookmarks?: Array<{ title: string; pageIdx: number }> }) | undefined)?.bookmarks;
+  if (Array.isArray(embeddedBookmarks)) {
+    for (const bm of embeddedBookmarks) {
+      pdfBookmarksStore.push({ id: `bm-restored-${pdfBookmarksStore.length + 1}`, title: bm.title, pageIdx: bm.pageIdx });
+    }
+  }
+  setActivePdfExportBookmarks(pdfBookmarksStore);
+}
+
 export function loadExtractedPdfPagesIntoStore(
   extractedPages: ExtractedPdfPageData[],
   explicitSourceBytes?: Uint8Array
 ): void {
   if (extractedPages.length === 0) return;
   pdfPagesStore.length = 0;
-  pdfBookmarksStore.length = 0;
+  restoreBookmarksFromExtractedPages(extractedPages);
   const primaryBytes = explicitSourceBytes ?? extractedPages[0]?.externalSourcePdfBytes;
   setActiveTabSourcePdfBytes(primaryBytes);
   const fallbackDocId = primaryBytes ? registerPdfSourceBytes(primaryBytes, true) : undefined;

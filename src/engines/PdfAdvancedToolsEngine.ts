@@ -553,6 +553,12 @@ function resolvePageModelNormRot(pageItem: PdfPageModel, fallbackNormRot: number
   return ((candidate % 360) + 360) % 360;
 }
 
+let activeExportBookmarksSnapshot: Array<{ title: string; pageIdx: number }> = [];
+
+export function setActivePdfExportBookmarks(bookmarks: ReadonlyArray<{ title: string; pageIdx: number }>): void {
+  activeExportBookmarksSnapshot = bookmarks.map((item) => ({ title: item.title, pageIdx: item.pageIdx }));
+}
+
 function buildEmbeddedPdfModelComment(
   pages: readonly PdfPageModel[],
   normRot: number,
@@ -563,6 +569,7 @@ function buildEmbeddedPdfModelComment(
     version: 1,
     rotationDeg: normRot,
     watermarkText,
+    bookmarks: activeExportBookmarksSnapshot.length > 0 ? activeExportBookmarksSnapshot : undefined,
     pages: pages.map((pg) => ({
       sourcePageIndex: pg.sourcePageIndex,
       pageRotationDeg: pg.pageRotationDeg,
