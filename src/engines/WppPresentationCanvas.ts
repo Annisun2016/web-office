@@ -612,6 +612,35 @@ function getEffectiveWppStageZoomScale(): number {
   return Math.max(0.25, wppZoomPercent / 100);
 }
 
+function applySnappedLayerDragOffset(
+  layerDom: HTMLElement,
+  origins: ReadonlyArray<{ ly: WppStageLayer; origX: number; origY: number }>,
+  allLayers: readonly WppStageLayer[],
+  rawDx: number,
+  rawDy: number
+): void {
+  const zoomScale = getEffectiveWppStageZoomScale();
+  const baseDx = Math.round(rawDx / zoomScale);
+  const baseDy = Math.round(rawDy / zoomScale);
+  const stageW = slideMasterConfig.aspectRatio === "4:3" ? 720 : 960;
+  const movingIds = new Set(origins.map((item) => item.ly.layerId));
+  const snap = computeSmartAlignSnapForLayer(
+    { leftPx: origins[0].origX + baseDx, topPx: origins[0].origY + baseDy, widthPx: origins[0].ly.widthPx, heightPx: origins[0].ly.heightPx },
+    allLayers.filter((ly) => !movingIds.has(ly.layerId)),
+    stageW,
+    540
+  );
+  const stageDx = baseDx + snap.snapDx;
+  const stageDy = baseDy + snap.snapDy;
+  renderWppSmartGuidesOverlay(layerDom.parentElement, snap.guideX, snap.guideY);
+  for (const item of origins) {
+    item.ly.leftPx = Math.max(MIN_BLEED_COORD_PX, item.origX + stageDx);
+    item.ly.topPx = Math.max(MIN_BLEED_COORD_PX, item.origY + stageDy);
+    const dom = layerDom.parentElement?.querySelector<HTMLElement>(`[data-layer-id="${item.ly.layerId}"]`);
+    if (dom) { dom.style.left = `${item.ly.leftPx}px`; dom.style.top = `${item.ly.topPx}px`; }
+  }
+}
+
 function bindLayerMoveDrag(
   layerDom: HTMLElement,
   layerModel: WppStageLayer,
@@ -624,8 +653,7 @@ function bindLayerMoveDrag(
     downEv.stopPropagation();
     onSelectLayer(downEv.shiftKey);
     if (isWppSlideEditingLocked()) return;
-    const startX = downEv.clientX;
-    const startY = downEv.clientY;
+    const [startX, startY] = [downEv.clientX, downEv.clientY];
     const peerGroup = layerModel.groupId ? allLayers.filter((ly) => ly.groupId === layerModel.groupId) : [layerModel];
     const movingSet = selectedLayerIds.has(layerModel.layerId) && selectedLayerIds.size > 1
       ? allLayers.filter((ly) => selectedLayerIds.has(ly.layerId) || (layerModel.groupId && ly.groupId === layerModel.groupId))
@@ -634,30 +662,10 @@ function bindLayerMoveDrag(
     let hasMoved = false;
     const onMove = (moveEv: MouseEvent): void => {
       if (isWppSlideEditingLocked()) return;
-      const rawDx = moveEv.clientX - startX;
-      const rawDy = moveEv.clientY - startY;
+      const [rawDx, rawDy] = [moveEv.clientX - startX, moveEv.clientY - startY];
       if (!hasMoved && Math.abs(rawDx) < 1 && Math.abs(rawDy) < 1) return;
       if (!hasMoved) { hasMoved = true; wppBeforeMutateListener?.(); }
-      const zoomScale = getEffectiveWppStageZoomScale();
-      let stageDx = Math.round(rawDx / zoomScale);
-      let stageDy = Math.round(rawDy / zoomScale);
-      const stageW = slideMasterConfig.aspectRatio === "4:3" ? 720 : 960;
-      const movingIds = new Set(movingSet.map((item) => item.layerId));
-      const snap = computeSmartAlignSnapForLayer(
-        { leftPx: origins[0].origX + stageDx, topPx: origins[0].origY + stageDy, widthPx: origins[0].ly.widthPx, heightPx: origins[0].ly.heightPx },
-        allLayers.filter((ly) => !movingIds.has(ly.layerId)),
-        stageW,
-        540
-      );
-      stageDx += snap.snapDx;
-      stageDy += snap.snapDy;
-      renderWppSmartGuidesOverlay(layerDom.parentElement, snap.guideX, snap.guideY);
-      for (const item of origins) {
-        item.ly.leftPx = Math.max(MIN_BLEED_COORD_PX, item.origX + stageDx);
-        item.ly.topPx = Math.max(MIN_BLEED_COORD_PX, item.origY + stageDy);
-        const dom = layerDom.parentElement?.querySelector<HTMLElement>(`[data-layer-id="${item.ly.layerId}"]`);
-        if (dom) { dom.style.left = `${item.ly.leftPx}px`; dom.style.top = `${item.ly.topPx}px`; }
-      }
+      applySnappedLayerDragOffset(layerDom, origins, allLayers, rawDx, rawDy);
     };
     const onUp = (): void => {
       window.removeEventListener("mousemove", onMove);

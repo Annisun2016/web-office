@@ -1377,7 +1377,12 @@ function appendPdfThumbCards(
     const card = document.createElement("div");
     card.className = idx === activePdfPageIdx ? "wpp-slide-thumb active" : "wpp-slide-thumb";
     const strokeStat = t("pdf.sidebar.strokeCount", { count: pg.strokes.length });
-    card.innerHTML = `<div style="font-weight:600;font-size:11px;">${escapePdfHtml(pg.pageTitle)}</div><div style="font-size:10px;color:var(--text-secondary);margin-top:4px;">${escapePdfHtml(strokeStat)}</div>`;
+    const rawSnippet = (pg.plainParagraphs.find((line) => line.trim().length > 0) ?? "").trim();
+    const previewSnippet = rawSnippet.length > 44 ? `${rawSnippet.slice(0, 44)}...` : rawSnippet;
+    const snippetHtml = previewSnippet
+      ? `<div style="font-size:9px;line-height:1.35;color:var(--text-secondary);margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${escapePdfHtml(previewSnippet)}</div>`
+      : "";
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:11px;"><span>${escapePdfHtml(pg.pageTitle)}</span><span style="font-size:10px;opacity:0.7;">#${idx + 1}</span></div>${snippetHtml}<div style="font-size:10px;color:var(--text-secondary);margin-top:4px;">${escapePdfHtml(strokeStat)}</div>`;
     card.addEventListener("click", () => onSelectPage(idx));
     card.addEventListener("contextmenu", (ctxEv) => {
       ctxEv.preventDefault();
