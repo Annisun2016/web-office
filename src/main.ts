@@ -1229,7 +1229,12 @@ async function importPdfBinaryDocument(state: AppRuntimeState, file: File): Prom
   const pdfBytes = new Uint8Array(await file.arrayBuffer());
   const encInfo = parsePdfEncryptDict(new TextDecoder("latin1").decode(pdfBytes));
   const sigs = extractPdfDigitalSignatures(pdfBytes);
-  const extracted = await extractRealPdfPagesFromBinary(pdfBytes, file.name);
+  const encTip = isEnglishLocale()
+    ? "This PDF is password protected. Enter the password to unlock."
+    : "该 PDF 文档已加密保护，请输入访问密码解锁内容。";
+  const extracted = encInfo.isEncrypted
+    ? [{ pageNumber: 1, title: `${file.name} (Encrypted)`, paragraphs: [encTip], tableRows: [] }]
+    : await extractRealPdfPagesFromBinary(pdfBytes, file.name);
   const blobUrl = URL.createObjectURL(file);
   const rec = createAndSwitchToNewTab(state, "pdf", file.name);
   rec.rawPdfBytes = pdfBytes;
@@ -2603,6 +2608,14 @@ function triggerFindReplaceShortcut(state: AppRuntimeState, kind: WoComponentKin
   } else if (kind === "wpp") {
     openWppFindBarAndFocus();
   } else if (kind === "pdf") {
+    if (keyLower === "g" && typeof document !== "undefined") {
+      const pageInput = document.querySelector<HTMLInputElement>(".ribbon-inline-pdf-page input");
+      if (pageInput) {
+        pageInput.focus();
+        pageInput.select();
+        return;
+      }
+    }
     openPdfFindBarAndFocus();
   }
 }

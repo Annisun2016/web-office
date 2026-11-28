@@ -843,9 +843,18 @@ function buildSingleSlideXml(
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld${showAttr} xmlns:a="${NS_DML}" xmlns:r="${SCHEMA_ROOT}/officeDocument/2006/relationships" xmlns:p="${NS_PML}"><p:cSld${cSldAttr}>${bgXml}<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${shapes.join("")}</p:spTree></p:cSld>${transTag}${timingXml}${extXml}</p:sld>`;
 }
 
+function normalizeSixDigitHex(rawHex: string | undefined, fallbackHex: string): string {
+  if (!rawHex) return fallbackHex;
+  const cleaned = rawHex.trim().replace(/^#/, "").toUpperCase();
+  return /^[0-9A-F]{6}$/.test(cleaned) ? cleaned : fallbackHex;
+}
+
 function buildOfficeThemePartXml(masterCfg: Readonly<WppSlideMasterConfig>): string {
   const faceName = escapeXmlEntities(masterCfg.fontFamily || "Calibri");
-  const clrScheme = `<a:clrScheme name="Office"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="44546A"/></a:dk2><a:lt2><a:srgbClr val="E7E6E6"/></a:lt2><a:accent1><a:srgbClr val="4472C4"/></a:accent1><a:accent2><a:srgbClr val="ED7D31"/></a:accent2><a:accent3><a:srgbClr val="A5A5A5"/></a:accent3><a:accent4><a:srgbClr val="FFC000"/></a:accent4><a:accent5><a:srgbClr val="5B9BD5"/></a:accent5><a:accent6><a:srgbClr val="70AD47"/></a:accent6><a:hlink><a:srgbClr val="0563C1"/></a:hlink><a:folHlink><a:srgbClr val="954F72"/></a:folHlink></a:clrScheme>`;
+  const dk2Hex = normalizeSixDigitHex(masterCfg.textColor, "44546A");
+  const lt2Hex = normalizeSixDigitHex(masterCfg.themeBgColor, "E7E6E6");
+  const accent1Hex = normalizeSixDigitHex(masterCfg.accentColor, "4472C4");
+  const clrScheme = `<a:clrScheme name="Office"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="${dk2Hex}"/></a:dk2><a:lt2><a:srgbClr val="${lt2Hex}"/></a:lt2><a:accent1><a:srgbClr val="${accent1Hex}"/></a:accent1><a:accent2><a:srgbClr val="ED7D31"/></a:accent2><a:accent3><a:srgbClr val="A5A5A5"/></a:accent3><a:accent4><a:srgbClr val="FFC000"/></a:accent4><a:accent5><a:srgbClr val="5B9BD5"/></a:accent5><a:accent6><a:srgbClr val="70AD47"/></a:accent6><a:hlink><a:srgbClr val="0563C1"/></a:hlink><a:folHlink><a:srgbClr val="954F72"/></a:folHlink></a:clrScheme>`;
   const fontScheme = `<a:fontScheme name="Office"><a:majorFont><a:latin typeface="${faceName}"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="${faceName}"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>`;
   const fillLst = `<a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>`;
   const lnLst = `<a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst>`;
@@ -1994,6 +2003,47 @@ function resolveLayoutAndMasterXmlForSlide(
   return { layoutPath, layoutXml, masterPath, masterXml: masterBytes ? decoder.decode(masterBytes) : undefined };
 }
 
+function mapOoxmlPresetIdToWppAnim(presetId: number): NonNullable<WppStageLayer["animationType"]> {
+  if (presetId === 10) return "fadeIn";
+  if (presetId === 2) return "flyIn";
+  if (presetId === 23) return "zoomIn";
+  return "appear";
+}
+
+function applyStandardSlideTimingToLayers(rawXml: string, stageLayers: WppStageLayer[]): void {
+  if (stageLayers.length === 0) return;
+  const timingMatch = rawXml.match(/<p:timing\b[\s\S]*?<\/p:timing>/i);
+  if (!timingMatch) return;
+  const nonPlaceholderSpIds = Array.from(rawXml.matchAll(/<p:(?:sp|pic|cxnSp|graphicFrame)\b[\s\S]*?<p:cNvPr\b[^>]*\bid="(\d+)"[^>]*\/?>[\s\S]*?<\/p:(?:sp|pic|cxnSp|graphicFrame)>/gi))
+    .filter((entry) => !/<p:ph\b/i.test(entry[0]))
+    .map((entry) => entry[1]);
+  const layerBySpId = new Map<string, WppStageLayer>();
+  nonPlaceholderSpIds.forEach((spId, idx) => {
+    if (stageLayers[idx]) layerBySpId.set(spId, stageLayers[idx]);
+  });
+  const effectRegex = /<p:cTn\b([^>]*\bpresetID="(\d+)"[^>]*)>([\s\S]*?)<\/p:cTn>/gi;
+  let effectHit: RegExpExecArray | null;
+  while ((effectHit = effectRegex.exec(timingMatch[0])) !== null) {
+    const attrs = effectHit[1];
+    const presetId = Number.parseInt(effectHit[2], 10);
+    const body = effectHit[3];
+    const spTgt = body.match(/<p:spTgt\b[^>]*\bspid="(\d+)"/i);
+    const targetLayer = spTgt ? layerBySpId.get(spTgt[1]) : undefined;
+    if (!targetLayer || (targetLayer.animationType && targetLayer.animationType !== "none")) continue;
+    targetLayer.animationType = mapOoxmlPresetIdToWppAnim(presetId);
+    const nodeTypeMatch = attrs.match(/\bnodeType="([^"]+)"/i);
+    if (nodeTypeMatch) {
+      const nt = nodeTypeMatch[1];
+      (targetLayer as { animationTrigger?: string }).animationTrigger =
+        nt === "withEffect" ? "withPrevious" : nt === "afterEffect" ? "afterPrevious" : "onClick";
+    }
+    const durMatch = body.match(/\bdur="(\d+)"/i);
+    if (durMatch) targetLayer.animationDurationSec = Math.max(0.1, Number.parseInt(durMatch[1], 10) / 1000);
+    const delayMatch = body.match(/<p:cond\b[^>]*\bdelay="(\d+)"/i);
+    if (delayMatch) targetLayer.animationDelaySec = Math.max(0, Number.parseInt(delayMatch[1], 10) / 1000);
+  }
+}
+
 function parseSingleSlideXmlIsomorphic(
   rawXml: string,
   slidePath: string,
@@ -2014,6 +2064,7 @@ function parseSingleSlideXmlIsomorphic(
   const { mainShapes, mainShapesXml, stageLayers, inkDataUrl } = parseOrderedSpTreeNodes(
     rawXml, slidePath, slideRelsMap, relsById, slideIdxByPath, archiveMap, decoder, slideThemeCtx, inheritChain
   );
+  applyStandardSlideTimingToLayers(rawXml, stageLayers);
   const noteText = resolveSlideNotesText(slidePath, opcRelsEntries, archiveMap, decoder);
   const comments = resolveSlideCommentsList(slidePath, opcRelsEntries, archiveMap, decoder, authorNameById);
   const themeBgColor = inheritChain.effectiveSlideBgHex;

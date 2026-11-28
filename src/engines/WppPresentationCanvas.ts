@@ -234,6 +234,7 @@ export interface WppSlideMasterConfig {
   fontFamily?: string;
   bodyFontSizePt?: number;
   textColor?: string;
+  accentColor?: string;
   aspectRatio?: "16:9" | "4:3";
   sldCxEmu?: number;
   sldCyEmu?: number;
