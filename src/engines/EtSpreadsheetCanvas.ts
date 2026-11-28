@@ -3159,9 +3159,13 @@ function handleCellMouseDownEvent(
     return;
   }
   isDraggingGridSelection = true;
-  state.selectedCoord = coord;
-  state.selectionAnchorCoord = coord;
-  state.selectionEndCoord = coord;
+  if (ev.shiftKey && state.selectionAnchorCoord) {
+    state.selectionEndCoord = coord;
+  } else {
+    state.selectedCoord = coord;
+    state.selectionAnchorCoord = coord;
+    state.selectionEndCoord = coord;
+  }
   highlightSelectionCellsInDom(tableEl, state);
 }
 

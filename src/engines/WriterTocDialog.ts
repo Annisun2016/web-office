@@ -153,7 +153,12 @@ export function buildFormattedTocBlockHtml(pageEl: HTMLElement, opts: TocGenerat
     const mappedLevel = readHeadingTocLevel(headingEl, opts.tagLevelOverrides);
     if (mappedLevel <= 0 || mappedLevel > opts.maxLevel) return;
     if (!headingEl.id) headingEl.id = `wo-toc-anchor-${idx + 1}`;
-    const titleText = escapeTocHtml((headingEl.textContent ?? "").trim() || `Section ${idx + 1}`);
+    const rawHeadingText = (headingEl.textContent ?? "").trim() || `Section ${idx + 1}`;
+    const outlineMarker = (headingEl.dataset.woHeadingMarker ?? "").trim();
+    const displayHeading = outlineMarker && !rawHeadingText.startsWith(outlineMarker)
+      ? `${outlineMarker} ${rawHeadingText}`
+      : rawHeadingText;
+    const titleText = escapeTocHtml(displayHeading);
     const pageNum = resolveElementPageNumber(pageEl, headingEl, pageMap);
     const indentPx = (mappedLevel - 1) * 18;
     const linkHtml = `<a href="#${escapeTocHtml(headingEl.id)}" style="color:inherit;text-decoration:none;">${titleText}</a>`;

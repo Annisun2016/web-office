@@ -152,17 +152,20 @@ function buildBrushCssMap(brush: FormatBrushStyleSnapshot): { cssMap: Record<str
   return { cssMap, stripProps };
 }
 
+const FORMAT_BRUSH_BLOCK_SELECTOR = "p, h1, h2, h3, h4, h5, h6, li, blockquote";
+const FORMAT_BRUSH_WORD_BREAK_RE = /[\s，。；：！？、（）()【】《》“”‘’,.!?;:]/;
+
 function expandCollapsedRangeToWordOrBlock(pageEl: HTMLElement, sel: Selection, rng: Range): HTMLElement | null {
   const anchorEl = rng.startContainer.nodeType === Node.ELEMENT_NODE
     ? (rng.startContainer as HTMLElement)
     : rng.startContainer.parentElement;
-  const blockEl = anchorEl?.closest<HTMLElement>("p, h1, h2, h3, h4, h5, h6, li, blockquote") ?? null;
+  const blockEl = anchorEl?.closest<HTMLElement>(FORMAT_BRUSH_BLOCK_SELECTOR) ?? null;
   if (rng.startContainer.nodeType === Node.TEXT_NODE) {
     const txt = rng.startContainer.nodeValue ?? "";
     let wStart = rng.startOffset;
     let wEnd = rng.startOffset;
-    while (wStart > 0 && !/\s/.test(txt[wStart - 1])) wStart -= 1;
-    while (wEnd < txt.length && !/\s/.test(txt[wEnd])) wEnd += 1;
+    while (wStart > 0 && !FORMAT_BRUSH_WORD_BREAK_RE.test(txt[wStart - 1])) wStart -= 1;
+    while (wEnd < txt.length && !FORMAT_BRUSH_WORD_BREAK_RE.test(txt[wEnd])) wEnd += 1;
     if (wEnd > wStart) {
       const wordRange = document.createRange();
       wordRange.setStart(rng.startContainer, wStart);
@@ -177,6 +180,28 @@ function expandCollapsedRangeToWordOrBlock(pageEl: HTMLElement, sel: Selection, 
     sel.addRange(blkRange);
   }
   return blockEl;
+}
+
+function collectFormatBrushTargetBlocks(pageEl: HTMLElement, range: Range, fallbackBlock: HTMLElement | null): HTMLElement[] {
+  const matched = Array.from(pageEl.querySelectorAll<HTMLElement>(FORMAT_BRUSH_BLOCK_SELECTOR)).filter((blk) => {
+    try {
+      return range.intersectsNode(blk);
+    } catch (err: unknown) {
+      console.warn("格式刷段落相交判断回退:", err);
+      return false;
+    }
+  });
+  if (matched.length > 0) return matched;
+  return fallbackBlock ? [fallbackBlock] : [];
+}
+
+function applyBrushParagraphStyles(blocks: readonly HTMLElement[], brush: FormatBrushStyleSnapshot): void {
+  for (const blk of blocks) {
+    if (brush.paraAlign) blk.style.textAlign = brush.paraAlign;
+    if (brush.paraMarginLeft !== undefined) blk.style.marginLeft = brush.paraMarginLeft;
+    if (brush.paraTextIndent !== undefined) blk.style.textIndent = brush.paraTextIndent;
+    if (brush.paraLineHeight !== undefined) blk.style.lineHeight = brush.paraLineHeight;
+  }
 }
 
 function tryApplyActiveFormatBrush(
@@ -195,12 +220,8 @@ function tryApplyActiveFormatBrush(
   const rawRange = sel.getRangeAt(0);
   if (!pageEl.contains(rawRange.startContainer)) return false;
   const clickedBlock = rawRange.collapsed ? expandCollapsedRangeToWordOrBlock(pageEl, sel, rawRange) : null;
-  if (clickedBlock) {
-    if (activeFormatBrush.paraAlign) clickedBlock.style.textAlign = activeFormatBrush.paraAlign;
-    if (activeFormatBrush.paraMarginLeft !== undefined) clickedBlock.style.marginLeft = activeFormatBrush.paraMarginLeft;
-    if (activeFormatBrush.paraTextIndent !== undefined) clickedBlock.style.textIndent = activeFormatBrush.paraTextIndent;
-    if (activeFormatBrush.paraLineHeight !== undefined) clickedBlock.style.lineHeight = activeFormatBrush.paraLineHeight;
-  }
+  const targetBlocks = collectFormatBrushTargetBlocks(pageEl, sel.getRangeAt(0), clickedBlock);
+  applyBrushParagraphStyles(targetBlocks, activeFormatBrush);
   if (!sel.getRangeAt(0).collapsed) {
     const { cssMap, stripProps } = buildBrushCssMap(activeFormatBrush);
     applyInlineCssToSelection(pageEl, cssMap, stripProps);

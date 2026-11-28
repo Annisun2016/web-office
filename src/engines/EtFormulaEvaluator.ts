@@ -33,6 +33,7 @@ import {
 import {
   bumpEtCalcEpoch,
   buildUnifiedFormulaCalcOptions,
+  getEtCalcEpoch,
   computeStreamingWorkbookSignature,
   evaluateLambdaHelperFunction,
   invokeLambdaClosureWithArgs,
@@ -3716,7 +3717,8 @@ function computeQuickSheetSpillSignature(
   calcOptions?: EtFormulaCalcOptions
 ): { signature: string; seedHash: number } {
   const sigInfo = computeStreamingWorkbookSignature(cells, allSheetCellsByName, definedNames, calcOptions);
-  return { signature: sigInfo.signature, seedHash: sigInfo.seedHash };
+  const epoch = getEtCalcEpoch();
+  return { signature: `${sigInfo.signature}|ep=${epoch}`, seedHash: (sigInfo.seedHash ^ Math.imul(epoch, 2654435761)) >>> 0 };
 }
 
 function areSpillProjectionsEqual(prevProj: SheetSpillProjection, nextProj: SheetSpillProjection): boolean {

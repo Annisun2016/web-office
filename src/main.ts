@@ -131,6 +131,7 @@ import { handleWriterExtendedShortcut } from "./engines/WriterShortcuts";
 import { openEtFindBarAndFocus } from "./engines/EtFindReplaceBar";
 import { insertHtmlAtActiveCaret, inspectActiveTypography, peekWriterRange } from "./engines/WriterSelectionEngine";
 import { stampPdf14BytesWithDiagonalWatermark } from "./engines/EtPrintAndVectorPdfEngine";
+import { bumpEtCalcEpoch } from "./engines/EtIterativeAndLambdaEngine";
 import {
   applyCommandToEtSpreadsheet,
   computeActiveEtContextualTabs,
@@ -2364,10 +2365,21 @@ function executeExplicitSaveCommand(state: AppRuntimeState): void {
       });
     return;
   }
-  scheduleWorkspaceAutosave(state);
-  getActiveDocTabItem(state).isModified = false;
-  showCommandExecutionToast(t("shell.status.savedIdb"));
-  renderApp(state);
+  void saveWorkspaceToIndexedDb({
+    savedAtIso: new Date().toISOString(),
+    activeDocTabId: state.activeDocTabId,
+    docTabs: state.docTabs,
+    recordsByTabId: state.recordsByTabId
+  })
+    .then(() => {
+      getActiveDocTabItem(state).isModified = false;
+      showCommandExecutionToast(t("shell.status.savedIdb"));
+      renderApp(state);
+    })
+    .catch((err: unknown) => {
+      const detail = err instanceof Error ? err.message : String(err);
+      showCommandExecutionToast(`${t("docspace.admin.operationFailed")}: ${detail}`);
+    });
 }
 
 function createComponentTabFromHeader(state: AppRuntimeState, chosenKind?: WoComponentKind): void {
@@ -2700,12 +2712,24 @@ function handleSaveModShortcuts(ev: KeyboardEvent, state: AppRuntimeState, keyLo
   return true;
 }
 
-function handleCommonModShortcut(ev: KeyboardEvent, state: AppRuntimeState): boolean {
+function handleFunctionKeyShortcuts(ev: KeyboardEvent, state: AppRuntimeState): boolean {
+  if (ev.key === "F9" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey && getActiveComponentKind(state) === "et") {
+    ev.preventDefault();
+    bumpEtCalcEpoch();
+    renderApp(state);
+    showCommandExecutionToast(t("shell.status.ready"));
+    return true;
+  }
   if (ev.key === "F1" && (ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey) {
     ev.preventDefault();
     toggleRibbonCollapsed();
     return true;
   }
+  return false;
+}
+
+function handleCommonModShortcut(ev: KeyboardEvent, state: AppRuntimeState): boolean {
+  if (handleFunctionKeyShortcuts(ev, state)) return true;
   if (!ev.metaKey && !ev.ctrlKey) return false;
   const keyLower = ev.key.toLowerCase();
   if (ev.altKey && ev.code === "KeyP") {

@@ -307,6 +307,26 @@ export function markTableRectSelectionBetweenCells(
   }
 }
 
+function expandLogicalRectClosure(
+  boxes: ReturnType<typeof buildLogicalTableGridMap>["boxes"],
+  initial: { minRow: number; maxRow: number; minCol: number; maxCol: number }
+): { minRow: number; maxRow: number; minCol: number; maxCol: number } {
+  let { minRow, maxRow, minCol, maxCol } = initial;
+  let expanded = true;
+  while (expanded) {
+    expanded = false;
+    for (const boxItem of boxes) {
+      const overlaps = boxItem.startRow <= maxRow && boxItem.endRow >= minRow && boxItem.startCol <= maxCol && boxItem.endCol >= minCol;
+      if (!overlaps) continue;
+      if (boxItem.startRow < minRow) { minRow = boxItem.startRow; expanded = true; }
+      if (boxItem.endRow > maxRow) { maxRow = boxItem.endRow; expanded = true; }
+      if (boxItem.startCol < minCol) { minCol = boxItem.startCol; expanded = true; }
+      if (boxItem.endCol > maxCol) { maxCol = boxItem.endCol; expanded = true; }
+    }
+  }
+  return { minRow, maxRow, minCol, maxCol };
+}
+
 export function mergeSelectedTableCellsRect(tableEl: HTMLTableElement, selectedCells: HTMLTableCellElement[]): boolean {
   if (selectedCells.length < 2) return false;
   const { boxes, byCell } = buildLogicalTableGridMap(tableEl);
@@ -322,8 +342,11 @@ export function mergeSelectedTableCellsRect(tableEl: HTMLTableElement, selectedC
     minCol = Math.min(minCol, box.startCol);
     maxCol = Math.max(maxCol, box.endCol);
   }
-  const hitBoxes = boxes.filter((boxItem) => boxItem.startRow <= maxRow && boxItem.endRow >= minRow && boxItem.startCol <= maxCol && boxItem.endCol >= minCol);
-  const anchorBox = hitBoxes.find((boxItem) => boxItem.startRow === minRow && boxItem.startCol === minCol) ?? hitBoxes[0];
+  const closed = expandLogicalRectClosure(boxes, { minRow, maxRow, minCol, maxCol });
+  const hitBoxes = boxes.filter(
+    (boxItem) => boxItem.startRow <= closed.maxRow && boxItem.endRow >= closed.minRow && boxItem.startCol <= closed.maxCol && boxItem.endCol >= closed.minCol
+  );
+  const anchorBox = hitBoxes.find((boxItem) => boxItem.startRow === closed.minRow && boxItem.startCol === closed.minCol) ?? hitBoxes[0];
   if (!anchorBox || hitBoxes.length < 2) return false;
 
   const htmlParts: string[] = [];
@@ -332,11 +355,27 @@ export function mergeSelectedTableCellsRect(tableEl: HTMLTableElement, selectedC
     if (cleaned && cleaned !== "<br>" && cleaned !== "<br/>") htmlParts.push(cleaned);
     if (box.cell !== anchorBox.cell) box.cell.remove();
   }
-  anchorBox.cell.rowSpan = maxRow - minRow + 1;
-  anchorBox.cell.colSpan = maxCol - minCol + 1;
+  anchorBox.cell.rowSpan = closed.maxRow - closed.minRow + 1;
+  anchorBox.cell.colSpan = closed.maxCol - closed.minCol + 1;
   anchorBox.cell.innerHTML = htmlParts.join(" ") || "<br/>";
   tableEl.querySelectorAll("[data-wo-cell-selected]").forEach((el) => el.removeAttribute("data-wo-cell-selected"));
   return true;
+}
+
+function widenOtherRowsForSplitColumn(tableEl: HTMLTableElement, targetCell: HTMLTableCellElement): void {
+  const { boxes, byCell } = buildLogicalTableGridMap(tableEl);
+  const targetBox = byCell.get(targetCell);
+  if (!targetBox) return;
+  const splitCol = targetBox.startCol;
+  const widened = new Set<HTMLTableCellElement>();
+  for (const boxItem of boxes) {
+    if (boxItem.cell === targetCell || widened.has(boxItem.cell)) continue;
+    const isSameRowSpan = boxItem.startRow <= targetBox.endRow && boxItem.endRow >= targetBox.startRow;
+    if (!isSameRowSpan && boxItem.startCol <= splitCol && boxItem.endCol >= splitCol) {
+      boxItem.cell.colSpan = (boxItem.cell.colSpan || 1) + 1;
+      widened.add(boxItem.cell);
+    }
+  }
 }
 
 function mergeOrSplitCellByUiCmd(cellEl: HTMLTableCellElement, isMergeOp: boolean): void {
@@ -358,11 +397,15 @@ function mergeOrSplitCellByUiCmd(cellEl: HTMLTableCellElement, isMergeOp: boolea
     rightNeighbor.remove();
     return;
   }
-  const siblingCell = document.createElement(cellEl.tagName.toLowerCase());
+  const siblingCell = document.createElement(cellEl.tagName.toLowerCase()) as HTMLTableCellElement;
   siblingCell.style.cssText = cellEl.style.cssText;
+  siblingCell.rowSpan = cellEl.rowSpan || 1;
   siblingCell.innerHTML = "<br/>";
   if ((cellEl.colSpan || 1) > 1) {
     cellEl.colSpan -= 1;
+  } else {
+    const hostTable = cellEl.closest("table");
+    if (hostTable) widenOtherRowsForSplitColumn(hostTable, cellEl);
   }
   cellEl.after(siblingCell);
 }
