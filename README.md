@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/PDF.js-Raster%20Engine-DC2626?style=flat-square" alt="PDF.js" />
   <img src="https://img.shields.io/badge/i18n-简体中文%20%7C%20English-F59E0B?style=flat-square" alt="i18n" />
   <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-7C3AED?style=flat-square" alt="License" /></a>
 </p>
 
 <p>
@@ -23,7 +24,8 @@
   <a href="#格式兼容矩阵">格式兼容</a> •
   <a href="#系统架构">系统架构</a> •
   <a href="#快速开始">快速开始</a> •
-  <a href="#质量与测试">质量与测试</a>
+  <a href="#质量与测试">质量与测试</a> •
+  <a href="#开源协议">开源协议</a>
 </p>
 
 </div>
@@ -222,3 +224,13 @@ web-office/
 1. `npm run build` 零 TypeScript 与打包错误；
 2. `npm test` 全部 265 套件绿灯通过（含 AST 质量门禁）；
 3. 如涉及 Go 后端修改，请同时确保 `cd server && go test ./...` 通过。
+
+---
+
+## 开源协议
+
+本项目采用 **[PolyForm Noncommercial License 1.0.0](./LICENSE)**（SPDX: `PolyForm-Noncommercial-1.0.0`）协议发布：
+
+- **允许**：个人自用、学习研究、非商业用途的修改与分发（须保留原始版权声明与本协议副本）。
+- **禁止**：任何直接或间接的商业使用、二次商用、商业 SaaS 托管或将本项目集成至商业产品中对外提供服务。
+- **商业授权**：如需用于商业场景，请先联系项目作者获取书面商业授权。
