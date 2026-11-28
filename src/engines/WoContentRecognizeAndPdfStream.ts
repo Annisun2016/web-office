@@ -953,6 +953,44 @@ async function extractFallbackStreamPagesWithoutTree(
   return [buildScannedPdfFallbackPage(fileName, pdfBytes.byteLength, docRotation, sourceDocId, pdfBytes)];
 }
 
+function decodePdfOutlineTitleToken(rawToken: string): string {
+  const trimmed = rawToken.trim();
+  if (trimmed.startsWith("<") && trimmed.endsWith(">")) {
+    const hex = trimmed.slice(1, -1).replace(/\s+/g, "").toUpperCase();
+    if (hex.startsWith("FEFF")) {
+      let decoded = "";
+      for (let i = 4; i + 3 < hex.length; i += 4) {
+        decoded += String.fromCharCode(Number.parseInt(hex.slice(i, i + 4), 16));
+      }
+      return decoded.trim();
+    }
+  }
+  if (trimmed.startsWith("(") && trimmed.endsWith(")")) {
+    return trimmed.slice(1, -1).replace(/\\([()\\])/g, "$1").trim();
+  }
+  return "";
+}
+
+function extractNativePdfOutlineBookmarks(
+  graph: ActivePdfObjectGraph,
+  pageObjects: ReadonlyArray<{ objId: number }>
+): Array<{ title: string; pageIdx: number }> {
+  const pageIndexByObjId = new Map<number, number>();
+  pageObjects.forEach((pgObj, idx) => pageIndexByObjId.set(pgObj.objId, idx));
+  const out: Array<{ title: string; pageIdx: number }> = [];
+  for (const dict of graph.objDictById.values()) {
+    if (!/\/Title\s*(?:<|\()/.test(dict) || !/\/Parent\s+\d+\s+\d+\s+R/.test(dict)) continue;
+    const titleMatch = dict.match(/\/Title\s*(<[0-9A-Fa-f\s]+>|\((?:\\.|[^\\)])*\))/);
+    const title = titleMatch ? decodePdfOutlineTitleToken(titleMatch[1]) : "";
+    if (!title) continue;
+    const destMatch = dict.match(/\/Dest\s*\[\s*(\d+)\s+\d+\s+R/);
+    const pageObjId = destMatch ? Number.parseInt(destMatch[1], 10) : -1;
+    const pageIdx = pageIndexByObjId.get(pageObjId) ?? 0;
+    out.push({ title, pageIdx });
+  }
+  return out;
+}
+
 export async function extractRealPdfPagesFromBinary(
   pdfBytes: Uint8Array,
   fileName: string
@@ -979,6 +1017,10 @@ export async function extractRealPdfPagesFromBinary(
     const allEmpty = structuredPages.every((pg) => pg.paragraphs.length === 0 && (pg.strokes?.length ?? 0) === 0 && !pg.watermarkText);
     if (allEmpty && structuredPages.length === 1) {
       return [hasRaster ? buildScannedPdfFallbackPage(fileName, pdfBytes.byteLength, docRotation, sourceDocId, pdfBytes) : buildBlankSeedPdfPage(docRotation, sourceDocId, pdfBytes)];
+    }
+    const nativeBookmarks = inspected ? extractNativePdfOutlineBookmarks(graph, inspected.pageObjects) : [];
+    if (nativeBookmarks.length > 0) {
+      (structuredPages[0] as ExtractedPdfPageData & { bookmarks?: Array<{ title: string; pageIdx: number }> }).bookmarks = nativeBookmarks;
     }
     return structuredPages;
   }

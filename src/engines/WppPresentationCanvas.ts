@@ -1163,6 +1163,21 @@ function createLazySlideThumbImage(slide: WppSlideData): HTMLImageElement | null
   return thumbImg;
 }
 
+function appendSectionHeaderIfChanged(
+  sidebarEl: HTMLElement,
+  slide: WppSlideData,
+  prevSection: string
+): string {
+  const curSection = (slide.sectionTitle ?? "").trim();
+  if (!curSection || curSection === prevSection) return curSection || prevSection;
+  const secBar = document.createElement("div");
+  secBar.className = "wpp-section-header";
+  secBar.style.cssText = "font-size:11px;font-weight:600;color:var(--text-secondary,#64748b);padding:6px 4px 2px;display:flex;align-items:center;gap:4px;";
+  secBar.textContent = `▾ ${curSection}`;
+  sidebarEl.appendChild(secBar);
+  return curSection;
+}
+
 function buildSlideSidebar(
   slides: WppSlideData[],
   activeSlideIndex: number,
@@ -1170,7 +1185,9 @@ function buildSlideSidebar(
 ): HTMLElement {
   const sidebarEl = document.createElement("aside");
   sidebarEl.className = "wpp-slides-sidebar";
+  let lastSection = "";
   slides.forEach((slide, idx) => {
+    lastSection = appendSectionHeaderIfChanged(sidebarEl, slide, lastSection);
     const thumbEl = document.createElement("div");
     thumbEl.className = idx === activeSlideIndex ? "wpp-slide-thumb active" : "wpp-slide-thumb";
     const effBg = slide.themeBgColor ?? slideMasterConfig.themeBgColor;

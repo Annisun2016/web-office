@@ -609,6 +609,15 @@ function applyStyleToCollapsedCaret(
   savedWriterRange = caretRange.cloneRange();
 }
 
+function markFormatRevisionIfTrackChangesActive(targetEl: HTMLElement, prevCss: string): void {
+  const hostPage = targetEl.closest?.("#wo-writer-active-page") as HTMLElement | null;
+  if (!hostPage || hostPage.dataset.woTrackChanges !== "1") return;
+  if (!targetEl.hasAttribute("data-wo-rev-fmt")) {
+    targetEl.setAttribute("data-wo-rev-fmt", "1");
+    targetEl.setAttribute("data-wo-rev-fmt-prev", prevCss);
+  }
+}
+
 function wrapOrSplitSingleBlockRange(
   topSpan: HTMLElement | null,
   range: Range,
@@ -619,9 +628,11 @@ function wrapOrSplitSingleBlockRange(
     const spanCleanLen = (topSpan.textContent ?? "").replace(/[\s\u200B]+/g, "").length;
     const rangeCleanLen = range.toString().replace(/[\s\u200B]+/g, "").length;
     if (spanCleanLen > 0 && rangeCleanLen >= spanCleanLen) {
+      const prevCss = topSpan.getAttribute("style") ?? "";
       stripConflictingChildStyles(topSpan, propsToStrip);
       for (const propName of propsToStrip) topSpan.style.removeProperty(propName);
       applyCssMapToElement(topSpan, cssMap);
+      markFormatRevisionIfTrackChangesActive(topSpan, prevCss);
       return topSpan;
     }
     return splitConflictingSpanAroundRange(topSpan, range, cssMap, propsToStrip);
@@ -632,6 +643,7 @@ function wrapOrSplitSingleBlockRange(
   applyCssMapToElement(focusSpan, cssMap);
   focusSpan.appendChild(fragment);
   range.insertNode(focusSpan);
+  markFormatRevisionIfTrackChangesActive(focusSpan, "");
   return focusSpan;
 }
 
