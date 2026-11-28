@@ -766,12 +766,31 @@ export function listSelectedCoords(state: EtSpreadsheetState, onlyVisibleRows = 
   return coords;
 }
 
+function formatSingleRectRangeLabel(minRow: number, maxRow: number, minCol: number, maxCol: number): string {
+  if (minRow === maxRow && minCol === maxCol) {
+    return buildCellCoordString(minRow, minCol);
+  }
+  return `${buildCellCoordString(minRow, minCol)}:${buildCellCoordString(maxRow, maxCol)}`;
+}
+
 function formatSelectionNameBoxDisplay(state: EtSpreadsheetState): string {
   const rect = getNormalizedSelectionRect(state);
-  if (rect.minRow === rect.maxRow && rect.minCol === rect.maxCol) {
-    return buildCellCoordString(rect.minRow, rect.minCol);
+  const parts: string[] = [];
+  for (const extra of state.extraSelectionRects ?? []) {
+    const startPos = parseCellCoordString(extra.anchorCoord);
+    const endPos = parseCellCoordString(extra.endCoord);
+    if (!startPos || !endPos) continue;
+    parts.push(
+      formatSingleRectRangeLabel(
+        Math.min(startPos.row, endPos.row),
+        Math.max(startPos.row, endPos.row),
+        Math.min(startPos.col, endPos.col),
+        Math.max(startPos.col, endPos.col)
+      )
+    );
   }
-  return `${buildCellCoordString(rect.minRow, rect.minCol)}:${buildCellCoordString(rect.maxRow, rect.maxCol)}`;
+  parts.push(formatSingleRectRangeLabel(rect.minRow, rect.maxRow, rect.minCol, rect.maxCol));
+  return parts.join(", ");
 }
 
 export function syncEtCellTypographyToRibbon(state: EtSpreadsheetState): void {

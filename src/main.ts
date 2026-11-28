@@ -3365,11 +3365,26 @@ function handleGlobalOverlayOrPaletteKeydown(ev: KeyboardEvent, getState: () => 
     openOfficeShortcutsCheatsheetModal();
     return true;
   }
-  if ((ev.metaKey || ev.ctrlKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === "k") {
+  const isModOnly = (ev.metaKey || ev.ctrlKey) && !ev.altKey;
+  if (isModOnly && ev.shiftKey && ev.key.toLowerCase() === "p") {
     ev.preventDefault();
     ev.stopPropagation();
     const state = getState();
     const activeKind = getActiveComponentKind(state);
+    void import("./components/OfficeCommandPalette").then(({ openOfficeCommandPaletteModal }) => {
+      openOfficeCommandPaletteModal(activeKind, (picked) => handleCommandPaletteSelection(state, activeKind, picked));
+    });
+    return true;
+  }
+  if (isModOnly && !ev.shiftKey && ev.key.toLowerCase() === "k") {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const state = getState();
+    const activeKind = getActiveComponentKind(state);
+    if (activeKind === "writer" || activeKind === "et" || activeKind === "wpp") {
+      handleCommandPaletteSelection(state, activeKind, { id: "HyperlinkInsert", label: t("common.insertHyperlink") });
+      return true;
+    }
     void import("./components/OfficeCommandPalette").then(({ openOfficeCommandPaletteModal }) => {
       openOfficeCommandPaletteModal(activeKind, (picked) => handleCommandPaletteSelection(state, activeKind, picked));
     });

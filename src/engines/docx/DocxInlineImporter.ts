@@ -639,6 +639,12 @@ function buildRunDataAttrs(rPr: LiteElement, ctx: DocxImportContext, symExtraAtt
   if (bdrEl && getAttrByLocal(bdrEl, "val") !== "none") attrs.push(`data-wo-char-border="1"`);
   const wScale = getAttrByLocal(findChildByLocal(rPr, "w"), "val");
   if (wScale && wScale !== "100") attrs.push(`data-wo-char-scale="${escapeXml(wScale)}"`);
+  const rPrChange = findChildByLocal(rPr, "rPrChange");
+  if (rPrChange) {
+    const revAuthor = escapeXml(getAttrByLocal(rPrChange, "author") ?? (isEnglishLocale() ? "Reviewer" : "审阅者"));
+    const revDate = escapeXml(getAttrByLocal(rPrChange, "date") ?? "");
+    attrs.push(`class="wo-rev-fmt"`, `data-wo-rev-fmt="1"`, `data-rev-author="${revAuthor}"`, `data-rev-time="${revDate}"`);
+  }
   return attrs.length > 0 ? ` ${attrs.join(" ")}` : "";
 }
 

@@ -835,6 +835,24 @@ export function normalizeOoxmlXsDateTime(rawDate?: string | null, rawTime?: stri
   return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 }
 
+function injectRPrChangeIntoRunsXml(runsXml: string, revId: number, author: string, dateStr: string): string {
+  const rPrChangeXml = `<w:rPrChange w:id="${revId}" w:author="${author}" w:date="${dateStr}"><w:rPr/></w:rPrChange>`;
+  return runsXml.replace(/<\/w:rPr>/g, `${rPrChangeXml}</w:rPr>`);
+}
+
+function serializeFormatRevisionElement(
+  el: LiteElement,
+  fmt: InheritedRunStyle,
+  ctx: DocxExportContext,
+  defaultRevAuthor: string
+): string {
+  const revId = ctx.nextRevisionId++;
+  const author = escapeXml(el.getAttribute("data-rev-author") ?? defaultRevAuthor);
+  const dateStr = escapeXml(normalizeOoxmlXsDateTime(el.getAttribute("data-rev-date"), el.getAttribute("data-rev-time")));
+  const inner = serializeInlineNodesToXml(el.childNodes, fmt, ctx, false);
+  return injectRPrChangeIntoRunsXml(inner, revId, author, dateStr);
+}
+
 function serializeRevisionOrLinkElement(
   el: LiteElement,
   fmt: InheritedRunStyle,
@@ -843,6 +861,9 @@ function serializeRevisionOrLinkElement(
   const tag = el.localName.toLowerCase();
   const cls = el.getAttribute("class") ?? "";
   const defaultRevAuthor = isEnglishLocale() ? "Reviewer" : "审阅者";
+  if (el.getAttribute("data-wo-rev-fmt") === "1" || cls.includes("wo-rev-fmt")) {
+    return serializeFormatRevisionElement(el, fmt, ctx, defaultRevAuthor);
+  }
   if (tag === "ins" || cls.includes("wo-rev-ins")) {
     const revId = ctx.nextRevisionId++;
     const author = escapeXml(el.getAttribute("data-rev-author") ?? defaultRevAuthor);
