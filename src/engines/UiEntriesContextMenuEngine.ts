@@ -1,4 +1,5 @@
 import { isEnglishLocale, t, tContextMenuItem } from "../i18n";
+import { resolvePublicAssetUrl } from "../utils/publicAssetUrl";
 import { createOfficeIconNode } from "../components/OfficeIconResolver";
 
 export interface UiContextMenuEntryItem {
@@ -63,7 +64,7 @@ export type OfficialUiMenuKey =
   | "pdf_page"
   | "pdf_comment";
 
-const ENTRIES_BUNDLE_URL = "/wo_entries_context_menus.json";
+const ENTRIES_BUNDLE_URL = resolvePublicAssetUrl("wo_entries_context_menus.json");
 const ACTIVE_MENU_DOM_ID = "wo-ui-official-context-menu";
 const ACTIVE_SUBMENU_DOM_ID = "wo-ui-official-context-submenu";
 const ACTIVE_FLOATBAR_DOM_ID = "wo-ui-official-floatbar";

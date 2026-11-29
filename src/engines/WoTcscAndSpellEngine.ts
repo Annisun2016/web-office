@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import { resolvePublicAssetUrl } from "../utils/publicAssetUrl";
 import { peekWriterRange } from "./WriterSelectionEngine";
 
 export interface RegionalTermVariant {
@@ -49,7 +50,7 @@ interface CompiledAffixEntry {
 
 export type TcscDirection = "sc2tc" | "tc2sc" | "auto";
 
-const TCSC_SPELL_BUNDLE_URL = "/wo_tcsc_and_spellcheck.json";
+const TCSC_SPELL_BUNDLE_URL = resolvePublicAssetUrl("wo_tcsc_and_spellcheck.json");
 const DEFAULT_MAX_PHRASE_WINDOW = 8;
 const MAX_SUGGESTION_COUNT = 5;
 const MIN_SPELLCHECK_WORD_LEN = 2;

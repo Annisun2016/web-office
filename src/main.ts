@@ -1,4 +1,5 @@
 import { isEnglishLocale, onLocaleChange, t } from "./i18n";
+import { resolvePublicAssetUrl } from "./utils/publicAssetUrl";
 import type {
   ComponentRibbonShell,
   DocumentTabItem,
@@ -229,7 +230,7 @@ import {
   type MacroExecutionHost
 } from "./engines/MacroDrawer";
 
-const BUNDLE_ENDPOINT = "/shell_bundle.json";
+const BUNDLE_ENDPOINT = resolvePublicAssetUrl("shell_bundle.json");
 const DEFAULT_PDF_ZOOM = 100;
 const AUTOSAVE_DEBOUNCE_MS = 450;
 const CLOUD_AUTOSAVE_DEBOUNCE_MS = 4000;

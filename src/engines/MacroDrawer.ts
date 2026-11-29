@@ -3,8 +3,9 @@ import {
   isActiveEditorReadOnly
 } from "../docspace/editorWatermarkAndGuards";
 import { t } from "../i18n";
+import { resolvePublicAssetUrl } from "../utils/publicAssetUrl";
 
-const MACRO_ENUMS_ENDPOINT = "/macro_enums.json";
+const MACRO_ENUMS_ENDPOINT = resolvePublicAssetUrl("macro_enums.json");
 const MAX_ENUM_SEARCH_HITS = 8;
 const MAX_EXPANDED_RANGE_CELLS = 10_000;
 export const MACRO_WORKER_TIMEOUT_MS = 3000;

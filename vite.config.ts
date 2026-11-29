@@ -823,7 +823,8 @@ export default defineConfig({
         const outWebDir = path.join(WORKSPACE_ROOT, "dist", "web");
         const srcBundle = path.join(WORKSPACE_ROOT, "dist", "shell_bundle.json");
         const dstBundle = path.join(outWebDir, "shell_bundle.json");
-        if (fs.existsSync(srcBundle) && fs.existsSync(outWebDir)) {
+        const hasLocalReverseDir = fs.existsSync(path.join(WORKSPACE_ROOT, "reverse"));
+        if (hasLocalReverseDir && !process.env.CI && fs.existsSync(srcBundle) && fs.existsSync(outWebDir)) {
           fs.copyFileSync(srcBundle, dstBundle);
         }
         bundleReferencedReverseSvgIcons(WORKSPACE_ROOT, outWebDir);

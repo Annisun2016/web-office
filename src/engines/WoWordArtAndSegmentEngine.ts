@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import { resolvePublicAssetUrl } from "../utils/publicAssetUrl";
 
 export interface WordArtSchemePalette {
   dk1: string;
@@ -82,7 +83,7 @@ interface WordArtAndSegmentBundle {
   endNoteActions: EndNoteUiAction[];
 }
 
-const BUNDLE_ENDPOINT = "/wo_wordart_and_segment.json";
+const BUNDLE_ENDPOINT = resolvePublicAssetUrl("wo_wordart_and_segment.json");
 const OPENXML_MOD_UNIT = 100000;
 const DEG_TO_RAD = Math.PI / 180;
 const MAX_SEGMENT_WORD_LEN = 6;

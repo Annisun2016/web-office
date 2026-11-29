@@ -1,6 +1,7 @@
 import type { UiRibbonControl, UiSubmenuItem } from "../types/woBundle";
 import { isModelBackedSubItemId } from "../ai/ModelBackedControls";
 import { isEnglishLocale, t, tRibbonSubItem } from "../i18n";
+import { resolvePublicAssetUrl } from "../utils/publicAssetUrl";
 import {
   parseLatexToOmmlAst,
   parseOmmlXmlToAst,
@@ -45,7 +46,7 @@ interface WoOmathGalleryBundle {
   symbolPalettes: Record<string, OmathSymbolPalette>;
 }
 
-const OMATH_BUNDLE_URL = "/wo_omath_gallery.json";
+const OMATH_BUNDLE_URL = resolvePublicAssetUrl("wo_omath_gallery.json");
 const OMATH_POPUP_DOM_ID = "wo-omath-gallery-popup";
 const OMATH_MODAL_DOM_ID = "wo-omath-editor-modal";
 const MATH_FONT_STACK = '"DejaVu Math TeX Gyre", "Cambria Math", "Times New Roman", serif';

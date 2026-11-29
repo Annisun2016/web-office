@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import { resolvePublicAssetUrl } from "../utils/publicAssetUrl";
 import { applyOfficialToneSandhi, ensureWordArtAndSegmentLoaded } from "./WoWordArtAndSegmentEngine";
 import { getSelectedBlockElements, peekWriterRange } from "./WriterSelectionEngine";
 
@@ -34,7 +35,7 @@ interface ChineseDictAndThemeBundle {
   strokeMap: Record<string, number>;
 }
 
-const DICT_AND_THEME_ENDPOINT = "/wo_chinese_dict_and_themes.json";
+const DICT_AND_THEME_ENDPOINT = resolvePublicAssetUrl("wo_chinese_dict_and_themes.json");
 const CJK_UNIFIED_START = 0x4e00;
 const CJK_UNIFIED_END = 0x9fa5;
 const MAX_POLYPHONE_WINDOW = 4;

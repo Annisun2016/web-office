@@ -11,6 +11,7 @@ import { isModelBackedControlId, isModelBackedSubItemId } from "../../ai/ModelBa
 import { isExcludedHardwareOrPluginId } from "../WriterCommandStatus";
 
 interface MinimalFsModule {
+  existsSync: (filePath: string) => boolean;
   readFileSync: (filePath: string, encoding: string) => string;
 }
 
@@ -55,7 +56,10 @@ function installMinimalStorageAndDoc(): { classList: SimpleClassList } {
 async function loadShellBundle(): Promise<ShellBundle> {
   const fsSpecifier = "node:fs";
   const fsMod = (await import(/* @vite-ignore */ fsSpecifier)) as unknown as MinimalFsModule;
-  const rawJson = fsMod.readFileSync("dist/shell_bundle.json", "utf8");
+  const bundlePath = fsMod.existsSync("dist/shell_bundle.json")
+    ? "dist/shell_bundle.json"
+    : "public/shell_bundle.json";
+  const rawJson = fsMod.readFileSync(bundlePath, "utf8");
   return JSON.parse(rawJson) as ShellBundle;
 }
 

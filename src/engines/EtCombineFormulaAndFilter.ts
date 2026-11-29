@@ -1,4 +1,5 @@
 import { isEnglishLocale, t } from "../i18n";
+import { resolvePublicAssetUrl } from "../utils/publicAssetUrl";
 import {
   buildCellCoordString,
   evaluateFormulaCellWithAst,
@@ -47,7 +48,7 @@ export interface EtWorksheetChartConfig {
   title?: string;
 }
 
-const COMBINE_FORMULA_ENDPOINT = "/et_combine_formulas.json";
+const COMBINE_FORMULA_ENDPOINT = resolvePublicAssetUrl("et_combine_formulas.json");
 const DIALOG_BACKDROP_ID = "wo-et-combine-formula-modal";
 const FILTER_POPUP_ID = "wo-et-autofilter-popup";
 const CHART_COLORS = ["#3662ec", "#189e59", "#ec5b2b", "#722ed1", "#0591e2", "#eab308"];

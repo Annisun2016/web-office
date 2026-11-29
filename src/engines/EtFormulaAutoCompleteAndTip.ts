@@ -1,4 +1,5 @@
 import { isEnglishLocale, t } from "../i18n";
+import { resolvePublicAssetUrl } from "../utils/publicAssetUrl";
 import { buildCellCoordString, parseCellCoordString } from "./EtFormulaEvaluator";
 
 export interface EtOfficialFunctionEntry {
@@ -34,7 +35,7 @@ interface ActiveFormulaEditSession {
   pointedRangeSpan: { startIdx: number; endIdx: number } | null;
 }
 
-const FUNCTIONS_JSON_URL = "/et_official_functions.json";
+const FUNCTIONS_JSON_URL = resolvePublicAssetUrl("et_official_functions.json");
 const AUTOCOMPLETE_POPUP_ID = "et-formula-autocomplete-popup";
 const ARG_SCREENTIP_POPUP_ID = "et-formula-arg-screentip";
 const MAX_AUTOCOMPLETE_VISIBLE = 12;

@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import { resolvePublicAssetUrl } from "../utils/publicAssetUrl";
 import { extractPdfAcroFormWidgetsByPage } from "./PdfAcroFormAndImageXObjectCodec";
 import {
   extractPositionedRunsWithCtmStack,
@@ -106,7 +107,7 @@ export interface PdfFontCMapInfo {
   twoByteRanges: Array<{ lo: number; hi: number }>;
 }
 
-const RECOGNIZE_BUNDLE_URL = "/wo_recognize_content.json";
+const RECOGNIZE_BUNDLE_URL = resolvePublicAssetUrl("wo_recognize_content.json");
 const NUM_TFIDF_DIMS = 36;
 const MAX_ANALYZED_TEXT_LEN = 6000;
 
