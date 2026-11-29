@@ -7,6 +7,7 @@ import (
 	"net"
 	"sync"
 	"testing"
+	"time"
 
 	"weboffice/docspace-server/internal/access"
 	"weboffice/docspace-server/internal/vfs"
@@ -33,8 +34,10 @@ func createPipeWSConnPair(testObj *testing.T) (*WSConn, *WSConn) {
 	return srvWS, cliWS
 }
 
-func startClientAckDrain(cliWS *WSConn, ackMu *sync.Mutex, receivedAck *CollabWireMessage) chan struct{} {
+func startClientAckDrain(cliWS *WSConn, ackMu *sync.Mutex, receivedAck *CollabWireMessage) (chan struct{}, chan struct{}) {
 	drainDone := make(chan struct{})
+	ackReady := make(chan struct{})
+	var ackOnce sync.Once
 	go func() {
 		defer close(drainDone)
 		for {
@@ -46,10 +49,11 @@ func startClientAckDrain(cliWS *WSConn, ackMu *sync.Mutex, receivedAck *CollabWi
 				ackMu.Lock()
 				*receivedAck = incoming
 				ackMu.Unlock()
+				ackOnce.Do(func() { close(ackReady) })
 			}
 		}
 	}()
-	return drainDone
+	return drainDone, ackReady
 }
 
 func spawnActorMutatorAndRosterReaders(wg *sync.WaitGroup, testObj *testing.T, hub *CollabHub, peer *collabSessionPeer) {
@@ -120,7 +124,7 @@ func TestCollabHubPeerActorConcurrentAccessZeroRaceAndSyncAck(testObj *testing.T
 
 	var receivedBaseAck CollabWireMessage
 	var ackMu sync.Mutex
-	drainDone := startClientAckDrain(cliWS, &ackMu, &receivedBaseAck)
+	drainDone, ackReady := startClientAckDrain(cliWS, &ackMu, &receivedBaseAck)
 
 	hub.roomsMu.Lock()
 	hub.nextSeq[peer.fileID] = 9
@@ -131,6 +135,12 @@ func TestCollabHubPeerActorConcurrentAccessZeroRaceAndSyncAck(testObj *testing.T
 	spawnActorMutatorAndRosterReaders(&wg, testObj, hub, peer)
 	spawnDisconnectAndIncomingLoops(context.Background(), &wg, testObj, hub, peer)
 	wg.Wait()
+
+	select {
+	case <-ackReady:
+	case <-time.After(3 * time.Second):
+		testObj.Fatalf("timed out waiting for collab:base_version ack")
+	}
 
 	hub.evictPeer(peer)
 	cliWS.Close()

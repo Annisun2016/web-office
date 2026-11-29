@@ -1,0 +1,32 @@
+name: Feature Request / 功能建议
+description: 提出新功能、排版特性或格式兼容增强建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 目标模块 / Area
+      options:
+        - 文字处理 (Writer)
+        - 电子表格 (Spreadsheets)
+        - 演示文稿 (Presentation)
+        - PDF 引擎
+        - 协作空间 (DocSpace)
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: 使用场景与痛点 / Problem & Motivation
+      placeholder: 描述您希望解决的实际办公场景
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案 / Proposed Solution
+      placeholder: 描述理想中的交互、格式能力或配置方式
+    validations:
+      required: false

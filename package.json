@@ -3,7 +3,34 @@
   "version": "1.0.0",
   "license": "AGPL-3.0-only",
   "private": true,
-  "description": "Web Office — a local, offline office suite (word processor, spreadsheet, presentation, PDF) in TypeScript, with a CJK typography and pagination engine.",
+  "description": "Web Office — a modern, offline-first, full-stack collaborative open-source browser office suite (Writer, Spreadsheets, Presentation, PDF).",
+  "homepage": "https://annisun2016.github.io/web-office/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Annisun2016/web-office.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Annisun2016/web-office/issues"
+  },
+  "keywords": [
+    "office",
+    "web-office",
+    "word-processor",
+    "spreadsheet",
+    "presentation",
+    "pdf",
+    "docx",
+    "xlsx",
+    "pptx",
+    "crdt",
+    "collaborative-editor",
+    "typescript",
+    "vite",
+    "golang"
+  ],
+  "engines": {
+    "node": ">=18.20.0"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 8080",

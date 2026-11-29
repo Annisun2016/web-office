@@ -447,6 +447,8 @@ function resolveEngineChunkName(normId: string): string | undefined {
     return "typo-layout";
   }
   if (normId.includes("/src/engines/docx/") || baseName === "DocxCodec.ts") return "docx-codec";
+  if (baseName === "LegacyOfficeBinaryCodecs.ts") return "legacy-codecs";
+  if (normId.includes("/src/engines/et-functions/")) return "et-functions";
   if (/^(XlsxCodec|PptxCodec|ZipArchiveCodec|WoContentRecognizeAndPdfStream)\.ts$/.test(baseName)) {
     return "office-codecs";
   }
@@ -625,8 +627,8 @@ interface BinPackingState {
   readonly chunkByModule: Map<string, string>;
 }
 
-/** 单个分块的打包预算（按转换后未压缩代码长度计；压缩后约为其 0.55~0.75，确保 < 750KB）。 */
-const CHUNK_PACKING_BUDGET_BYTES = 950 * 1024;
+/** 单个分块的打包预算（按转换后未压缩代码长度计；压缩后约为其 0.55~0.75，均衡首屏与缓存命中率）。 */
+const CHUNK_PACKING_BUDGET_BYTES = 680 * 1024;
 
 function describeComponentNode(component: readonly string[], getModuleInfo: Rollup.GetModuleInfo): ComponentNode {
   const weightByGroup = new Map<string, number>();
@@ -760,6 +762,7 @@ export function bundleReferencedReverseSvgIcons(workspaceRoot: string, outWebDir
 }
 
 export default defineConfig({
+  base: process.env.VITE_BASE_URL || "./",
   publicDir: "public",
   server: {
     proxy: {

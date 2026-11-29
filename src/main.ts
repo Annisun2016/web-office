@@ -61,11 +61,6 @@ import {
 import { findIntersectingMergeAnchors } from "./engines/EtMergeAndFillExtras";
 import { exportWppSlidesToPptxBytes, importPptxBytesToWppSlides } from "./engines/PptxCodec";
 import {
-  parseLegacyDocBytes,
-  parseLegacyPptBytes,
-  parseLegacyXlsBiff8Bytes
-} from "./engines/LegacyOfficeBinaryCodecs";
-import {
   computePdfByteRangeSha256Hex,
   extractPdfDigitalSignatures,
   parsePdfEncryptDict,
@@ -1170,6 +1165,9 @@ async function importLegacyBinaryDocument(
     return false;
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
+  const { parseLegacyDocBytes, parseLegacyPptBytes, parseLegacyXlsBiff8Bytes } = await import(
+    "./engines/LegacyOfficeBinaryCodecs"
+  );
   if (lowerName.endsWith(".doc")) {
     const parsed = parseLegacyDocBytes(bytes);
     const rec = createAndSwitchToNewTab(state, "writer", file.name);

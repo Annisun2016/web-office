@@ -1,0 +1,43 @@
+name: Bug Report / 问题反馈
+description: 报告程序缺陷、格式解析异常或渲染问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: 涉及组件 / Component
+      options:
+        - 文字处理 (Writer / TypoLib)
+        - 电子表格 (Spreadsheets / ET)
+        - 演示文稿 (Presentation / WPP)
+        - PDF 阅读与批注 (PDF)
+        - 协作空间与后端 (DocSpace / Go Server)
+        - 文档导入导出 (DOCX / XLSX / PPTX / PDF / OLE2)
+        - 全局壳层与界面 (Shell / Ribbon / i18n)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述 / Description
+      placeholder: 请简明描述遇到的问题与预期行为
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤 / Steps to Reproduce
+      placeholder: |
+        1. 打开组件...
+        2. 执行操作...
+        3. 观察到异常...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境 / Environment
+      placeholder: 例如 macOS 15 / Chrome 131 / Node 22.x / Docker
+    validations:
+      required: false

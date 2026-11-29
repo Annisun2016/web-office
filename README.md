@@ -7,6 +7,13 @@
 文字处理 · 电子表格 · 演示文稿 · PDF 光栅渲染与批注 · 团队文档协作空间
 
 <p>
+  <strong>简体中文</strong> | <a href="./README_EN.md">English</a> •
+  <a href="https://annisun2016.github.io/web-office/">在线体验 (Live Demo)</a>
+</p>
+
+<p>
+  <a href="https://github.com/Annisun2016/web-office/actions/workflows/ci.yml"><img src="https://github.com/Annisun2016/web-office/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://annisun2016.github.io/web-office/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0EA5E9?style=flat-square&logo=githubpages&logoColor=white" alt="Live Demo" /></a>
   <img src="https://img.shields.io/badge/TypeScript-5.6%20Strict-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Vite-5.4-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
   <img src="https://img.shields.io/badge/Go-Backend%20Collab-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go" />
@@ -18,31 +25,17 @@
 </p>
 
 <p>
-  <a href="#界面预览">界面预览</a> •
   <a href="#核心亮点">核心亮点</a> •
   <a href="#四大办公组件">四大组件</a> •
   <a href="#文档协作空间">协作空间</a> •
   <a href="#格式兼容矩阵">格式兼容</a> •
   <a href="#系统架构">系统架构</a> •
   <a href="#快速开始">快速开始</a> •
+  <a href="#质量与测试">质量与测试</a> •
   <a href="#开源协议">开源协议</a>
 </p>
 
-<br />
-
-<img src="./assets/cover.jpg" alt="Web Office 开源浏览器全栈办公套件" width="100%" />
-
 </div>
-
----
-
-## 界面预览
-
-| 文字处理（Writer & TypoLib） | 电子表格（Spreadsheets / ET） |
-| :---: | :---: |
-| <img src="./assets/preview-writer.png" alt="Web Office 文字处理界面" width="100%" /> | <img src="./assets/preview-spreadsheet.png" alt="Web Office 电子表格界面" width="100%" /> |
-| **演示文稿（Presentation / WPP）** | **PDF 阅读与批注** |
-| <img src="./assets/preview-presentation.png" alt="Web Office 演示文稿界面" width="100%" /> | <img src="./assets/preview-pdf.png" alt="Web Office PDF 阅读批注界面" width="100%" /> |
 
 ---
 
@@ -233,7 +226,7 @@ web-office/
 
 ## 参与贡献
 
-欢迎提交 Issue 与 Pull Request！提交前请确保本地通过以下检查：
+欢迎提交 Issue 与 Pull Request！详见 [贡献指南 (CONTRIBUTING.md)](./CONTRIBUTING.md) 与 [安全策略 (SECURITY.md)](./SECURITY.md)。提交前请确保本地通过以下检查：
 
 1. `npm run build` 零 TypeScript 与打包错误；
 2. `npm test` 全部 265 套件绿灯通过（含 AST 质量门禁）；
